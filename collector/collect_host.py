@@ -61,7 +61,7 @@ def _run_cmd(cmd: List[str], timeout: int = 20) -> str:
         proc = subprocess.run(
             cmd,
             capture_output=True,
-            text=True,
+            text=True, errors="replace",
             timeout=timeout,
             check=False,
         )
@@ -600,7 +600,7 @@ def collect_security_posture_extras() -> dict:
         "Select-Object -First 40 Subject, Thumbprint, NotAfter | ConvertTo-Json -Compress"
     )
     try:
-        out = subprocess.check_output(["powershell", "-NoProfile", "-Command", ps_ca], text=True, timeout=15)
+        out = subprocess.check_output(["powershell", "-NoProfile", "-Command", ps_ca], text=True, errors="replace", timeout=15)
         if out.strip():
             parsed = json.loads(out)
             extras["custom_root_cas"] = parsed if isinstance(parsed, list) else [parsed]
@@ -609,7 +609,7 @@ def collect_security_posture_extras() -> dict:
 
     # 2. Windows Credential Manager target names only (never secrets)
     try:
-        cmd_out = subprocess.check_output(["cmdkey", "/list"], text=True, timeout=10, errors="ignore")
+        cmd_out = subprocess.check_output(["cmdkey", "/list"], text=True, errors="replace", timeout=10)
         for line in cmd_out.splitlines():
             line = line.strip()
             if line.lower().startswith("target:"):

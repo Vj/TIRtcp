@@ -1,9 +1,10 @@
+from __future__ import annotations
+
 """TCP-BRW-001..005: Chromium / CEF / Electron-style browser and AI-browser artifact audit.
 
 Targets the on-disk footprint of (AI) browsers: credential & cookie stores, Local State key material, launch flags,
 extensions and native-messaging hosts, AI conversation/memory/agent/MCP artifacts, embedded Chromium version.
 Read-only: SQLite files are opened with mode=ro&immutable=1; secrets are never written to findings."""
-from __future__ import annotations
 
 import json
 import os

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp Host Trust Anchor & Firewall Hardening Audit (TCP-HOST-003 / TCP-NET-002)
 Evaluates host_evidence.json security_posture data collected by collector/collect_host.py:
@@ -6,7 +8,6 @@ Evaluates host_evidence.json security_posture data collected by collector/collec
   3. Cached Windows Credential Manager entries exposing target-related tokens/accounts
 """
 
-from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Dict, List

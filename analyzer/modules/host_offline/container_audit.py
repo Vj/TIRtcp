@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 r"""
 TIRtcp Container & Docker Security Audit (TCP-CONT-001)
 Evaluates Dockerfiles, docker-compose YAML files, docker inspect JSON dumps,
@@ -8,7 +10,6 @@ and host_evidence.json named pipes/ports for:
   4. Unauthenticated Docker Remote API exposure (0.0.0.0:2375)
 """
 
-from __future__ import annotations
 
 import json
 import re

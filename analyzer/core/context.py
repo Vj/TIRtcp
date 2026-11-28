@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp Single-Pass Target Inventory, Lazy Cache & Coverage Tracker.
 Eliminates redundant disk walks and file reads across static/host modules while
@@ -5,7 +7,6 @@ tracking exact coverage (files_seen, files_scanned, files_skipped) so modules
 never emit a false 'Verified Pass' when files were skipped or unreadable.
 """
 
-from __future__ import annotations
 
 import hashlib
 import os

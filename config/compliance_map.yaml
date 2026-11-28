@@ -349,6 +349,69 @@ checks:
       title: Authentication & Session Management
       relation: direct_technical_evidence
       rationale: Protects QR/device-linking flows against replay and MITM.
+  TCP-HDR-001:
+    title: HTTP Security Headers, Cookie Attributes & Banner Hygiene
+    general:
+    - framework: ISO/IEC 27001:2022
+      control_id: A.8.20
+      title: Networks Security
+      relation: direct_technical_evidence
+      rationale: Browser/webview security headers and cookie flags.
+    - framework: DPDP Rules 2025
+      control_id: Rule 6
+      title: Reasonable Security Safeguards
+      relation: supporting_technical_evidence
+      rationale: Protects session cookies and cross-origin boundaries.
+    bfsi:
+    - framework: PCI DSS v4.0
+      control_id: 6.4.1
+      title: Public-Facing Web Application Protection
+      relation: direct_technical_evidence
+      rationale: CSP, HSTS, framing, and cookie protections.
+    - framework: RBI Digital Payment Security
+      control_id: Sec-2.1
+      title: Secure Web & API Headers
+      relation: direct_technical_evidence
+      rationale: Prevents clickjacking, MIME sniffing, and banner leakage.
+  TCP-LIC-001:
+    title: Client-Side Licensing Integrity, Temp/Autosave Hygiene & Release Build
+      Hardening
+    general:
+    - framework: ISO/IEC 27001:2022
+      control_id: A.8.4
+      title: Access to Source Code & Build Integrity
+      relation: direct_technical_evidence
+      rationale: Removes debug probes and protects local workspace residue.
+    - framework: DPDP Rules 2025
+      control_id: Rule 6
+      title: Data at Rest Protection
+      relation: direct_technical_evidence
+      rationale: Encrypts autosave/temporary user files.
+    bfsi:
+    - framework: PCI DSS v4.0
+      control_id: 6.3.2
+      title: Custom Software Integrity & Tamper Prevention
+      relation: direct_technical_evidence
+      rationale: Prevents client-side entitlement bypass and debug exposure.
+  TCP-API-001:
+    title: Embedded Local API Access Control, Transaction Integrity & Input Limits
+    general:
+    - framework: ISO/IEC 27001:2022
+      control_id: A.8.3
+      title: Information Access Restriction
+      relation: direct_technical_evidence
+      rationale: Server-side authorization and transaction atomicity.
+    bfsi:
+    - framework: PCI DSS v4.0
+      control_id: 6.2.4
+      title: Prevention of Common Software Attacks
+      relation: direct_technical_evidence
+      rationale: Prevents IDOR, race conditions, CSRF, and unrestricted uploads.
+    - framework: RBI Digital Payment Security
+      control_id: Sec-3.4
+      title: Payment & Wallet Transaction Integrity
+      relation: direct_technical_evidence
+      rationale: Enforces atomic balance updates and gateway signature validation.
 native_libraries:
   OpenSSL:
     pattern: \bOpenSSL\s+([0-9]+\.[0-9]+\.[0-9]+[a-z]?)\b

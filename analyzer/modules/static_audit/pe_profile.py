@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 """TCP-INTEL-001..005: PE intelligence layer.
 
 Why this exists: the original checks only report *misconfigurations*. A hardened single EXE with no config
 files therefore yields ~3 findings even though a tester can learn a lot from it. This module always produces
 an Application Profile (technology stack, build facts, signing, capabilities) and turns import/section/overlay
 evidence into concrete, prioritised leads for manual or dynamic testing."""
-from __future__ import annotations
 
 import hashlib
 import math

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp Static Audit Module: Electron Application & Fuse Security Auditor
 Inspects:
@@ -8,7 +10,6 @@ Inspects:
 Maps to check_id: TCP-ELEC-001 (falls back cleanly if not present in compliance_map.yaml)
 """
 
-from __future__ import annotations
 
 import json
 import os

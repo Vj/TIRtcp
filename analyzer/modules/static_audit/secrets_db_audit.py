@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 """
 TIRtcp Static & Local Artifact Audit Module:
 - Embedded Database Connection Strings & Hardcoded Credentials (TCP-SEC-001)
 - Debug Artifacts (PDB files, embedded PDB paths) & Local Log PII/Token Leaks (TCP-SEC-002)
 """
 
-from __future__ import annotations
 
 import os
 import re

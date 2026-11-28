@@ -1,9 +1,10 @@
+from __future__ import annotations
+
 """TCP-INTEL-010..015: string / IOC intelligence for any file (native, managed #US, config, resources).
 
 Turns raw strings into pen-test leads: hard-coded endpoints (cleartext vs TLS), third-party data egress,
 cloud/API secrets, hard-coded crypto material, embedded SQL / OS commands / registry+path persistence, and
 debug/bypass switches. Everything secret-like is redacted before it reaches a report."""
-from __future__ import annotations
 
 import ipaddress
 import math
@@ -90,7 +91,7 @@ def _safe_url_sample(u: Any, raw: str, keep_path: bool = False) -> str:
     """scheme://host[:port]/first-path-segment - enough to locate the endpoint, too little to leak tokens, query secrets,
     credentials, or neighbouring bytes of a binary file that the greedy URL regex may have absorbed."""
     host = u.hostname or ""
-    port = f":{u.port}" if u.port else ""
+    port = f":{getattr(u, 'port', None)}" if getattr(u, 'port', None) else ""
     if not keep_path:       # binary containers (SQLite, PE, DAT) glue neighbouring record bytes onto the URL: keep host only
         return f"{u.scheme}://{host}{port}"
     first = (u.path.lstrip("/").split("/")[0] if u.path else "")[:32]
@@ -136,7 +137,7 @@ def scan_text_intel(text: str, file_label: str, col: _Collector, endpoints: Set[
             continue
         scheme = u.scheme.lower()
         safe = _safe_url_sample(u, raw, keep_path=Path(file_label).suffix.lower() in TEXT_SUFFIXES)                      # no userinfo, no query values, bounded path (adjacent binary bytes can glue onto URLs)
-        port = u.port or {"https": 443, "wss": 443, "http": 80, "ws": 80, "ldaps": 636, "ldap": 389, "ftp": 21, "smtps": 465, "rediss": 6380}.get(scheme, 0)
+        port = getattr(u, 'port', None) or {"https": 443, "wss": 443, "http": 80, "ws": 80, "ldaps": 636, "ldap": 389, "ftp": 21, "smtps": 465, "rediss": 6380}.get(scheme, 0)
         if scheme in ("http", "ws", "ftp", "ldap", "redis", "mqtt", "amqp") and not (host.endswith(".local") and False):
             col.add("cleartext_endpoints", file_label, safe)
         else:

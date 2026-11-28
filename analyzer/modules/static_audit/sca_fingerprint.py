@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp Static Audit Module: Hybrid Software Composition Analysis (SCA)
 Combines Syft SBOM + Trivy/Grype managed package scanning with binary string
@@ -5,7 +7,6 @@ version fingerprinting for native C/C++ libraries (OpenSSL, zlib, libcurl, SQLit
 Maps to check_id: TCP-SCA-001
 """
 
-from __future__ import annotations
 
 import json
 import os

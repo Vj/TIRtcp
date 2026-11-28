@@ -1,9 +1,10 @@
+from __future__ import annotations
+
 """
 TIRtcp Static Audit Module: Code Signature, Timestamp & Revocation Verification
 Maps to check_id: TCP-BIN-002
 """
 
-from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import os

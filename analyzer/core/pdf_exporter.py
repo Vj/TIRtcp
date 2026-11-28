@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 """
 TIRtcp PDF Report Exporter
 Converts generated HTML assessment reports into executive PDF deliverables via WeasyPrint
 when installed, or degrades gracefully with a clear operator message.
 """
 
-from __future__ import annotations
 
 from pathlib import Path
 from typing import Optional

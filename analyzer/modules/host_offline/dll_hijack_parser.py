@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp Host & Offline Audit Module: DLL Search-Order Hijacking Analyzer
 Combines:
@@ -6,7 +8,6 @@ Combines:
 Maps to check_id: TCP-HOST-002
 """
 
-from __future__ import annotations
 
 import csv
 import ntpath

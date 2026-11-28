@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp QR/Device-Pairing Flow, Local Web Server & Stack Audit (TCP-PAIR-001)
 Addresses thick-client / local-server + mobile companion pairing workflows:
@@ -7,7 +9,6 @@ Addresses thick-client / local-server + mobile companion pairing workflows:
   4. QR / Device-Pairing endpoints (/pair, /qr, /link, /device/auth) & session/token hygiene indicators
 """
 
-from __future__ import annotations
 
 import re
 from pathlib import Path
@@ -15,6 +16,7 @@ from typing import Dict, List, Optional
 
 from analyzer.core.compliance_loader import ComplianceMapper
 from analyzer.core.context import ScanContext
+from analyzer.modules.static_audit.qt_and_wide_extractor import extract_normalized_text_corpus
 from analyzer.core.schema import (
     Confidence,
     Finding,
@@ -57,9 +59,10 @@ def audit_qr_pairing_and_web_surface(
     for rec in scan_ctx.files:
         if rec.ext not in (".exe", ".dll", ".js", ".ts", ".py", ".go", ".cs", ".json", ".html"):
             continue
-        raw = rec.read_bytes()
-        if not raw:
+        raw_disk = rec.read_bytes()
+        if not raw_disk:
             continue
+        raw = extract_normalized_text_corpus(raw_disk)
 
         # 1. Tech-stack fingerprinting for compiled server executables
         if rec.is_pe and rec.ext == ".exe":

@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 """
 TIRtcp P2 Supply-Chain Intelligence: Offline OSV / CISA KEV / EPSS Advisory Matcher
 Parses .NET (*.deps.json), npm (package.json), and Java (pom.properties) dependency manifests
 and matches versions against a local air-gapped snapshot (config/offline_vulns.json).
 """
 
-from __future__ import annotations
 
 import json
 import re

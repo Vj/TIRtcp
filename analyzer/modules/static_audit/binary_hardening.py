@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp Static Binary Hardening Module (TCP-BIN-001)
 Audits compiled PE (Windows), ELF (Linux), and Mach-O (macOS) binaries for exploit mitigations:
@@ -7,7 +9,6 @@ Audits compiled PE (Windows), ELF (Linux), and Mach-O (macOS) binaries for explo
   - ELF / Mach-O: NX/PIE header checks when non-Windows targets are inspected.
 """
 
-from __future__ import annotations
 
 import struct
 from pathlib import Path

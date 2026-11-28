@@ -1,9 +1,10 @@
+from __future__ import annotations
+
 """
 TIRtcp Host & Offline Audit Module: Filesystem ACLs, Binary Replacement & Auto-Update Paths.
 Maps to check_id: TCP-HOST-001
 """
 
-from __future__ import annotations
 
 import os
 import platform

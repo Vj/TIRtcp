@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp Non-HTTP Wire-Protocol Dissectors
 Inspects TCP stream payloads extracted from PCAP/PCAPNG captures for:
@@ -7,7 +9,6 @@ Inspects TCP stream payloads extracted from PCAP/PCAPNG captures for:
   - Cleartext HTTP/2 connection preface ('PRI * HTTP/2.0') & gRPC ('application/grpc')
 """
 
-from __future__ import annotations
 
 import re
 import struct

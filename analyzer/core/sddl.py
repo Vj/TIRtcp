@@ -1,9 +1,10 @@
+from __future__ import annotations
+
 """SDDL / DACL risk classifier.
 
 Turns what used to be MANUAL checks (named-pipe DACLs, COM Launch/Access permissions, service and
 file DACLs) into automatic verdicts. The collector only has to dump SDDL strings
 (Get-Acl .Sddl, `sc sdshow`, or the COM AppID LaunchPermission value converted to SDDL)."""
-from __future__ import annotations
 
 import re
 from typing import Dict, List

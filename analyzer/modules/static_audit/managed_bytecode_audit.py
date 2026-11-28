@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp Static Audit Module: PE UAC Manifests, .NET Metadata (#US/TypeRef/MemberRef) & Java Bytecode
 Inspects offline:
@@ -15,7 +17,6 @@ Inspects offline:
      custom X509TrustManager, and permissive HostnameVerifier implementations
 """
 
-from __future__ import annotations
 
 import io
 import os

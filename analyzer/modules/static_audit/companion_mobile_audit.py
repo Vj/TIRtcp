@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp Companion Mobile APK Analyzer (TCP-PAIR-001 / TCP-NET-001)
 Inspects companion Android .apk files (e.g., QR-pairing mobile clients) for:
@@ -7,7 +9,6 @@ Inspects companion Android .apk files (e.g., QR-pairing mobile clients) for:
   4. Certificate pinning / Network Security Config presence
 """
 
-from __future__ import annotations
 
 import re
 import zipfile

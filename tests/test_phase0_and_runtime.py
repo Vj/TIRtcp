@@ -584,3 +584,124 @@ def test_docker_layer_scan_qr_entropy_and_cyclonedx_sbom(tmp_path: Path) -> None
     assert sbom_data["bomFormat"] == "CycloneDX"
     assert sbom_data["specVersion"] == "1.5"
     assert any(c["name"] == "openssl" for c in sbom_data["components"])
+
+
+def test_http_headers_licensing_autosave_and_embedded_api_audits(tmp_path: Path) -> None:
+    from analyzer.modules.network.http_header_audit import audit_http_headers_and_cookies
+    from analyzer.modules.static_audit.licensing_and_residue_audit import audit_licensing_and_residue
+    from analyzer.modules.static_audit.embedded_api_audit import audit_embedded_api_surface
+
+    # 1. MITM HTTP response trace missing CSP/HSTS/X-Frame-Options, weak cookie, leaked Server header
+    mitm_jsonl = tmp_path / "mitm_requests.jsonl"
+    mitm_jsonl.write_text(
+        json.dumps(
+            {
+                "url": "http://127.0.0.1:8080/api/wallet",
+                "response_headers": {
+                    "Server": "Werkzeug/3.0.1 Python/3.12",
+                    "X-Powered-By": "Express",
+                    "Access-Control-Allow-Origin": "*",
+                    "Access-Control-Allow-Credentials": "true",
+                    "Set-Cookie": "session_id=12345; Path=/",
+                },
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    h_findings = audit_http_headers_and_cookies(tmp_path, _mapper(), mitm_log_path=mitm_jsonl)
+    h_titles = [f.title for f in h_findings]
+    assert any("Missing HTTP Security Hardening Headers" in t for t in h_titles)
+    assert any("Information-Disclosure Headers" in t for t in h_titles)
+    assert any("Permissive CORS Sub-Header" in t for t in h_titles)
+    assert any("Session Cookie Missing Security Attributes" in t for t in h_titles)
+
+    # 2. Client binary/script with client-side license flag, .autosave, debug probe, and /api/refund route
+    app_js = tmp_path / "paint_bridge.js"
+    app_js.write_bytes(
+        b"const isLicensed = true; saveTo('.autosave'); if (arg === '--self-test') probe(); "
+        b"app.post('/api/admin/refund', handler); const passwordMinLength = 4;"
+    )
+    l_findings = audit_licensing_and_residue(tmp_path, _mapper())
+    l_titles = [f.title for f in l_findings]
+    assert any("Client-Side License" in t for t in l_titles)
+    assert any("Autosave / Temporary Workspace" in t for t in l_titles)
+    assert any("Internal Self-Test / Diagnostic Probe" in t for t in l_titles)
+
+    a_findings = audit_embedded_api_surface(tmp_path, _mapper())
+    a_titles = [f.title for f in a_findings]
+    assert any("High-Risk Financial / Admin / Upload API Routes" in t for t in a_titles)
+    assert any("Weak Minimum Password Length" in t for t in a_titles)
+
+
+def test_utf16_zlib_extractor_and_active_local_http_prober(tmp_path: Path) -> None:
+    import http.server, socketserver, threading, zlib
+    from analyzer.modules.static_audit.qt_and_wide_extractor import extract_normalized_text_corpus
+    from analyzer.modules.static_audit.licensing_and_residue_audit import audit_licensing_and_residue
+    from analyzer.modules.network.local_http_prober import probe_local_http_surface
+
+    # 1. UTF-16LE + zlib compressed Qt-style resource blob
+    wide_payload = "isLicensed\x00.autosave\x00".encode("utf-16le")
+    comp_payload = zlib.compress(b"/api/admin/refund\x00--self-test\x00")
+    bin_file = tmp_path / "qt_client.exe"
+    bin_file.write_bytes(b"MZ\x90\x00" + wide_payload + b"\x00\x00" + comp_payload)
+
+    corpus = extract_normalized_text_corpus(bin_file.read_bytes())
+    assert b"isLicensed" in corpus and b"/api/admin/refund" in corpus
+
+    lic_findings = audit_licensing_and_residue(tmp_path, _mapper())
+    assert any("Client-Side License" in f.title for f in lic_findings)
+    assert any("Autosave" in f.title for f in lic_findings)
+
+    # 2. Live local HTTP server missing security headers + exposing unauth /api/admin/refund
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Server", "QtHttpServer/6.7.3")
+            self.end_headers()
+            self.wfile.write(b"ok")
+        def do_OPTIONS(self):
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Credentials", "true")
+            self.end_headers()
+        def log_message(self, *args):
+            pass
+
+    with socketserver.TCPServer(("127.0.0.1", 0), Handler) as srv:
+        port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            res = probe_local_http_surface(
+                [f"http://127.0.0.1:{port}"],
+                ["/api/admin/refund"],
+                _mapper(),
+                authorized=True,
+            )
+        finally:
+            srv.shutdown()
+
+    titles = [f.title for f in res]
+    assert any("Missing HTTP Security Hardening Headers" in x for x in titles)
+    assert any("Information-Disclosure Headers" in x for x in titles)
+    assert any("Unauthenticated Sensitive API" in x for x in titles)
+
+
+def test_embedded_zip_overlay_unpacker(tmp_path: Path) -> None:
+    import io, zipfile
+    from analyzer.modules.static_audit.payload_unpacker import unpack_embedded_payloads
+
+    zbuf = io.BytesIO()
+    with zipfile.ZipFile(zbuf, "w") as zf:
+        zf.writestr("backend/server.py", "app.post('/api/admin/refund', refund_handler)\npasswordMinLength = 4\n")
+        zf.writestr("Qt6Core.dll", "Qt 6.7.3 runtime")
+
+    packed_exe = tmp_path / "ModernPaintPacked.exe"
+    packed_exe.write_bytes(b"MZ\x90\x00" + (b"\x00" * 128) + zbuf.getvalue())
+
+    out_dir = unpack_embedded_payloads(packed_exe)
+    assert out_dir is not None
+    extracted_files = [f.name for f in out_dir.rglob("*") if f.is_file()]
+    assert "server.py" in extracted_files
+    assert "Qt6Core.dll" in extracted_files

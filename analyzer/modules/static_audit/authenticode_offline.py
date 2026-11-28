@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """Pure-Python Authenticode inspection (no signtool/osslsigncode needed).
 
 Answers, offline and on any OS: is the PE signed, by whom, with what digest, is there a trusted
@@ -5,7 +7,6 @@ timestamp, is the leaf certificate expired/self-signed/weak, and - the important
 does the signed digest still match the file (i.e. was the binary patched after signing).
 NOTE: certificate-chain trust and revocation are NOT evaluated here (they need the OS trust store);
 that part stays with signature_audit.py / signtool."""
-from __future__ import annotations
 
 import hashlib
 import struct

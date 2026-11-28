@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 """
 TIRtcp CycloneDX 1.5 SBOM Exporter
 Generates a standards-compliant CycloneDX 1.5 JSON Software Bill of Materials
 from findings and ScanContext inventory (native DLLs, npm, NuGet, PyPI, and container packages).
 """
 
-from __future__ import annotations
 
 import json
 import uuid

@@ -1,6 +1,7 @@
+from __future__ import annotations
+
 """TCP-INTEL-020/021: .NET metadata intelligence (dnfile): profile, third-party refs, P/Invoke, resources,
 obfuscation, and a categorised sensitive-API inventory that becomes concrete test leads."""
-from __future__ import annotations
 
 import os
 from pathlib import Path

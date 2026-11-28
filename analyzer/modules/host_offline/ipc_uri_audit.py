@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 """
 TIRtcp Host & Offline Audit Module: IPC, Named Pipes, COM/DCOM, Scheduled Tasks & URI Handlers
 Integrates analyzer.core.sddl.classify() to turn SDDL-backed Pipe and COM/DCOM checks into
 automated Pass/Fail verdicts.
 """
 
-from __future__ import annotations
 
 from typing import Any, Dict, List
 

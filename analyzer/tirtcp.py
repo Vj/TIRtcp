@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
 """
 TIRtcp — Thick Client Penetration Testing & Compliance Scanner
@@ -23,7 +25,6 @@ Usage examples:
       --canary-markers "CanaryPass#2026" --authorized --engagement-id ENG-2026-03
 """
 
-from __future__ import annotations
 
 import argparse
 import json
@@ -33,6 +34,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from analyzer.core.compliance_loader import ComplianceMapper
 from analyzer.core.context import ScanContext
+from analyzer.modules.static_audit.payload_unpacker import unpack_embedded_payloads
 from analyzer.core.scope import NetworkScope
 from analyzer.core.schema import (
     Confidence,
@@ -49,6 +51,10 @@ from analyzer.modules.host_offline.trust_firewall_audit import audit_trust_and_f
 from analyzer.modules.host_offline.container_audit import audit_containers, scan_image_layers
 from analyzer.modules.static_audit.qr_pairing_web_audit import analyze_qr_token_samples, audit_qr_pairing_and_web_surface
 from analyzer.modules.static_audit.companion_mobile_audit import audit_companion_mobile
+from analyzer.modules.network.http_header_audit import audit_http_headers_and_cookies
+from analyzer.modules.network.local_http_prober import probe_local_http_surface, wait_for_localhost_listeners
+from analyzer.modules.static_audit.licensing_and_residue_audit import audit_licensing_and_residue
+from analyzer.modules.static_audit.embedded_api_audit import audit_embedded_api_surface
 from analyzer.modules.network_protocol.pcap_analyzer import analyze_pcap_capture
 from analyzer.modules.network_protocol.tls_inspector import inspect_tls_endpoints
 from analyzer.modules.runtime_gated.memory_retention import analyze_post_logout_memory
@@ -254,6 +260,29 @@ def parse_args(baseline_report: Optional[Path] = None) -> argparse.Namespace:
         help="Path to newline-delimited or JSON list of captured QR/pairing tokens for entropy analysis.",
     )
     parser.add_argument(
+        "--launch-target",
+        action="store_true",
+        help="Launch target executable in background (requires --authorized), wait for its local server port to bind, and probe it.",
+    )
+    parser.add_argument(
+        "--startup-timeout",
+        type=int,
+        default=20,
+        help="Seconds to wait for a launched target to unpack and bind its local HTTP port (default: 20).",
+    )
+    parser.add_argument(
+        "--local-url",
+        action="append",
+        default=[],
+        help="Local HTTP base URL exposed by target (e.g., http://127.0.0.1:8080) for authorized header/API probing.",
+    )
+    parser.add_argument(
+        "--mitm-log",
+        type=Path,
+        default=None,
+        help="Path to captured MITM JSONL/JSON HTTP trace for response header & cookie auditing.",
+    )
+    parser.add_argument(
         "--sbom",
         action="store_true",
         help="Export a CycloneDX 1.5 JSON SBOM alongside HTML/JSON/SARIF reports.",
@@ -365,6 +394,24 @@ def _run_stages_parallel(
             lambda: audit_qr_pairing_and_web_surface(args.target, mapper, ctx=scan_ctx),
         ),
         (
+            "HTTP security headers, cookie flags & banner leak audit",
+            "TCP-HDR-001",
+            str(args.mitm_log or args.target),
+            lambda: audit_http_headers_and_cookies(args.target, mapper, ctx=scan_ctx, mitm_log_path=args.mitm_log),
+        ),
+        (
+            "Client-side licensing, autosave residue & release debug probe audit",
+            "TCP-LIC-001",
+            str(args.target),
+            lambda: audit_licensing_and_residue(args.target, mapper, ctx=scan_ctx),
+        ),
+        (
+            "Embedded API routes, body limits & auth policy audit",
+            "TCP-API-001",
+            str(args.target),
+            lambda: audit_embedded_api_surface(args.target, mapper, ctx=scan_ctx),
+        ),
+        (
             "Companion mobile APK transport, pinning & secret audit",
             "TCP-PAIR-001",
             str(args.companion_apk or args.target),
@@ -471,7 +518,13 @@ def main() -> int:
     print(f"Engagement ID      : {args.engagement_id}")
     print(f"Runtime Auth Gate  : {'UNLOCKED (--authorized)' if args.authorized else 'LOCKED (Offline/Static Only)'}")
     print("=" * 72)
+    unpacked_dir = unpack_embedded_payloads(args.target)
+    if unpacked_dir is not None:
+        print(f"Unpacked Payload   : {unpacked_dir} (auto-extracted embedded archive/resources)")
     scan_ctx = ScanContext(args.target)
+    if unpacked_dir is not None:
+        extra_ctx = ScanContext(unpacked_dir)
+        scan_ctx.files.extend(extra_ctx.files)
     net_scope = NetworkScope(args.scope_file)
     print(f"Target Inventory   : {len(scan_ctx.files)} file(s) indexed")
 

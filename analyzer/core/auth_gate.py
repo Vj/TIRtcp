@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 """
 TIRtcp Governance & Authorization Gate.
 Enforces explicit authorization flags (--authorized + valid --engagement-id) before
 permitting any runtime or post-logout memory hygiene checks.
 """
 
-from __future__ import annotations
 
 import getpass
 import re

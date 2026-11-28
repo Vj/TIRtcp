@@ -1,6 +1,7 @@
+from __future__ import annotations
+
 """Assessment coverage matrix: states, for every module, whether it RAN, was NOT APPLICABLE, or was SKIPPED for lack
 of an input - and exactly which input unlocks it. A thin report must never be mistaken for a clean application."""
-from __future__ import annotations
 
 from typing import Any, Dict, List
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp Native Crypto & Anti-Tamper Binary Audit (TCP-BIN-003 / TCP-NET-002)
 Inspects compiled binaries via ScanContext for:
@@ -6,7 +8,6 @@ Inspects compiled binaries via ScanContext for:
   3. Presence or absence of WinVerifyTrust / CertGetCertificateChain (runtime binary & TLS trust validation)
 """
 
-from __future__ import annotations
 
 import re
 from pathlib import Path

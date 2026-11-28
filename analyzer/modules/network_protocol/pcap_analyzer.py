@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp Network Protocol Module: Offline PCAP & PCAPNG Wire-Protocol Analyzer
 Supports:
@@ -9,7 +11,6 @@ Supports:
 - Cleartext HTTP auto-update / binary download detection
 """
 
-from __future__ import annotations
 
 import re
 import struct

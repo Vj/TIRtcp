@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 """
 TIRtcp Network Scope Allow-List Validator (--scope-file).
 Prevents active network probes from connecting to unapproved third-party telemetry,
 CDN, or SaaS hosts discovered inside client configuration files.
 """
 
-from __future__ import annotations
 
 import fnmatch
 import ipaddress

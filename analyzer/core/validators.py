@@ -1,5 +1,6 @@
-"""Checksum / structure validators used to cut false positives for national-ID and card patterns."""
 from __future__ import annotations
+
+"""Checksum / structure validators used to cut false positives for national-ID and card patterns."""
 
 import re
 

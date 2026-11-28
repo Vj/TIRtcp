@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 TIRtcp Gated Runtime Hygiene Module: Post-Logout Memory Retention Analyzer
 Maps to check_id: TCP-MEM-001
@@ -10,7 +12,6 @@ Design & Safety Guardrails:
    instead of a hard Fail, and never writes raw secret values into reports.
 """
 
-from __future__ import annotations
 
 import hashlib
 import re

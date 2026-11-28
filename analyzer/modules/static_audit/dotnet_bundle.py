@@ -1,9 +1,10 @@
+from __future__ import annotations
+
 """Extract assemblies from a .NET single-file (apphost) bundle so the managed/string analyzers can see them.
 
 A single-file publish (`PublishSingleFile=true`) packs every managed DLL, deps.json and runtimeconfig.json inside
 the EXE, so scanning the file as one opaque PE (as before) finds nothing. Layout (bundle v1-v6+):
   [marker 32B][...files...][header]  with an int64 header offset stored in the 8 bytes right before the marker."""
-from __future__ import annotations
 
 import struct
 import tempfile

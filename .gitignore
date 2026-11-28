@@ -25,4 +25,5 @@ procmon*.csv
 .DS_Store
 Thumbs.db
 .vscode/
-.idea/
+.idea/*.spec
+*.pyc

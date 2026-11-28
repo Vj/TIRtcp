@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 """
 TIRtcp P1 Static Audit Module: Headless Decompilation (.NET ilspycmd / Java jadx) + Semgrep/Code Rules
 Turns low/medium-confidence binary leads into high-confidence source-level findings when
 ilspycmd, jadx, or semgrep are available on PATH.
 """
 
-from __future__ import annotations
 
 import json
 import os

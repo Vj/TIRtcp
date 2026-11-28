@@ -1,9 +1,10 @@
+from __future__ import annotations
+
 """Minimal, dependency-free TLS Client/ServerHello parser.
 
 Why: a ClientHello from a fully modern TLS 1.2/1.3 client routinely carries record-layer
 version 0x0301 for compatibility, so matching on the record header alone flags healthy traffic
 as "TLS 1.0". The *negotiated* version lives in ServerHello (and supported_versions)."""
-from __future__ import annotations
 
 import struct
 from typing import Any, Dict, List, Optional

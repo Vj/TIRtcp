@@ -1,9 +1,10 @@
+from __future__ import annotations
+
 """
 TIRtcp Phase 4 Runtime API Hook Trace Analyzer
 Consumes runtime_hooks.json emitted by scripts/frida_hook_harness.py.
 """
 
-from __future__ import annotations
 
 import json
 import re

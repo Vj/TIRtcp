@@ -1,9 +1,10 @@
+from __future__ import annotations
+
 """
 TIRtcp Network Protocol Module: Non-HTTP TLS & Certificate Inspector
 Maps to check_id: TCP-NET-001
 """
 
-from __future__ import annotations
 import warnings
 
 import json
