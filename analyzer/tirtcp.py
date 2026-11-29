@@ -55,6 +55,9 @@ from analyzer.modules.network.http_header_audit import audit_http_headers_and_co
 from analyzer.modules.network.local_http_prober import probe_local_http_surface, wait_for_localhost_listeners
 from analyzer.modules.static_audit.licensing_and_residue_audit import audit_licensing_and_residue
 from analyzer.modules.static_audit.embedded_api_audit import audit_embedded_api_surface
+from analyzer.modules.static_audit.ai_code_risk_audit import audit_ai_code_risks
+from analyzer.modules.static_audit.qt_rcc_audit import audit_qt_compiled_resources
+
 from analyzer.modules.network_protocol.pcap_analyzer import analyze_pcap_capture
 from analyzer.modules.network_protocol.tls_inspector import inspect_tls_endpoints
 from analyzer.modules.runtime_gated.memory_retention import analyze_post_logout_memory
@@ -410,6 +413,18 @@ def _run_stages_parallel(
             "TCP-API-001",
             str(args.target),
             lambda: audit_embedded_api_surface(args.target, mapper, ctx=scan_ctx),
+        ),
+        (
+            "AI-generated code & modern anti-pattern risk audit",
+            "TCP-AI-001",
+            str(args.target),
+            lambda: audit_ai_code_risks(args.target, mapper, ctx=scan_ctx),
+        ),
+        (
+            "Qt compiled resource (.rcc) & QML scripting audit",
+            "TCP-QT-001",
+            str(args.target),
+            lambda: audit_qt_compiled_resources(args.target, mapper, ctx=scan_ctx),
         ),
         (
             "Companion mobile APK transport, pinning & secret audit",
