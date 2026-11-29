@@ -1,0 +1,28 @@
+name: TIRtcp Enterprise CI Security Gate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  tirtcp-quality-and-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Run unit & integration tests
+        run: pytest -v tests/
+      - name: Run AST hygiene check
+        run: python scripts/code_hygiene_check.py analyzer
+      - name: Run 13-field automated test framework (offline mode)
+        run: python scripts/test_framework_runner.py --mode offline --out reports/gh_tfw
+      - name: Run TIRtcp build gate
+        run: python -m analyzer.tirtcp --target test_scenarios/pe_samples --mode offline --engagement-id "GH-${{ github.run_id }}" --output reports/gh_gate --fail-on critical

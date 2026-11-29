@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TIRtcp Centralized Multi-Project & Target Management Dashboard (Phase 3 - Domain 9)
+TIRtcp Centralized Multi-Project & Target Management Dashboard (v3.5.0)
 Scans a workspace of TIRtcp JSON reports across multiple projects/applications and builds:
   1. portfolio_dashboard.json (aggregated posture scores, severity counts, coverage %, trends)
   2. portfolio_dashboard.html (standalone interactive dashboard with search, severity/status filter & sort)
@@ -111,12 +111,12 @@ def build_management_dashboard(reports_root: Path, out_dir: Path) -> Dict[str, P
   .card .val {{ font-size: 24px; font-weight: 700; color: #38bdf8; }}
   input, select {{ background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 8px 12px; border-radius: 6px; margin-right: 10px; }}
   table {{ width: 100%; border-collapse: collapse; margin-top: 14px; background: #1e293b; }}
-  th, td {{ padding: 10px; border-bottom: 1px solid #334155; text-align: left; font-size: 13px; }}
+  th, td {{ padding: 10px; border-bottom: 1px solid #334155; text-align: left; font-size: 13px; cursor: pointer; }}
   th {{ background: #020617; color: #38bdf8; }}
 </style>
 </head>
 <body>
-<h1>TIRtcp Enterprise Security Posture Dashboard</h1>
+<h1>TIRtcp Enterprise Security Posture Dashboard (v3.5.0)</h1>
 <div class="cards">
   <div class="card"><h3>Projects / Targets</h3><div class="val">{len(projects)}</div></div>
   <div class="card"><h3>Average Risk Score</h3><div class="val">{avg_posture}/100</div></div>
@@ -131,21 +131,49 @@ def build_management_dashboard(reports_root: Path, out_dir: Path) -> Dict[str, P
     <option value="High">High</option>
     <option value="Medium">Medium</option>
     <option value="Low">Low</option>
+    <option value="Info">Info</option>
+  </select>
+  <select id="statusFilter" onchange="filterRows()">
+    <option value="">All Statuses</option>
+    <option value="Fail">Fail</option>
+    <option value="Observation">Observation</option>
+    <option value="Verified Pass">Verified Pass</option>
   </select>
 </div>
 <table id="tbl">
-  <thead><tr><th>Project</th><th>Check ID</th><th>Title</th><th>Severity</th><th>Status</th><th>Asset</th></tr></thead>
+  <thead><tr>
+    <th onclick="sortCol(0)">Project</th>
+    <th onclick="sortCol(1)">Check ID</th>
+    <th onclick="sortCol(2)">Title</th>
+    <th onclick="sortCol(3)">Severity</th>
+    <th onclick="sortCol(4)">Status</th>
+    <th onclick="sortCol(5)">Asset</th>
+  </tr></thead>
   <tbody>{rows_html}</tbody>
 </table>
 <script>
+let sortAsc = true;
 function filterRows() {{
   const q = document.getElementById('q').value.toLowerCase();
   const sev = document.getElementById('sevFilter').value;
+  const st = document.getElementById('statusFilter').value;
   for (const tr of document.querySelectorAll('#tbl tbody tr')) {{
     const txt = tr.innerText.toLowerCase();
     const rsev = tr.getAttribute('data-sev');
-    tr.style.display = ((!q || txt.includes(q)) && (!sev || rsev === sev)) ? '' : 'none';
+    const rst = tr.getAttribute('data-status');
+    tr.style.display = ((!q || txt.includes(q)) && (!sev || rsev === sev) && (!st || rst === st)) ? '' : 'none';
   }}
+}}
+function sortCol(idx) {{
+  const tbody = document.querySelector('#tbl tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  rows.sort((a, b) => {{
+    const ta = a.children[idx].innerText.toLowerCase();
+    const tb = b.children[idx].innerText.toLowerCase();
+    return sortAsc ? ta.localeCompare(tb) : tb.localeCompare(ta);
+  }});
+  sortAsc = !sortAsc;
+  rows.forEach(r => tbody.appendChild(r));
 }}
 </script>
 </body>

@@ -288,7 +288,7 @@ INTEGRITY_RANK = {"low": 1, "medium": 2, "high": 3, "system": 4}
 
 def correlate_procmon_events(
     rows: List[Dict[str, str]],
-    known_os_dlls: Set[str],
+    known_os_dlls: Set[str] = None,
     writable_dirs=None,
 ) -> List[Dict[str, Any]]:
     if known_os_dlls is None:

@@ -1,5 +1,5 @@
 """
-TIRtcp Vulnerability Governance & CVE Applicability Engine (Phase 1 - Domain 7)
+TIRtcp Vulnerability Governance & CVE Applicability Engine (v3.5.0)
   1. Validates CVE applicability (ensuring a version match is only marked confirmed when
      supported by binary presence, DLL import/load telemetry, or reachable symbol evidence).
   2. Computes composite priority score combining CVSS v3.1/v4.0, EPSS probability, and CISA KEV status.
@@ -11,13 +11,20 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
-
 SLA_DAYS_BY_SEVERITY = {
     "Critical": 7,
     "High": 30,
     "Medium": 90,
     "Low": 180,
     "Info": 365,
+}
+
+COMPONENT_ALIASES: Dict[str, List[str]] = {
+    "openssl": ["openssl", "libssl", "libcrypto", "ssleay"],
+    "curl": ["curl", "libcurl"],
+    "sqlite": ["sqlite", "sqlite3"],
+    "zlib": ["zlib", "zlib1"],
+    "log4j": ["log4j"],
 }
 
 
@@ -31,14 +38,21 @@ def validate_cve_applicability(
     Determine whether a vulnerable package/library is actively loaded or linked in the target,
     preventing unverified version-only false positives.
     """
-    comp_low = component_name.lower()
-    in_binaries = [b for b in binary_files if comp_low in b.lower()]
-    in_loaded = [m for m in loaded_modules if comp_low in m.lower()]
-    in_symbols = [s for s in imported_symbols if comp_low in s.lower()]
+    comp_low = (component_name or "").strip().lower()
+    aliases = COMPONENT_ALIASES.get(comp_low, [comp_low])
+
+    def _matches(val: str) -> bool:
+        low = val.lower()
+        return any(a and a in low for a in aliases)
+
+    in_binaries = [b for b in binary_files if _matches(b)]
+    in_loaded = [m for m in loaded_modules if _matches(m)]
+    in_symbols = [s for s in imported_symbols if _matches(s)]
 
     confirmed = bool(in_loaded or in_symbols or in_binaries)
     return {
         "component": component_name,
+        "aliases_checked": aliases,
         "applicability_status": "CONFIRMED_APPLICABLE" if confirmed else "UNCONFIRMED_VERSION_MATCH",
         "supporting_evidence": {
             "matched_binaries": in_binaries[:5],
