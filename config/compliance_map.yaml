@@ -440,6 +440,20 @@ checks:
       title: Prevention of Common Software Attacks
       relation: direct_technical_evidence
       rationale: Qt Compiled Resource (.rcc) & QML Scripting Security Audit
+  TCP-IPC-002:
+    title: Windows Named Pipe & Local IPC Channel Security
+    general:
+    - framework: ISO/IEC 27001:2022
+      control_id: A.8.3
+      title: Information Access Restriction
+      relation: direct_technical_evidence
+      rationale: Restricts local Named Pipe DACLs and enforces IPC authentication.
+    bfsi:
+    - framework: PCI DSS v4.0
+      control_id: 6.2.4
+      title: Prevention of Common Software Attacks
+      relation: direct_technical_evidence
+      rationale: Prevents local privilege escalation and unauthenticated IPC invocation.
 native_libraries:
   OpenSSL:
     pattern: \bOpenSSL\s+([0-9]+\.[0-9]+\.[0-9]+[a-z]?)\b

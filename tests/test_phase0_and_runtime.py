@@ -736,3 +736,36 @@ def test_unison_v160_ai_risks_qt_rcc_tds_and_report_qa(tmp_path: Path) -> None:
     bad_rep.write_text('{"findings": [{"check_id": "TCP-SEC-001", "status": "Fail", "evidence": {"raw": "-----BEGIN RSA PRIVATE KEY-----"}}]}', encoding="utf-8")
     rc = subprocess.call([sys.executable, "scripts/report_qa.py", str(bad_rep)])
     assert rc == 1
+
+
+def test_v170_named_pipes_procmon_correlation_and_tcp_reassembly(tmp_path: Path) -> None:
+    from analyzer.modules.host_offline.ipc_pipe_prober import audit_named_pipes_and_ipc
+    from analyzer.modules.host_offline.dll_hijack_parser import correlate_procmon_events
+    from analyzer.modules.network_protocol.pcap_analyzer import _reassemble_tcp_streams
+
+    # 1. Named pipe discovery in UTF-16LE thick-client binary
+    exe_f = tmp_path / "ModernPaintClient.exe"
+    exe_f.write_bytes(b"MZ\x90\x00" + "\\\\.\\pipe\\ModernPaint_IPC_v1".encode("utf-16le"))
+    pipe_findings = audit_named_pipes_and_ipc(tmp_path, _mapper(), live_host=False)
+    assert any(f.check_id == "TCP-IPC-002" and "\\\\.\\pipe\\ModernPaint_IPC_v1" in str(f.evidence) for f in pipe_findings)
+
+    # 2. Procmon Confirmed-Hijack vs Phantom correlation
+    events = [
+        {"Path": r"C:\Users\Public\AppData\Local\Temp\version.dll", "Result": "NAME NOT FOUND", "Integrity": "High"},
+        {"Path": r"C:\Windows\System32\version.dll", "Result": "SUCCESS", "Integrity": "High"},
+        {"Path": r"C:\Users\Public\AppData\Local\Temp\phantom.dll", "Result": "NAME NOT FOUND", "Integrity": "Medium"},
+    ]
+    corr = correlate_procmon_events(events, writable_dirs={r"C:\Users\Public\AppData\Local\Temp"})
+    by_dll = {c["dll"]: c for c in corr}
+    assert by_dll["version.dll"]["classification"] == "Confirmed-Hijack"
+    assert by_dll["version.dll"]["severity"] == "Critical"
+    assert by_dll["phantom.dll"]["classification"] == "Phantom"
+    assert by_dll["phantom.dll"]["severity"] == "Medium"
+
+    # 3. TCP stream reassembly reconstructs split credentials across segments
+    flow = ("10.0.0.2", 51234, "10.0.0.5", 80)
+    streams = _reassemble_tcp_streams([
+        (flow, 1020, b"Secret123\r\n"),
+        (flow, 1000, b"Authorization: Basic "),
+    ])
+    assert streams[flow] == b"Authorization: Basic Secret123\r\n"
