@@ -2,7 +2,7 @@ from __future__ import annotations
 
 def _safe_extract_port(parsed_obj):
     try:
-        return _safe_extract_port(parsed_obj)
+        return parsed_obj.port
     except ValueError:
         return None
 

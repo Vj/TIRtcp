@@ -132,7 +132,7 @@ class ScanReport:
     engagement_id: str
     compliance_profile: str  # "general" or "bfsi"
     authorized_runtime: bool
-    tool_version: str = "1.5.0"
+    tool_version: str = "1.6.0"
     compliance_last_verified: str = "2026-11-24"
     generated_at_utc: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()

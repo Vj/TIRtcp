@@ -412,6 +412,34 @@ checks:
       title: Payment & Wallet Transaction Integrity
       relation: direct_technical_evidence
       rationale: Enforces atomic balance updates and gateway signature validation.
+  TCP-AI-001:
+    title: AI-Generated Application & Modern Code Anti-Pattern Audit
+    general:
+    - framework: ISO/IEC 27001:2022
+      control_id: A.8.25
+      title: Secure Development Life Cycle
+      relation: direct_technical_evidence
+      rationale: AI-Generated Application & Modern Code Anti-Pattern Audit
+    bfsi:
+    - framework: PCI DSS v4.0
+      control_id: 6.2.4
+      title: Prevention of Common Software Attacks
+      relation: direct_technical_evidence
+      rationale: AI-Generated Application & Modern Code Anti-Pattern Audit
+  TCP-QT-001:
+    title: Qt Compiled Resource (.rcc) & QML Scripting Security Audit
+    general:
+    - framework: ISO/IEC 27001:2022
+      control_id: A.8.25
+      title: Secure Development Life Cycle
+      relation: direct_technical_evidence
+      rationale: Qt Compiled Resource (.rcc) & QML Scripting Security Audit
+    bfsi:
+    - framework: PCI DSS v4.0
+      control_id: 6.2.4
+      title: Prevention of Common Software Attacks
+      relation: direct_technical_evidence
+      rationale: Qt Compiled Resource (.rcc) & QML Scripting Security Audit
 native_libraries:
   OpenSSL:
     pattern: \bOpenSSL\s+([0-9]+\.[0-9]+\.[0-9]+[a-z]?)\b

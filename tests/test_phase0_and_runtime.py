@@ -705,3 +705,34 @@ def test_embedded_zip_overlay_unpacker(tmp_path: Path) -> None:
     extracted_files = [f.name for f in out_dir.rglob("*") if f.is_file()]
     assert "server.py" in extracted_files
     assert "Qt6Core.dll" in extracted_files
+
+
+def test_unison_v160_ai_risks_qt_rcc_tds_and_report_qa(tmp_path: Path) -> None:
+    import subprocess, sys
+    from analyzer.modules.static_audit.ai_code_risk_audit import audit_ai_code_risks
+    from analyzer.modules.static_audit.qt_rcc_audit import audit_qt_compiled_resources
+    from analyzer.modules.network.wire_dissectors import is_valid_tds_packet
+
+    # 1. AI code risk patterns (tls_off + bind_all)
+    bad_py = tmp_path / "ai_service.py"
+    bad_py.write_text("import requests\nrequests.get('https://api.local', verify=False)\napp.run(host='0.0.0.0', port=8080)\n", encoding="utf-8")
+    ai_findings = audit_ai_code_risks(tmp_path, _mapper())
+    ai_titles = [f.title for f in ai_findings]
+    assert any("[tls_off]" in t for t in ai_titles)
+    assert any("[bind_all]" in t for t in ai_titles)
+
+    # 2. Qt compiled resource / QML marker scan
+    qml_f = tmp_path / "MainWindow.qml"
+    qml_f.write_bytes(b"import QtQuick 2.15\nItem { Component.onCompleted: Qt.openUrlExternally(userUrl) }")
+    qt_findings = audit_qt_compiled_resources(tmp_path, _mapper())
+    assert any(f.check_id == "TCP-QT-001" for f in qt_findings)
+
+    # 3. Strict 8-byte TDS header validation rejects random non-1433 payload starting with 0x12
+    assert is_valid_tds_packet(b"\x12\x01\x00\x08\x00\x00\x01\x00", dst_port=1433) is True
+    assert is_valid_tds_packet(b"\x12\x01\x00\xffrandom_non_tds_payload", dst_port=443) is False
+
+    # 4. report_qa.py catches leaked private key material
+    bad_rep = tmp_path / "bad_report.json"
+    bad_rep.write_text('{"findings": [{"check_id": "TCP-SEC-001", "status": "Fail", "evidence": {"raw": "-----BEGIN RSA PRIVATE KEY-----"}}]}', encoding="utf-8")
+    rc = subprocess.call([sys.executable, "scripts/report_qa.py", str(bad_rep)])
+    assert rc == 1
