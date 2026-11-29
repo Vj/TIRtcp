@@ -132,7 +132,7 @@ class ScanReport:
     engagement_id: str
     compliance_profile: str  # "general" or "bfsi"
     authorized_runtime: bool
-    tool_version: str = "2.2.0"
+    tool_version: str = "2.8.0"
     compliance_last_verified: str = "2026-11-24"
     generated_at_utc: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
@@ -324,8 +324,8 @@ class ScanReport:
             )
 
         sarif_doc = {
-            "$schema": "https://json.schemastore.org/sarif-2.2.0.json",
-            "version": "2.2.0",
+            "$schema": "https://json.schemastore.org/sarif-2.8.0.json",
+            "version": "2.8.0",
             "runs": [
                 {
                     "tool": {

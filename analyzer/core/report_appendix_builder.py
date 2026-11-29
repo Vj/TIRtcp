@@ -24,7 +24,7 @@ def filter_confirmed_findings(findings: List[Finding], confirmed_only: bool = Fa
         return findings
     return [
         f for f in findings
-        if f.status in (FindingStatus.FAIL, FindingStatus.VERIFIED_PASS, FindingStatus.RETENTION_EVIDENCE)
+        if getattr(f.status, "value", str(f.status)) in ("Fail", "Verified Pass", "Evidence of Retention")
     ]
 
 

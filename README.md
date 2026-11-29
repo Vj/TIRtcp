@@ -1,4 +1,4 @@
-# TIRtcp — Thick-Client Security & Compliance Scanner (v1.0.0)
+# TIRtcp — Thick-Client Security & Compliance Scanner (v2.6.0 (Client-Ready Thick-Client Hardening & Pentest Suite)
 
 **TIRtcp** is an offline-first, 4-phase security auditing and compliance verification engine built for enterprise Windows thick clients (`.NET`, Electron/Chromium, Java, and native `C/C++` PE binaries). It combines single-pass static binary intelligence, network wire-protocol inspection, managed framework & IPC auditing, and authorization-gated runtime hygiene into executive HTML, JSON, SARIF v2.1.0, and PDF reports.
 
@@ -110,3 +110,61 @@ git push origin main
   `python -m analyzer.tirtcp --target "C:\Path\To\Target" --authorized --live-host --confirmed-only --min-coverage 80 --signoff-gaps --sbom --pdf`
 * **Replay & Diff Patched Build Against Baseline:**
   `python scripts/retest_replay.py --baseline reports\baseline.json --retest reports\retest.json`
+
+### 5. Automated Frida Runtime Hooks & Active Surface Verification (v2.3.0)
+* **Generate/Run Frida Crypto, TLS Pinning, DPAPI & Named Pipe Runtime Hooks:**
+  `python scripts/frida_runtime_hooks.py --target "C:\Path\To\Target.exe" --duration 15`
+* **Actively Verify Discovered Endpoints & Two-Account IDOR in Inventory:**
+  `python scripts/surface_active_verifier.py --report reports\tirtcp_target.json --base-url "http://127.0.0.1:8080" --token-user-a "<TOKEN_A>" --token-user-b "<TOKEN_B>"`
+
+### 6. Single-Command Client Engagement Orchestrator & Host State Diff (v2.4.0)
+* **Run Complete Client Engagement Pipeline (Intake + Snapshot + Scan + Active Verifier + Test Plan + Report QA):**
+  `python scripts/client_engagement_runner.py --client "ClientCorp" --app "TargetApp" --target "C:\Path\To\Target" --base-url "http://127.0.0.1:8080"`
+* **Capture & Diff Before/After Host Storage, Registry & Named Pipe Residue:**
+  `python scripts/host_state_snapshot.py snap --dir "C:\Users\Public\AppData\Local\Target" --keyword Target --out before.json`
+  `python scripts/host_state_snapshot.py diff --before before.json --after after.json --out diff.json`
+
+### 7. Application Hardening & Bypass-Resilience Probes (v2.5.0)
+* **Business-Logic & Client-Side Validation Bypass Probe:**
+  `python scripts/hardening_tamper_probe.py --base-url "http://127.0.0.1:8080" --endpoint "/api/wallet/topup" --token "<TOKEN>"`
+* **Input Boundary, Path Traversal & Parser Hardening Probe:**
+  `python scripts/input_boundary_probe.py --exe "C:\Path\To\Target.exe" --out reports\input_boundary_results.json`
+* **Session Replay, Device-Binding & Privilege-Escalation Probe:**
+  `python scripts/session_hardening_probe.py --base-url "http://127.0.0.1:8080" --token-user-a "<USER_A_TOKEN>" --admin-path "/api/admin/refund" --user-b-path "/api/orders/2"`
+
+### 8. Named Pipe IPC Probe & Consolidated Hardening Matrix (v2.6.0)
+* **Probe Windows Named Pipe IPC Channels for Unauthenticated Access:**
+  `python scripts/ipc_pipe_tamper_probe.py --pipe "ModernPaint_IPC_v1" --out reports\ipc_pipe_tamper_results.json`
+* **Aggregate All Hardening & Bypass Results into a Client-Deliverable HTML/JSON Matrix:**
+  `python scripts/hardening_matrix_aggregator.py --reports-dir reports --out-prefix reports\hardening_resilience_matrix`
+
+
+
+
+## Complete Client-Engagement Hardening & Verification Workflow (v2.6.0)
+Once pushed, your full NDA client-engagement workflow runs cleanly in four steps:
+
+1. Baseline & Static + Live-Host Inventory Scan:
+
+PowerShell
+python scripts/client_engagement_runner.py --client "ClientCorp" --app "TargetApp" --target "C:\Path\To\Target" --base-url "http://127.0.0.1:8080" --output reports\client_run
+
+2. Execute Active Hardening & Bypass Probes Against Discovered Surfaces:
+
+PowerShell
+python scripts/hardening_tamper_probe.py --base-url "http://127.0.0.1:8080" --endpoint "/api/license/activate" --token "<TOKEN>" --out reports\client_run\hardening_tamper_results.json
+python scripts/input_boundary_probe.py --exe "C:\Path\To\Target.exe" --out reports\client_run\input_boundary_results.json
+python scripts/session_hardening_probe.py --base-url "http://127.0.0.1:8080" --token-user-a "<USER_A_TOKEN>" --admin-path "/api/admin" --user-b-path "/api/orders/2" --out reports\client_run\session_hardening_results.json
+python scripts/ipc_pipe_tamper_probe.py --pipe "Target_IPC_Pipe" --out reports\client_run\ipc_pipe_tamper_results.json
+python scripts/dll_canary_proof.py --exe "C:\Path\To\Target.exe" --dll-name "version.dll" --dir "C:\Path\To\TargetDir" --out reports\client_run\tirtcp_dll_canary_proof.json
+
+3. Generate the Client-Deliverable Hardening & Bypass Resilience Matrix (HTML + JSON):
+
+PowerShell
+python scripts/hardening_matrix_aggregator.py --reports-dir reports\client_run --out-prefix reports\client_run\hardening_resilience_matrix
+
+
+4. Verify Zero Secret Leaks & Completeness Before Delivery:
+
+PowerShell
+python scripts/report_qa.py reports\client_run\tirtcp_Target.json

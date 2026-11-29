@@ -15,6 +15,7 @@ import tempfile
 import zipfile
 import zlib
 from pathlib import Path
+from analyzer.core.self_hardening import MAX_SINGLE_MEMBER_BYTES, MAX_TOTAL_UNPACK_BYTES, safe_resolve_child
 from typing import Optional
 
 PYINSTALLER_COOKIE = b"MEI\x0c\x0b\x0a\x0b\x0e"
@@ -51,7 +52,7 @@ def unpack_embedded_payloads(target_path: Path) -> Optional[Path]:
                         sub = stage_dir / f"{exe.stem}_zip_{pk_idx}"
                         sub.mkdir(parents=True, exist_ok=True)
                         for member in names[:400]:
-                            dest = sub / member
+                            dest = safe_resolve_child(sub, member)
                             dest.parent.mkdir(parents=True, exist_ok=True)
                             dest.write_bytes(zf.read(member))
                             extracted_count += 1

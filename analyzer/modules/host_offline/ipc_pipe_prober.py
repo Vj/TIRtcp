@@ -1,4 +1,4 @@
-"""
+r"""
 TIRtcp Windows Named Pipe & Local IPC Surface Audit (TCP-IPC-002)
 Enumerates active Windows Named Pipes (\\.\pipe\...) on --live-host or inspects
 captured pipe names in host evidence / binary strings to detect:
@@ -102,3 +102,22 @@ def audit_named_pipes_and_ipc(
         )
 
     return findings
+
+
+def inspect_pipe_dacl_sddl(pipe_full_path: str) -> dict:
+    r"""
+    Query Windows kernel DACL / SDDL on a live Named Pipe via PowerShell Get-Acl
+    to determine if Everyone, Authenticated Users, or BUILTIN\Users hold Write rights.
+    """
+    import os, subprocess
+    if os.name != "nt":
+        return {"checked": False, "weak_acl": False, "detail": "non-windows"}
+    ps_cmd = f"(Get-Acl -Path '{pipe_full_path}' -ErrorAction Stop).Sddl"
+    try:
+        sddl = subprocess.check_output(["powershell", "-NoProfile", "-Command", ps_cmd], text=True, timeout=5).strip()
+        # ACEs granting GenericAll (GA), GenericWrite (GW), or FileWriteData (FW) to Everyone (WD), Users (BU), or AuthUsers (AU)
+        weak_tokens = ("(A;;GA;;;WD)", "(A;;GW;;;WD)", "(A;;GA;;;BU)", "(A;;GW;;;BU)", "(A;;GA;;;AU)", "(A;;GW;;;AU)")
+        matched = [t for t in weak_tokens if t in sddl]
+        return {"checked": True, "weak_acl": bool(matched), "sddl": sddl[:240], "weak_aces": matched}
+    except Exception as exc:
+        return {"checked": False, "weak_acl": False, "detail": type(exc).__name__}

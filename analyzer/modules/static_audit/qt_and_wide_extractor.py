@@ -9,7 +9,7 @@ This helper normalizes them into UTF-8 text so static rules catch 100% of wide/c
 
 
 import re
-import zlib
+from analyzer.core.self_hardening import bounded_zlib_decompress
 from typing import List
 
 UTF16LE_RUN_RE = re.compile(rb"(?:[\x20-\x7e]\x00){5,}")

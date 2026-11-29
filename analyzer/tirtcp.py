@@ -63,6 +63,8 @@ from analyzer.modules.static_audit.ai_code_risk_audit import audit_ai_code_risks
 from analyzer.modules.static_audit.qt_rcc_audit import audit_qt_compiled_resources
 from analyzer.modules.host_offline.ipc_pipe_prober import audit_named_pipes_and_ipc
 from analyzer.modules.static_audit.mcp_agent_audit import audit_mcp_and_agent_surface
+from analyzer.modules.static_audit.deep_provenance_audit import audit_deep_provenance_and_asar
+
 from analyzer.modules.static_audit.local_storage_token_audit import audit_electron_cef_and_credman
 
 
@@ -472,6 +474,12 @@ def _run_stages_parallel(
             "TCP-STOR-001",
             str(args.target),
             lambda: audit_electron_cef_and_credman(args.target, mapper, ctx=scan_ctx, live_host=getattr(args, "live_host", False)),
+        ),
+        (
+            "Deep PKCS#7 provenance & Electron ASAR integrity audit",
+            "TCP-PROV-001",
+            str(args.target),
+            lambda: audit_deep_provenance_and_asar(args.target, mapper, ctx=scan_ctx),
         ),
         (
             "Companion mobile APK transport, pinning & secret audit",

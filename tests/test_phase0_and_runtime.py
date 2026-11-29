@@ -864,3 +864,185 @@ def test_v220_html_appendix_confirmed_filter_and_dll_canary(tmp_path: Path) -> N
     rc = run_canary_check(fake_exe, "version.dll", tmp_path, out_json)
     assert rc == 0 and out_json.exists()
     assert not (tmp_path / "version.dll").exists()
+
+
+def test_v230_frida_agent_and_active_surface_verifier(tmp_path: Path) -> None:
+    import json
+    from scripts.frida_runtime_hooks import write_agent_script
+    from scripts.surface_active_verifier import verify_inventory
+
+    agent_path = write_agent_script(tmp_path / "agent.js")
+    assert agent_path.exists()
+    js = agent_path.read_text(encoding="utf-8")
+    assert "CertVerifyCertificateChainPolicy" in js
+    assert "CreateNamedPipeW" in js
+
+    rep = tmp_path / "rep.json"
+    rep.write_text(json.dumps({
+        "findings": [],
+        "attack_surface_inventory": {
+            "build_sha256": "abc",
+            "tool_version": "2.3.0",
+            "entries": [
+                {
+                    "surface": "links_endpoints",
+                    "identifier": "/api/orders/{id}",
+                    "discovered_by": "TCP-API-001",
+                    "verify_points": ["idor_two_accounts"],
+                    "state": "Not tested",
+                    "reason": "",
+                    "evidence_ref": "",
+                    "candidate_status": "Confirmed",
+                }
+            ],
+        },
+    }), encoding="utf-8")
+    rc = verify_inventory(rep, "http://127.0.0.1:19999", None, None, rep)
+    assert rc == 0
+    updated = json.loads(rep.read_text(encoding="utf-8"))
+    entry = updated["attack_surface_inventory"]["entries"][0]
+    assert entry["state"] == "Blocked"
+    assert "two role tokens" in entry["reason"]
+
+
+def test_v240_host_state_snapshot_and_diff(tmp_path: Path) -> None:
+    from scripts.host_state_snapshot import diff_snapshots, take_snapshot
+
+    watch = tmp_path / "AppData"
+    watch.mkdir()
+    (watch / "config.ini").write_text("theme=dark", encoding="utf-8")
+
+    b_json = tmp_path / "before.json"
+    a_json = tmp_path / "after.json"
+    d_json = tmp_path / "diff.json"
+
+    take_snapshot([watch], "TestApp", b_json)
+    (watch / "session_token.db").write_text("eyJhbGciOiJIUzI1NiJ9.payload.sig", encoding="utf-8")
+    take_snapshot([watch], "TestApp", a_json)
+
+    diff = diff_snapshots(b_json, a_json, d_json)
+    assert any("session_token.db" in f for f in diff["residual_or_created_files"])
+
+
+def test_v250_hardening_and_bypass_probes(tmp_path: Path) -> None:
+    import http.server, json, socketserver, threading
+    from scripts.hardening_tamper_probe import run_tamper_suite
+    from scripts.input_boundary_probe import generate_boundary_corpus
+    from scripts.session_hardening_probe import run_session_probes
+
+    # 1. Boundary corpus generation
+    files = generate_boundary_corpus(tmp_path / "corpus")
+    assert len(files) == 3 and all(f.exists() for f in files)
+
+    # 2. Local test server simulating weak server-side validation (accepts role=admin) & strong 403 on /admin
+    class MockHardeningHandler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            raw = self.rfile.read(length)
+            if b"isAdmin" in raw:
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"upgraded":true}')
+            else:
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(b'{"error":"rejected"}')
+
+        def do_GET(self):
+            if "/admin" in self.path:
+                self.send_response(403)
+                self.end_headers()
+            else:
+                self.send_response(200)
+                self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    with socketserver.TCPServer(("127.0.0.1", 0), MockHardeningHandler) as srv:
+        port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        base = f"http://127.0.0.1:{port}"
+
+        tamper_out = tmp_path / "tamper.json"
+        rc_t = run_tamper_suite(base, "/api/license/activate", "tokA", tamper_out)
+        assert rc_t == 1
+        tdata = json.loads(tamper_out.read_text(encoding="utf-8"))
+        assert tdata["summary"]["bypassed"] == 1
+
+        sess_out = tmp_path / "sess.json"
+        run_session_probes(base, "/api/profile", "/api/admin/refund", "", "tokA", "/api/orders/2", sess_out)
+        sdata = json.loads(sess_out.read_text(encoding="utf-8"))
+        by_id = {c["test_id"]: c for c in sdata["checks"]}
+        assert by_id["HARD-SESS-02"]["outcome"] == "BLOCKED_OR_UNREACHABLE"
+        srv.shutdown()
+
+
+def test_v260_ipc_pipe_probe_and_hardening_matrix(tmp_path: Path) -> None:
+    import json
+    from scripts.ipc_pipe_tamper_probe import run_pipe_probes
+    from scripts.hardening_matrix_aggregator import aggregate_hardening_reports
+
+    pipe_out = tmp_path / "ipc_pipe_tamper_results.json"
+    rc = run_pipe_probes("NonExistentTestPipe_TIRtcp_260", pipe_out)
+    assert rc == 0 and pipe_out.exists()
+
+    (tmp_path / "hardening_tamper_results.json").write_text(json.dumps({
+        "results": [{"test_id": "HARD-BL-01", "name": "Role Injection", "http_status": 403, "outcome": "BLOCKED", "response_snippet": "Forbidden"}]
+    }), encoding="utf-8")
+
+    out_prefix = tmp_path / "hardening_resilience_matrix"
+    assert aggregate_hardening_reports(tmp_path, out_prefix) == 0
+    assert out_prefix.with_suffix(".html").exists()
+    mdata = json.loads(out_prefix.with_suffix(".json").read_text(encoding="utf-8"))
+    assert mdata["total_hardening_checks"] >= 1
+    assert mdata["bypasses_or_failures"] == 0
+
+
+def test_v270_tool_self_hardening_zip_slip_bomb_and_calibration(tmp_path: Path) -> None:
+    import pytest, zlib
+    from analyzer.core.self_hardening import bounded_zlib_decompress, safe_resolve_child, sanitize_report_text
+    from scripts.calibrate_detection_accuracy import run_calibration
+
+    # 1. Zip-Slip traversal is blocked
+    with pytest.raises(ValueError, match="Zip-Slip"):
+        safe_resolve_child(tmp_path, "../../Windows/System32/evil.dll")
+
+    # 2. Decompression bomb ceiling caps output size safely
+    huge_zeros = b"\x00" * (2 * 1024 * 1024)
+    comp = zlib.compress(huge_zeros)
+    capped = bounded_zlib_decompress(comp, max_output_bytes=65536)
+    assert len(capped) == 65536
+
+    # 3. Report XSS & ANSI escape sanitization
+    dirty = "\x1b[31m<script>alert(1)</script>\x00"
+    clean = sanitize_report_text(dirty, escape_html=True)
+    assert "<script>" not in clean and "\x1b" not in clean
+
+    # 4. Detection accuracy & ReDoS calibration passes
+    assert run_calibration(tmp_path / "calib.json") == 0
+
+
+def test_v280_deep_pkcs7_provenance_and_electron_asar(tmp_path: Path) -> None:
+    import json, struct
+    from analyzer.modules.static_audit.deep_provenance_audit import (
+        OID_CODE_SIGNING_EKU,
+        audit_deep_provenance_and_asar,
+    )
+
+    # 1. PE with Code Signing EKU OID but missing RFC-3161 timestamp OID
+    pe_no_ts = tmp_path / "SignedNoTimestamp.exe"
+    pe_no_ts.write_bytes(b"MZ\x90\x00" + (b"\x00" * 64) + OID_CODE_SIGNING_EKU + b"CN=TestSigner")
+
+    # 2. Synthetic Electron app.asar with nodeIntegration: true and no integrity hashes
+    header_json = json.dumps({"files": {"index.js": {"size": 32, "offset": "0"}}}).encode("utf-8")
+    body_bytes = b"new BrowserWindow({webPreferences:{nodeIntegration:true}})"
+    asar_hdr = struct.pack("<IIII", 4, len(header_json) + 8, len(header_json) + 4, len(header_json))
+    asar_f = tmp_path / "app.asar"
+    asar_f.write_bytes(asar_hdr + header_json + body_bytes)
+
+    findings = audit_deep_provenance_and_asar(tmp_path, _mapper())
+    titles = [f.title for f in findings]
+    assert any("Countersignature Timestamp" in t for t in titles)
+    assert any("Electron app.asar" in t for t in titles)
