@@ -99,3 +99,14 @@ Remove-Item -Force .\update_docs_and_reqs.sh -ErrorAction SilentlyContinue
 git add requirements.txt pyproject.toml README.md
 git commit -m "Update requirements.txt, pyproject.toml, and README.md for TIRtcp v1.0.0"
 git push origin main
+### 4. Client-Only Engagement & Lab Verification Harnesses (v2.2.0)
+* **Generate Client Intake Checklist & Build SHA-256:**
+  `python scripts/intake_checklist.py --client "ClientName" --app "TargetApp" --binary "C:\Path\To\Setup.exe"`
+* **Run Local Update-Channel Tamper Harness (Tampered Manifest / Unsigned / Downgrade / Hash Mismatch):**
+  `python scripts/update_channel_harness.py --port 18080 --duration 30`
+* **Run Benign Marker-DLL Sideloading Proof:**
+  `python scripts/dll_canary_proof.py --exe "C:\Path\To\Target.exe" --dll-name "version.dll" --dir "C:\Path\To\AppDir"`
+* **Export Client-Ready Report (Confirmed Findings Only + 6-Surface Coverage Gate):**
+  `python -m analyzer.tirtcp --target "C:\Path\To\Target" --authorized --live-host --confirmed-only --min-coverage 80 --signoff-gaps --sbom --pdf`
+* **Replay & Diff Patched Build Against Baseline:**
+  `python scripts/retest_replay.py --baseline reports\baseline.json --retest reports\retest.json`

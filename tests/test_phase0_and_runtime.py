@@ -809,3 +809,58 @@ def test_v200_surface_inventory_mcp_storage_and_retest_replay(tmp_path: Path) ->
     r_rep.write_text(json.dumps({"findings": []}), encoding="utf-8")
     rc = compare_reports(b_rep, r_rep, tmp_path / "diff.json")
     assert rc == 0
+
+
+def test_v210_attck_enrichment_and_six_surface_inventory(tmp_path: Path) -> None:
+    from analyzer.core.context import ScanContext
+    from analyzer.core.schema import Confidence, Finding, FindingStatus, Severity
+    from analyzer.core.attack_and_inventory_enricher import build_six_surface_inventory, enrich_findings_with_attck
+
+    sample_exe = tmp_path / "ClientApp.exe"
+    sample_exe.write_bytes(b"MZ\x90\x00dummy")
+    ctx = ScanContext(tmp_path)
+
+    f = Finding(
+        check_id="TCP-IPC-002",
+        title="Named Pipe Exposed",
+        category="IPC",
+        status=FindingStatus.FAIL,
+        severity=Severity.HIGH,
+        confidence=Confidence.HIGH,
+        affected_asset=str(sample_exe),
+        summary="Pipe exposed",
+        evidence={"live_active_pipes": ["\\\\.\\pipe\\ClientApp_IPC"], "discovered_routes": ["/api/orders/123"]},
+    )
+    enrich_findings_with_attck([f])
+    assert "T1559" in f.evidence["mitre_attack"]
+    assert "Sysmon" in f.evidence["defender_detection_analytic"]
+
+    inv = build_six_surface_inventory(tmp_path, ctx, [f], build_sha256="deadbeef")
+    d = inv.to_dict()
+    assert d["coverage"]["surfaces"]["communications"]["tested"] == 1
+    assert any(e["identifier"] == "/api/orders/{id}" for e in d["entries"])
+
+
+def test_v220_html_appendix_confirmed_filter_and_dll_canary(tmp_path: Path) -> None:
+    from analyzer.core.schema import Confidence, Finding, FindingStatus, Severity
+    from analyzer.core.surface_inventory import AttackSurfaceInventory, InventoryEntry
+    from analyzer.core.report_appendix_builder import filter_confirmed_findings, render_surface_inventory_html
+    from scripts.dll_canary_proof import run_canary_check
+
+    f_fail = Finding("TCP-SEC-001", "Key Leak", "Secrets", FindingStatus.FAIL, Severity.CRITICAL, Confidence.HIGH, "app.exe", "Leak")
+    f_obs = Finding("TCP-INTEL-001", "Build Info", "Intel", FindingStatus.OBSERVATION, Severity.INFO, Confidence.HIGH, "app.exe", "Info")
+    filtered = filter_confirmed_findings([f_fail, f_obs], confirmed_only=True)
+    assert len(filtered) == 1 and filtered[0].check_id == "TCP-SEC-001"
+
+    inv = AttackSurfaceInventory(build_sha256="1234", tool_version="2.2.0")
+    inv.add(InventoryEntry("links_endpoints", "/api/v1/users/42", "proxy", ["idor"], state="Blocked", reason="Needs second role account"))
+    html_out = render_surface_inventory_html(inv)
+    assert "/api/v1/users/{id}" in html_out
+    assert "Needs second role account" in html_out
+
+    fake_exe = tmp_path / "SignedApp.exe"
+    fake_exe.write_bytes(b"MZ\x90\x00")
+    out_json = tmp_path / "canary.json"
+    rc = run_canary_check(fake_exe, "version.dll", tmp_path, out_json)
+    assert rc == 0 and out_json.exists()
+    assert not (tmp_path / "version.dll").exists()

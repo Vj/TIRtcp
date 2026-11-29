@@ -33,6 +33,10 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from analyzer.core.compliance_loader import ComplianceMapper
+from analyzer.core.attack_and_inventory_enricher import build_six_surface_inventory, enrich_findings_with_attck
+from analyzer.core.report_appendix_builder import filter_confirmed_findings, render_surface_inventory_html
+
+
 from analyzer.core.context import ScanContext
 from analyzer.modules.static_audit.payload_unpacker import unpack_embedded_payloads
 from analyzer.core.scope import NetworkScope
@@ -265,6 +269,27 @@ def parse_args(baseline_report: Optional[Path] = None) -> argparse.Namespace:
         type=Path,
         default=None,
         help="Path to newline-delimited or JSON list of captured QR/pairing tokens for entropy analysis.",
+    )
+    parser.add_argument(
+        "--min-coverage",
+        type=float,
+        default=0.0,
+        help="Minimum required 6-surface attack inventory coverage percentage (0-100) before client export.",
+    )
+    parser.add_argument(
+        "--confirmed-only",
+        action="store_true",
+        help="Filter out unverified heuristic Observations/Tooling Gaps so only Confirmed findings appear in client reports.",
+    )
+    parser.add_argument(
+        "--signoff-gaps",
+        action="store_true",
+        help="Explicit analyst sign-off allowing report export when Blocked/Not-tested surfaces remain.",
+    )
+    parser.add_argument(
+        "--retest-baseline",
+        type=Path,
+        help="Path to prior baseline JSON report to compute Fixed vs Still Vulnerable vs Regressed diff.",
     )
     parser.add_argument(
         "--launch-target",
