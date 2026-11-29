@@ -747,7 +747,7 @@ def test_v170_named_pipes_procmon_correlation_and_tcp_reassembly(tmp_path: Path)
     exe_f = tmp_path / "ModernPaintClient.exe"
     exe_f.write_bytes(b"MZ\x90\x00" + "\\\\.\\pipe\\ModernPaint_IPC_v1".encode("utf-16le"))
     pipe_findings = audit_named_pipes_and_ipc(tmp_path, _mapper(), live_host=False)
-    assert any(f.check_id == "TCP-IPC-002" and "\\\\.\\pipe\\ModernPaint_IPC_v1" in str(f.evidence) for f in pipe_findings)
+    assert any(f.check_id == "TCP-IPC-002" and r"\\.\pipe\ModernPaint_IPC_v1" in f.evidence.get("static_pipe_references", []) for f in pipe_findings)
 
     # 2. Procmon Confirmed-Hijack vs Phantom correlation
     events = [
@@ -1046,3 +1046,223 @@ def test_v280_deep_pkcs7_provenance_and_electron_asar(tmp_path: Path) -> None:
     titles = [f.title for f in findings]
     assert any("Countersignature Timestamp" in t for t in titles)
     assert any("Electron app.asar" in t for t in titles)
+
+
+def test_v290_multi_scenario_evaluation_suite(tmp_path: Path) -> None:
+    from scripts.scenario_evaluator import run_all_scenarios
+
+    rc = run_all_scenarios(tmp_path / "eval_out")
+    assert rc == 0
+
+
+def test_v291_procmon_named_pipe_correlation_and_absence_guard(tmp_path: Path) -> None:
+    from analyzer.modules.host_offline.ipc_pipe_prober import audit_named_pipes_and_ipc, parse_procmon_pipe_events
+    from analyzer.core.schema import FindingStatus
+
+    # 1. Missing Procmon CSV produces zero findings / zero false positives
+    clean_dir = tmp_path / "CleanApp"
+    clean_dir.mkdir()
+    (clean_dir / "CleanClient.exe").write_bytes(b"MZ\x90\x00no_pipes_here")
+    assert parse_procmon_pipe_events(None) == {"present": False, "correlated_pipes": {}, "events": []}
+    assert parse_procmon_pipe_events(tmp_path / "does_not_exist.csv") == {"present": False, "correlated_pipes": {}, "events": []}
+    assert audit_named_pipes_and_ipc(clean_dir, _mapper(), live_host=False, procmon_csv=None) == []
+
+    # 2. Procmon CSV with \Device\NamedPipe\ events correlates to target Process Name
+    pm_csv = tmp_path / "procmon.csv"
+    pm_csv.write_text(
+        "Time of Day,Process Name,PID,Operation,Path,Result,Detail\n"
+        "18:00:01,CleanClient.exe,4120,CreateFile,\\Device\\NamedPipe\\CleanClient_IPC_Channel,SUCCESS,Desired Access: Generic Read/Write\n"
+        "18:00:02,OtherUnrelated.exe,9912,CreateFile,\\Device\\NamedPipe\\OtherPipe,SUCCESS,Desired Access: Generic Read\n",
+        encoding="utf-8",
+    )
+    findings = audit_named_pipes_and_ipc(clean_dir, _mapper(), live_host=False, procmon_csv=pm_csv)
+    assert len(findings) == 1
+    f = findings[0]
+    assert f.check_id == "TCP-IPC-002"
+    assert f.status == FindingStatus.FAIL
+    assert r"\\.\pipe\CleanClient_IPC_Channel" in f.evidence.get("procmon_correlated_pipes", {})
+    assert "OtherPipe" not in str(f.evidence)
+
+
+def test_v310_phase1_asset_profiler_win_posture_spdx_and_cve_governance(tmp_path: Path) -> None:
+    import json, struct
+    from analyzer.modules.asset_intel.asset_profiler import profile_target_assets
+    from analyzer.modules.host_offline.windows_posture_audit import audit_windows_security_posture
+    from analyzer.modules.supply_chain.spdx_and_diff import diff_spdx_sboms, export_spdx_sbom
+    from analyzer.core.vuln_governance import compute_priority_and_sla, validate_cve_applicability
+
+    # 1. Asset Profiler on synthetic x64 PE
+    pe = tmp_path / "SampleX64.exe"
+    dos = bytearray(0x80)
+    dos[0:2] = b"MZ"
+    struct.pack_into("<I", dos, 0x3C, 0x40)
+    dos[0x40:0x44] = b"PE\x00\x00"
+    struct.pack_into("<H", dos, 0x44, 0x8664)  # AMD64
+    pe.write_bytes(bytes(dos) + b"MSVC Rich")
+    prof = profile_target_assets(pe)
+    assert prof["total_assets_profiled"] == 1
+    assert prof["assets"][0]["pe_profile"]["architecture"] == "x64 (AMD64)"
+
+    # 2. Windows Posture Audit (zero false positives when absent; flags disabled UAC/Firewall when provided)
+    assert audit_windows_security_posture(pe, _mapper(), live_host=False, host_posture_json=None) == []
+    posture_f = tmp_path / "posture.json"
+    posture_f.write_text(json.dumps({"EnableLUA": 0, "ExecutionPolicy": "Bypass", "DefenderRealtime": False, "Firewall": [{"Name": "Public", "Enabled": False}]}), encoding="utf-8")
+    win_findings = audit_windows_security_posture(pe, _mapper(), live_host=False, host_posture_json=posture_f)
+    assert len(win_findings) == 4
+
+    # 3. SPDX 2.3 SBOM & Release Diff
+    s1 = export_spdx_sbom("App", [{"name": "openssl", "version": "1.1.1k"}], tmp_path / "v1.spdx.json")
+    s2 = export_spdx_sbom("App", [{"name": "openssl", "version": "3.0.14"}, {"name": "zlib", "version": "1.3.1"}], tmp_path / "v2.spdx.json")
+    diff = diff_spdx_sboms(s1, s2)
+    assert diff["added_components"] == ["zlib"]
+    assert diff["version_changes"][0]["new_version"] == "3.0.14"
+
+    # 4. CVE Applicability & SLA/KEV Governance
+    app_ok = validate_cve_applicability("openssl", ["libssl-1_1.dll"], [], [])
+    app_no = validate_cve_applicability("log4j", ["libssl-1_1.dll"], [], [])
+    assert app_ok["applicability_status"] == "CONFIRMED_APPLICABLE"
+    assert app_no["applicability_status"] == "UNCONFIRMED_VERSION_MATCH"
+    gov = compute_priority_and_sla("Critical", cvss_score=9.8, epss_score=0.91, in_cisa_kev=True)
+    assert gov["priority_score"] == 100.0 and gov["sla_days"] == 7
+
+
+def test_v320_phase2_expanded_sast_dast_dns_and_dev_remediation(tmp_path: Path) -> None:
+    import struct
+    from analyzer.modules.static_audit.expanded_sast_audit import audit_expanded_sast
+    from analyzer.modules.runtime.expanded_dast_analyzer import audit_expanded_dast_telemetry
+    from analyzer.modules.network.dns_and_anomaly_audit import audit_dns_and_network_anomalies
+
+    # 1. Expanded SAST with exact source line & binary hex offset traceability + dev remediation card
+    src_c = tmp_path / "parser.c"
+    src_c.write_text("int main() {\n  char b[16];\n  strcpy(b, argv[1]);\n}\n", encoding="utf-8")
+    bin_f = tmp_path / "legacy.dll"
+    bin_f.write_bytes(b"MZ\x90\x00padding_bytes_strcpy_here")
+    sast_findings = audit_expanded_sast(tmp_path, _mapper())
+    assert len(sast_findings) >= 2
+    assert any("line 3" in str(f.evidence) and "developer_remediation" in f.evidence for f in sast_findings)
+    assert any("0x00000012" in str(f.evidence) for f in sast_findings)
+
+    # 2. Expanded DAST Procmon child-process LOLBin & registry audit
+    pm = tmp_path / "dast_procmon.csv"
+    pm.write_text(
+        "Time of Day,Process Name,PID,Operation,Path,Result,Detail\n"
+        "11:00:01,TargetApp.exe,500,Process Create,C:\\Windows\\System32\\cmd.exe,SUCCESS,Command line: cmd.exe /c whoami\n"
+        "11:00:02,TargetApp.exe,500,RegSetValue,HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\App,SUCCESS,Data: C:\\App.exe\n",
+        encoding="utf-8",
+    )
+    dast_findings = audit_expanded_dast_telemetry(tmp_path, _mapper(), procmon_csv=pm)
+    assert {f.check_id for f in dast_findings} >= {"TCP-DAST-001", "TCP-DAST-002"}
+
+    # 3. DNS high-entropy tunneling dissector on synthetic UDP/53 PCAP
+    dns_q = b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00" + b"\x2ea9f8c7e6d5b4a39281706f5e4d3c2b1a9f8e7d6c5b4a39\x07example\x03com\x00\x00\x01\x00\x01"
+    udp_hdr = struct.pack(">HHHH", 54321, 53, 8 + len(dns_q), 0)
+    ip_hdr = b"\x45\x00" + struct.pack(">H", 20 + len(udp_hdr) + len(dns_q)) + b"\x00\x01\x00\x00\x40\x11\x00\x00\x7f\x00\x00\x01\x7f\x00\x00\x01"
+    eth_pkt = b"\xff\xff\xff\xff\xff\xff\x00\x11\x22\x33\x44\x55\x08\x00" + ip_hdr + udp_hdr + dns_q
+    pcap_f = tmp_path / "dns_tunnel.pcap"
+    pcap_f.write_bytes(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1) + struct.pack("<IIII", 1700000000, 0, len(eth_pkt), len(eth_pkt)) + eth_pkt)
+    dns_findings = audit_dns_and_network_anomalies(tmp_path, _mapper(), pcap_path=pcap_f)
+    assert any(f.check_id == "TCP-NET-DNS-001" for f in dns_findings)
+
+
+def test_v330_phase3_assessment_diff_dashboard_and_checkpoint_orchestrator(tmp_path: Path) -> None:
+    import json
+    from analyzer.core.assessment_diff import compare_assessments
+    from analyzer.core.workflow_orchestrator import CheckpointedOrchestrator, validate_pre_assessment
+    from scripts.dashboard_aggregator import build_management_dashboard
+
+    # 1. Assessment comparison & posture delta engine
+    p1 = tmp_path / "projA"
+    p1.mkdir()
+    b_rep = p1 / "tirtcp_v1.json"
+    c_rep = p1 / "tirtcp_v2.json"
+    b_rep.write_text(json.dumps({
+        "target": "ClientApp",
+        "risk_score": 45,
+        "findings": [
+            {"check_id": "TCP-SIG-001", "title": "Unsigned", "status": "Fail", "severity": "Medium", "affected_asset": "app.exe"},
+            {"check_id": "TCP-NET-001", "title": "Cleartext", "status": "Fail", "severity": "High", "affected_asset": "net"},
+        ],
+    }), encoding="utf-8")
+    c_rep.write_text(json.dumps({
+        "target": "ClientApp",
+        "risk_score": 15,
+        "findings": [
+            {"check_id": "TCP-SIG-001", "title": "Unsigned", "status": "Fail", "severity": "Medium", "affected_asset": "app.exe"},
+            {"check_id": "TCP-NET-001", "title": "Cleartext", "status": "Verified Pass", "severity": "High", "affected_asset": "net"},
+        ],
+    }), encoding="utf-8")
+
+    delta = compare_assessments(b_rep, c_rep)
+    assert delta["posture_summary"]["posture_trend"] == "IMPROVED"
+    assert delta["posture_summary"]["resolved_count"] == 1
+    assert delta["posture_summary"]["recurring_count"] == 1
+
+    # 2. Checkpointed workflow orchestrator & resume
+    val = validate_pre_assessment(b_rep, profile="standard")
+    assert val["valid"] is True
+    ckpt = tmp_path / "ckpt.json"
+    calls = []
+    orch1 = CheckpointedOrchestrator(ckpt, resume=False)
+    orch1.run_stage("stage_alpha", lambda: calls.append("alpha") or "ok_a")
+    orch2 = CheckpointedOrchestrator(ckpt, resume=True)
+    orch2.run_stage("stage_alpha", lambda: calls.append("alpha_again") or "ok_a")
+    orch2.run_stage("stage_beta", lambda: calls.append("beta") or "ok_b")
+    assert calls == ["alpha", "beta"]
+
+    # 3. Multi-project management dashboard
+    dash = build_management_dashboard(tmp_path, tmp_path / "dash_out")
+    assert dash["html"].exists() and dash["json"].exists()
+    ddata = json.loads(dash["json"].read_text(encoding="utf-8"))
+    assert ddata["projects_indexed"] == 2
+
+
+def test_v340_phase4_rbac_encrypted_evidence_rest_api_and_backup_ops(tmp_path: Path) -> None:
+    import json, threading, urllib.request
+    from analyzer.core.governance_rbac import (
+        GovernanceManager,
+        check_rbac_permission,
+        decrypt_evidence_bytes,
+        encrypt_evidence_bytes,
+    )
+    from analyzer.integrations.api_and_webhooks import create_rest_api_server
+    from analyzer.core.quality_ops import (
+        backup_config_and_intel_db,
+        check_target_resource_limits,
+        restore_config_and_intel_db,
+    )
+
+    # 1. RBAC enforcement & Governance Approval
+    assert check_rbac_permission("reviewer", "report:approve") is True
+    assert check_rbac_permission("auditor", "scan:execute") is False
+    gov = GovernanceManager(tmp_path / "gov_audit.jsonl")
+    rec = gov.approve_assessment("lead_reviewer", "reviewer", "ENG-340", "a" * 64, notes="Signed off")
+    assert rec["authorized"] is True
+
+    # 2. Authenticated Evidence Vault Encryption / Decryption
+    secret_blob = b"Sensitive memory dump canary token=XYZ123"
+    enc = encrypt_evidence_bytes(secret_blob, "StrongPassphrase!2026")
+    assert b"XYZ123" not in enc
+    assert decrypt_evidence_bytes(enc, "StrongPassphrase!2026") == secret_blob
+
+    # 3. Authenticated & Rate-Limited REST API Server
+    rep_dir = tmp_path / "api_reports"
+    rep_dir.mkdir()
+    (rep_dir / "tirtcp_demo.json").write_text('{"risk_score": 10}', encoding="utf-8")
+    srv = create_rest_api_server("127.0.0.1", 0, "SecretApiToken340", rep_dir)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/v1/reports", headers={"Authorization": "Bearer SecretApiToken340"})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        assert payload["count"] == 1
+    finally:
+        srv.shutdown()
+
+    # 4. Resource Limit Telemetry & Backup/Restore
+    limits = check_target_resource_limits(rep_dir)
+    assert limits["within_limits"] is True
+    bkp = backup_config_and_intel_db([rep_dir], tmp_path / "backup.zip")
+    restored = restore_config_and_intel_db(bkp, tmp_path / "restored")
+    assert any("tirtcp_demo.json" in r for r in restored)

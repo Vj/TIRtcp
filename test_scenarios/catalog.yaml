@@ -1,0 +1,87 @@
+test_cases:
+  - test_id: TCP-TEST-001
+    test_name: Unsigned PE Binary & Exploit Mitigation Offline Audit
+    case_type: positive
+    security_objective: Verify TIRtcp detects unsigned Windows PE binaries offline without internet access.
+    input_artifact: test_scenarios/pe_samples/unsigned_client_stub.exe
+    expected_check_id: TCP-SIG-001
+    required_dependencies: ["python>=3.11"]
+    execution_instructions: "python scripts/test_framework_runner.py --test-id TCP-TEST-001 --mode offline"
+    expected_output: "Check TCP-SIG-001 triggers for unsigned PE executable."
+    severity_risk: Medium (CVSS 5.3)
+    remediation: "Sign release binaries with SHA-256 Authenticode and an RFC-3161 trusted timestamp."
+    reference_links:
+      - "https://cwe.mitre.org/data/definitions/345.html"
+      - "https://attack.mitre.org/techniques/T1553/002/"
+
+  - test_id: TCP-TEST-002
+    test_name: Windows Named Pipe IPC Channel Discovery (UTF-16LE)
+    case_type: positive
+    security_objective: Verify extraction of UTF-16LE Windows Named Pipe paths embedded in thick-client binaries.
+    input_artifact: test_scenarios/named_pipes/pipe_client_stub.exe
+    expected_check_id: TCP-IPC-002
+    required_dependencies: ["python>=3.11"]
+    execution_instructions: "python scripts/test_framework_runner.py --test-id TCP-TEST-002 --mode offline"
+    expected_output: "Check TCP-IPC-002 identifies \\\\.\\pipe\\TIRtcp_Scenario_Pipe."
+    severity_risk: Medium (CVSS 6.5)
+    remediation: "Apply owner-only SECURITY_ATTRIBUTES DACLs on CreateNamedPipeW and authenticate IPC requests."
+    reference_links:
+      - "https://cwe.mitre.org/data/definitions/284.html"
+
+  - test_id: TCP-TEST-003
+    test_name: Procmon DLL Search-Order & Named Pipe Correlation
+    case_type: positive
+    security_objective: Verify Procmon CSV parsing correlates writable-path DLL misses and Named Pipe activity.
+    input_artifact: test_scenarios/pe_samples/unsigned_client_stub.exe
+    extra_args: ["--procmon-csv", "{ROOT}/test_scenarios/procmon_logs/sample_procmon.csv"]
+    expected_check_id: TCP-IPC-002
+    required_dependencies: ["python>=3.11"]
+    execution_instructions: "python scripts/test_framework_runner.py --test-id TCP-TEST-003 --mode offline"
+    expected_output: "Check TCP-IPC-002 confirms runtime Named Pipe activity from Procmon CSV."
+    severity_risk: High (CVSS 7.8)
+    remediation: "Use SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32) and restrict Named Pipe ACLs."
+    reference_links:
+      - "https://attack.mitre.org/techniques/T1574/001/"
+
+  - test_id: TCP-TEST-004
+    test_name: Cleartext HTTP Network Capture Detection
+    case_type: positive
+    security_objective: Verify offline PCAP analyzer flags unencrypted HTTP traffic carrying credentials.
+    input_artifact: test_scenarios/pe_samples/unsigned_client_stub.exe
+    extra_args: ["--pcap", "{ROOT}/test_scenarios/network_pcaps/cleartext_http.pcap"]
+    expected_check_id: TCP-NET-001
+    required_dependencies: ["python>=3.11"]
+    execution_instructions: "python scripts/test_framework_runner.py --test-id TCP-TEST-004 --mode offline"
+    expected_output: "Check TCP-NET-001 reports Fail for cleartext HTTP traffic in PCAP."
+    severity_risk: High (CVSS 7.5)
+    remediation: "Enforce TLS 1.2+ with strict certificate validation for all client-server communications."
+    reference_links:
+      - "https://cwe.mitre.org/data/definitions/319.html"
+
+  - test_id: TCP-TEST-005
+    test_name: Electron ASAR Integrity & Insecure webPreferences Audit
+    case_type: positive
+    security_objective: Verify detection of missing ASAR integrity hashes and nodeIntegration:true.
+    input_artifact: test_scenarios/vuln_simulations/insecure_app.asar
+    expected_check_id: TCP-PROV-001
+    required_dependencies: ["python>=3.11"]
+    execution_instructions: "python scripts/test_framework_runner.py --test-id TCP-TEST-005 --mode offline"
+    expected_output: "Check TCP-PROV-001 reports Fail for Electron ASAR integrity/webPreferences."
+    severity_risk: High (CVSS 8.1)
+    remediation: "Enable Electron ASAR integrity fuses and set contextIsolation: true, nodeIntegration: false."
+    reference_links:
+      - "https://cwe.mitre.org/data/definitions/353.html"
+
+  - test_id: TCP-TEST-006
+    test_name: Hardened Python Worker Negative False-Positive Control
+    case_type: negative
+    security_objective: Confirm properly hardened TLS and subprocess code produces zero Fail findings.
+    input_artifact: test_scenarios/configs_and_acls/hardened_worker.py
+    expected_check_id: TCP-AI-001
+    required_dependencies: ["python>=3.11"]
+    execution_instructions: "python scripts/test_framework_runner.py --test-id TCP-TEST-006 --mode offline"
+    expected_output: "0 Fail findings (negative baseline passes cleanly)."
+    severity_risk: Info (Baseline Control)
+    remediation: "Maintain verify=True and shell=False across all subprocess and HTTP calls."
+    reference_links:
+      - "https://cwe.mitre.org/data/definitions/78.html"

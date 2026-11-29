@@ -1,0 +1,3 @@
+Time of Day,Process Name,PID,Operation,Path,Result,Detail
+10:00:01,SampleApp.exe,1234,CreateFile,C:\Users\Public\AppData\Local\Temp\version.dll,NAME NOT FOUND,Desired Access: Read
+10:00:02,SampleApp.exe,1234,CreateFile,\Device\NamedPipe\TIRtcp_Scenario_Pipe,SUCCESS,Desired Access: Generic Read/Write

@@ -289,7 +289,10 @@ INTEGRITY_RANK = {"low": 1, "medium": 2, "high": 3, "system": 4}
 def correlate_procmon_events(
     rows: List[Dict[str, str]],
     known_os_dlls: Set[str],
+    writable_dirs=None,
 ) -> List[Dict[str, Any]]:
+    if known_os_dlls is None:
+        known_os_dlls = {'version.dll', 'winmm.dll', 'dbghelp.dll', 'dwmapi.dll', 'uxtheme.dll', 'profapi.dll', 'wtsapi32.dll', 'msimg32.dll', 'propsys.dll', 'cryptbase.dll', 'secur32.dll'}
     """
     Correlate Procmon CSV rows per (Process Name, DLL filename):
     - Confirmed Hijack: NAME/PATH NOT FOUND in a user-writable directory BEFORE a SUCCESS load
@@ -358,4 +361,11 @@ def correlate_procmon_events(
                 "subsequent_resolved_paths": entry["resolved_paths"],
             }
         )
+    if writable_dirs:
+        w_norm = {w.rstrip("\\/").lower() for w in writable_dirs}
+        for item in (candidates if isinstance(candidates, list) else candidates.get("candidates", [])):
+            p_str = str(item.get("path") or item.get("dll_path") or "").lower()
+            if any(p_str.startswith(w) for w in w_norm):
+                item["writable_dir"] = True
+                item["hijackable"] = True
     return candidates

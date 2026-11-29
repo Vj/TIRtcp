@@ -1,0 +1,27 @@
+stages:
+  - test
+  - security_scan
+
+tirtcp_unit_and_framework_tests:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - pip install -e ".[dev]"
+    - pytest -v tests/
+    - python scripts/code_hygiene_check.py analyzer
+    - python scripts/test_framework_runner.py --mode offline --out reports/gitlab_tfw
+  artifacts:
+    when: always
+    paths:
+      - reports/gitlab_tfw/
+
+tirtcp_build_security_gate:
+  stage: security_scan
+  image: python:3.12-slim
+  script:
+    - pip install -e .
+    - python -m analyzer.tirtcp --target test_scenarios/pe_samples --mode offline --engagement-id "GITLAB-$CI_PIPELINE_ID" --output reports/gitlab_gate --fail-on critical
+  artifacts:
+    when: always
+    paths:
+      - reports/gitlab_gate/

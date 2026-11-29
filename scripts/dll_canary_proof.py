@@ -40,9 +40,17 @@ def run_canary_check(target_exe: Path, candidate_dll_name: str, test_dir: Path, 
     try:
         canary_path.write_bytes(MINIMAL_MARKER_STUB)
         if os.name == "nt":
-            proc = subprocess.Popen([str(target_exe)], cwd=str(test_dir))
-            time.sleep(3)
-            rc = proc.poll()
+            try:
+                proc = subprocess.Popen([str(target_exe)], cwd=str(test_dir))
+            except OSError as exc:
+                result["load_attempted_or_blocked"] = "INVALID_TEST_IMAGE_OR_BLOCKED"
+                result["notes"] = f"OS loader rejected executable launch: {exc}"
+                proc = None
+            if proc is not None:
+                time.sleep(2)
+                rc = proc.poll()
+            else:
+                rc = -1
             # Status 0xC000007B / 0xC000012F (STATUS_INVALID_IMAGE_FORMAT) proves Windows loader attempted to load our canary DLL!
             if rc in (0xC000007B, 0xC000012F, -1073741701, -1073741777):
                 result["load_attempted_or_blocked"] = "CONFIRMED_SEARCH_ORDER_LOAD"
@@ -50,7 +58,7 @@ def run_canary_check(target_exe: Path, candidate_dll_name: str, test_dir: Path, 
             else:
                 result["load_attempted_or_blocked"] = "SAFE_OR_NOT_LOADED"
                 result["notes"] = f"Target did not fault on canary stub (poll={rc}); verify with Procmon if needed."
-            if rc is None:
+            if proc is not None and rc is None:
                 proc.terminate()
         else:
             result["load_attempted_or_blocked"] = "SKIPPED_NON_WINDOWS"

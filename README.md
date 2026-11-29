@@ -1,4 +1,4 @@
-# TIRtcp — Thick-Client Security & Compliance Scanner (v2.6.0 (Client-Ready Thick-Client Hardening & Pentest Suite)
+# TIRtcp — Thick-Client Security & Compliance Scanner (v2.9.0 (Client-Ready Thick-Client Hardening & Pentest Suite)
 
 **TIRtcp** is an offline-first, 4-phase security auditing and compliance verification engine built for enterprise Windows thick clients (`.NET`, Electron/Chromium, Java, and native `C/C++` PE binaries). It combines single-pass static binary intelligence, network wire-protocol inspection, managed framework & IPC auditing, and authorization-gated runtime hygiene into executive HTML, JSON, SARIF v2.1.0, and PDF reports.
 
@@ -168,3 +168,6 @@ python scripts/hardening_matrix_aggregator.py --reports-dir reports\client_run -
 
 PowerShell
 python scripts/report_qa.py reports\client_run\tirtcp_Target.json
+### 9. Multi-Scenario Behavioral Evaluation Suite (v2.9.0)
+* **Evaluate TIRtcp Across Vulnerable POS/Finance, AI/MCP Agent, and Hardened Baseline Scenarios:**
+  `python scripts/scenario_evaluator.py --out reports\scenario_eval`

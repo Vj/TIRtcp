@@ -461,7 +461,7 @@ def _run_stages_parallel(
             "Windows Named Pipe & local IPC surface audit",
             "TCP-IPC-002",
             str(args.target),
-            lambda: audit_named_pipes_and_ipc(args.target, mapper, ctx=scan_ctx, live_host=getattr(args, "live_host", False)),
+            lambda: audit_named_pipes_and_ipc(args.target, mapper, ctx=scan_ctx, live_host=getattr(args, "live_host", False), procmon_csv=getattr(args, "procmon_csv", None)),
         ),
         (
             "AI-agent MCP host & deeplink URI surface audit",
@@ -480,6 +480,30 @@ def _run_stages_parallel(
             "TCP-PROV-001",
             str(args.target),
             lambda: audit_deep_provenance_and_asar(args.target, mapper, ctx=scan_ctx),
+        ),
+        (
+            "Windows host security posture audit (UAC, Firewall, Defender, PS policy)",
+            "TCP-WIN-001",
+            str(args.target),
+            lambda: audit_windows_security_posture(args.target, mapper, live_host=getattr(args, "live_host", False), host_posture_json=getattr(args, "host_posture", None)),
+        ),
+        (
+            "Expanded SAST memory, registry & temp-file audit (with line/offset traceability)",
+            "TCP-SAST-001",
+            str(args.target),
+            lambda: audit_expanded_sast(args.target, mapper, ctx=scan_ctx),
+        ),
+        (
+            "Expanded DAST child-process, registry & crash telemetry audit",
+            "TCP-DAST-001",
+            str(args.target),
+            lambda: audit_expanded_dast_telemetry(args.target, mapper, procmon_csv=getattr(args, "procmon_csv", None)),
+        ),
+        (
+            "DNS tunneling & proxy credential anomaly audit",
+            "TCP-NET-DNS-001",
+            str(args.target),
+            lambda: audit_dns_and_network_anomalies(args.target, mapper, pcap_path=getattr(args, "pcap", None)),
         ),
         (
             "Companion mobile APK transport, pinning & secret audit",
