@@ -454,6 +454,36 @@ checks:
       title: Prevention of Common Software Attacks
       relation: direct_technical_evidence
       rationale: Prevents local privilege escalation and unauthenticated IPC invocation.
+  TCP-MCP-001:
+    title: AI-Agent MCP Host & Deeplink Command Execution Surface
+    mitre_attack: T1059 / T1204.002
+    general:
+    - framework: MITRE ATT&CK
+      control_id: T1059 / T1204.002
+      title: AI-Agent MCP Host & Deeplink Command Execution Surface
+      relation: direct_technical_evidence
+      rationale: AI-Agent MCP Host & Deeplink Command Execution Surface
+    bfsi:
+    - framework: PCI DSS v4.0
+      control_id: 6.2.4
+      title: Prevention of Common Software Attacks
+      relation: direct_technical_evidence
+      rationale: AI-Agent MCP Host & Deeplink Command Execution Surface
+  TCP-STOR-001:
+    title: Local Session Storage & Credential-Theft Resistance
+    mitre_attack: T1555.003 / T1539
+    general:
+    - framework: MITRE ATT&CK
+      control_id: T1555.003 / T1539
+      title: Local Session Storage & Credential-Theft Resistance
+      relation: direct_technical_evidence
+      rationale: Local Session Storage & Credential-Theft Resistance
+    bfsi:
+    - framework: PCI DSS v4.0
+      control_id: 6.2.4
+      title: Prevention of Common Software Attacks
+      relation: direct_technical_evidence
+      rationale: Local Session Storage & Credential-Theft Resistance
 native_libraries:
   OpenSSL:
     pattern: \bOpenSSL\s+([0-9]+\.[0-9]+\.[0-9]+[a-z]?)\b

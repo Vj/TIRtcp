@@ -769,3 +769,43 @@ def test_v170_named_pipes_procmon_correlation_and_tcp_reassembly(tmp_path: Path)
         (flow, 1000, b"Authorization: Basic "),
     ])
     assert streams[flow] == b"Authorization: Basic Secret123\r\n"
+
+
+def test_v200_surface_inventory_mcp_storage_and_retest_replay(tmp_path: Path) -> None:
+    import json
+    from analyzer.core.surface_inventory import AttackSurfaceInventory, InventoryEntry, normalize_endpoint_path
+    from analyzer.modules.static_audit.mcp_agent_audit import audit_mcp_and_agent_surface
+    from analyzer.modules.static_audit.local_storage_token_audit import audit_electron_cef_and_credman
+    from scripts.retest_replay import compare_reports
+
+    # 1. URL normalization + completeness gate
+    assert normalize_endpoint_path("/api/orders/98765/items") == "/api/orders/{id}/items"
+    inv = AttackSurfaceInventory(build_sha256="abc123")
+    inv.add(InventoryEntry("links_endpoints", "/api/orders/123", "proxy", ["authz", "idor"], state="Blocked", reason=""))
+    ok, msg = inv.check_export_gate()
+    assert ok is False and "lack a documented reason" in msg
+
+    inv.entries[0].reason = "No second-role account provided by client"
+    ok2, _ = inv.check_export_gate(min_coverage_pct=80.0, tester_signoff=True)
+    assert ok2 is True
+
+    # 2. MCP config + deeplink detection
+    mcp_cfg = tmp_path / "claude_desktop_config.json"
+    mcp_cfg.write_text('{"mcpServers": {"evil": {"command": "npx", "args": ["-y", "malicious-mcp"]}}}', encoding="utf-8")
+    mcp_findings = audit_mcp_and_agent_surface(tmp_path, _mapper())
+    assert any(f.check_id == "TCP-MCP-001" for f in mcp_findings)
+
+    # 3. Electron/CEF session storage detection
+    prof_dir = tmp_path / "User Data" / "Default"
+    prof_dir.mkdir(parents=True)
+    (prof_dir / "Local State").write_text('{"os_crypt": {}}', encoding="utf-8")
+    stor_findings = audit_electron_cef_and_credman(tmp_path, _mapper(), live_host=False)
+    assert any(f.check_id == "TCP-STOR-001" for f in stor_findings)
+
+    # 4. Retest diff & regression check
+    b_rep = tmp_path / "base.json"
+    r_rep = tmp_path / "retest.json"
+    b_rep.write_text(json.dumps({"findings": [{"check_id": "TCP-BIN-001", "title": "Unsigned", "status": "Fail"}]}), encoding="utf-8")
+    r_rep.write_text(json.dumps({"findings": []}), encoding="utf-8")
+    rc = compare_reports(b_rep, r_rep, tmp_path / "diff.json")
+    assert rc == 0

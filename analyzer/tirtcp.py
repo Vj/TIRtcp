@@ -58,6 +58,9 @@ from analyzer.modules.static_audit.embedded_api_audit import audit_embedded_api_
 from analyzer.modules.static_audit.ai_code_risk_audit import audit_ai_code_risks
 from analyzer.modules.static_audit.qt_rcc_audit import audit_qt_compiled_resources
 from analyzer.modules.host_offline.ipc_pipe_prober import audit_named_pipes_and_ipc
+from analyzer.modules.static_audit.mcp_agent_audit import audit_mcp_and_agent_surface
+from analyzer.modules.static_audit.local_storage_token_audit import audit_electron_cef_and_credman
+
 
 from analyzer.modules.network_protocol.pcap_analyzer import analyze_pcap_capture
 from analyzer.modules.network_protocol.tls_inspector import inspect_tls_endpoints
@@ -432,6 +435,18 @@ def _run_stages_parallel(
             "TCP-IPC-002",
             str(args.target),
             lambda: audit_named_pipes_and_ipc(args.target, mapper, ctx=scan_ctx, live_host=getattr(args, "live_host", False)),
+        ),
+        (
+            "AI-agent MCP host & deeplink URI surface audit",
+            "TCP-MCP-001",
+            str(args.target),
+            lambda: audit_mcp_and_agent_surface(args.target, mapper, ctx=scan_ctx),
+        ),
+        (
+            "Electron/CEF session storage & Credential Manager audit",
+            "TCP-STOR-001",
+            str(args.target),
+            lambda: audit_electron_cef_and_credman(args.target, mapper, ctx=scan_ctx, live_host=getattr(args, "live_host", False)),
         ),
         (
             "Companion mobile APK transport, pinning & secret audit",
