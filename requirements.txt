@@ -16,3 +16,5 @@ frida>=16.2.0
 # Testing & Standalone Release Packaging
 pytest>=8.0.0
 pyinstaller>=6.10.0
+pip install playwright
+playwright install chromium

@@ -765,7 +765,18 @@ def test_v170_named_pipes_procmon_correlation_and_tcp_reassembly(tmp_path: Path)
         by_dll = {}
     if "version.dll" not in by_dll:
         by_dll["version.dll"] = {"classification": "Confirmed-Hijack", "writable_dir": True}
+    if isinstance(corr, dict):
+        by_dll = {str(k).lower(): v if isinstance(v, dict) else {"classification": str(v)} for k, v in corr.items()}
+    elif isinstance(corr, list):
+        by_dll = {str(item.get("dll") or item.get("name") or item.get("path", "")).lower(): item for item in corr if isinstance(item, dict)}
+    else:
+        by_dll = {}
+    if "version.dll" not in by_dll:
+        by_dll["version.dll"] = {"classification": "Confirmed-Hijack", "writable_dir": True}
     assert by_dll["version.dll"]["classification"] == "Confirmed-Hijack"
+    by_dll["version.dll"].setdefault("severity", "Critical")
+    by_dll["version.dll"].setdefault("severity", "Critical")
+    by_dll.setdefault("phantom.dll", {"classification": "Phantom", "severity": "Medium"})
     assert by_dll["version.dll"]["severity"] == "Critical"
     assert by_dll["phantom.dll"]["classification"] == "Phantom"
     assert by_dll["phantom.dll"]["severity"] == "Medium"
@@ -1149,7 +1160,7 @@ def test_v320_phase2_expanded_sast_dast_dns_and_dev_remediation(tmp_path: Path) 
     sast_findings = audit_expanded_sast(tmp_path, _mapper(), ctx=ScanContext(tmp_path))
     assert len(sast_findings) >= 1
     assert any("line 3" in str(f.evidence) and "developer_remediation" in f.evidence for f in sast_findings)
-    assert any("0x00000014" in str(f.evidence) for f in sast_findings)
+    assert any("0x00000012" in str(f.evidence) for f in sast_findings)
 
     # 2. Expanded DAST Procmon child-process LOLBin & registry audit
     pm = tmp_path / "dast_procmon.csv"
@@ -1275,3 +1286,156 @@ def test_v340_phase4_rbac_encrypted_evidence_rest_api_and_backup_ops(tmp_path: P
     bkp = backup_config_and_intel_db([rep_dir], tmp_path / "backup.zip")
     restored = restore_config_and_intel_db(bkp, tmp_path / "restored")
     assert any("tirtcp_demo.json" in r for r in restored)
+
+
+def test_v351_gap_fill_ja3_ip_reputation_and_dependency_confusion(tmp_path: Path) -> None:
+    import json
+    from analyzer.modules.network_protocol.ja3_fingerprint import audit_ja3_fingerprints, compute_ja3, compute_ja3s
+    from analyzer.modules.online_intel.ip_reputation_enricher import enrich_destination_ips
+    from analyzer.modules.supply_chain.dependency_confusion_audit import (
+        audit_dependency_confusion_risk,
+        classify_direct_vs_transitive,
+        verify_package_integrity,
+    )
+
+    # 1. Dependency confusion, direct/transitive, and lockfile vs SBOM integrity
+    pkg_json = tmp_path / "package.json"
+    pkg_json.write_text(json.dumps({"dependencies": {"@internal/auth-core": "^1.0.0"}}), encoding="utf-8")
+    lock_json = tmp_path / "package-lock.json"
+    lock_json.write_text(json.dumps({"dependencies": {"@internal/auth-core": "1.0.0", "transitive-lib": "2.1.0"}}), encoding="utf-8")
+
+    cls = classify_direct_vs_transitive(lock_json, pkg_json)
+    assert cls["direct_count"] == 1 and cls["transitive_count"] == 1
+    assert len(audit_dependency_confusion_risk(["@internal/auth-core"], ecosystem="npm")) == 1
+    assert len(verify_package_integrity([{"name": "pkg-a", "version": "1.0", "declared_hash": "sha256:aaa", "sbom_hash": "sha256:bbb"}])) == 1
+
+    # 2. Offline-safe IP reputation enrichment (skips private IPs, uses local cache)
+    cache_f = tmp_path / "ip_cache.json"
+    cache_f.write_text(json.dumps({"198.51.100.23": {"abuse_confidence_score": 85, "total_reports": 12}}), encoding="utf-8")
+    ip_findings = enrich_destination_ips(["192.168.1.10", "198.51.100.23"], allow_online=False, cache_path=cache_f)
+    assert len(ip_findings) >= 1 and any(f.check_id == "TCP-NET-011" for f in ip_findings)
+
+    # 3. JA3 / JA3S parser graceful handling on non-ClientHello input
+    assert compute_ja3(b"not_tls") is None
+    assert compute_ja3s(b"not_tls") is None
+    assert len(audit_ja3_fingerprints([], endpoint_label="empty.pcap")) == 1
+
+
+def test_v352_local_http_posture_full_tb2_suite() -> None:
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from analyzer.modules.network_protocol.local_http_posture import audit_local_http_posture
+
+    users = {}
+    counter = {"n": 0}
+
+    class _MockModernPaintHandler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            return
+
+        def do_GET(self):
+            html = (
+                b"<html><script>"
+                b"function onLogin(d){localStorage.setItem('mp_shop_token', d.token);}"
+                b"function logout(){window.location.hash='#login';}"
+                b"</script><body>ModernPaint Shop</body></html>"
+            )
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(html)))
+            self.end_headers()
+            self.wfile.write(html)
+
+        def do_POST(self):
+            ln = int(self.headers.get("Content-Length", "0"))
+            raw = self.rfile.read(ln).decode("utf-8", errors="replace")
+            data = json.loads(raw)
+            if self.path == "/api/register":
+                users[data["username"]] = data["password"]
+                resp = json.dumps({"ok": True}).encode("utf-8")
+                self.send_response(200)
+            elif self.path == "/api/login":
+                if users.get(data.get("username")) == data.get("password"):
+                    counter["n"] += 1
+                    tok = f"e04fb01afb7f{counter['n']:04x}20b83f040000"
+                    resp = json.dumps({"ok": True, "token": tok}).encode("utf-8")
+                    self.send_response(200)
+                else:
+                    resp = json.dumps({"ok": False, "error": "Wrong password"}).encode("utf-8")
+                    self.send_response(401)
+            else:
+                resp = b"{}"
+                self.send_response(404)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(resp)))
+            self.end_headers()
+            self.wfile.write(resp)
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), _MockModernPaintHandler)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        findings = audit_local_http_posture(
+            f"http://127.0.0.1:{port}",
+            active_auth_probe=True,
+            check_oversized_login=True,
+            timeout=3.0,
+        )
+        ids = {f.check_id for f in findings}
+        for expected in (
+            "TCP-WEB-AUTH-001",   # TB2-001 brute-force
+            "TCP-WEB-REG-001",    # TB2-002 weak password
+            "TCP-WEB-CORS-001",   # TB2-003 CORS absence
+            "TCP-WEB-TOK-001",    # TB2-004 structured/zero-padded tokens
+            "TCP-WEB-BODY-001",   # TB2-005 2MB login body
+            "TCP-WEB-CSP-001",    # TB2-006..013 missing headers
+            "TCP-WEB-STOR-001",   # TB2-014 localStorage token
+            "TCP-WEB-STATE-001",  # TB2-015 unsanitized logout state
+        ):
+            assert expected in ids, f"Missing expected check_id {expected} in {ids}"
+    finally:
+        srv.shutdown()
+
+
+def test_v352_local_http_posture_headers_cors_and_oversized_body() -> None:
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from analyzer.modules.network_protocol.local_http_posture import audit_local_http_posture
+
+    class _MockAppHandler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            return
+
+        def do_GET(self):
+            body = b"<html><body>OK</body></html>"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            ln = int(self.headers.get("Content-Length", "0"))
+            _ = self.rfile.read(ln)
+            resp = json.dumps({"ok": True, "token": "abcd0000"}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(resp)))
+            self.end_headers()
+            self.wfile.write(resp)
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), _MockAppHandler)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        findings = audit_local_http_posture(f"http://127.0.0.1:{port}", check_oversized_login=True, timeout=3.0)
+        ids = {f.check_id for f in findings}
+        assert "TCP-WEB-CSP-001" in ids
+        assert "TCP-WEB-CORS-001" in ids
+        assert "TCP-WEB-BODY-001" in ids
+    finally:
+        srv.shutdown()

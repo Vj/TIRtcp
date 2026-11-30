@@ -506,6 +506,16 @@ def _run_stages_parallel(
             lambda: audit_dns_and_network_anomalies(args.target, mapper, pcap_path=getattr(args, "pcap", None)),
         ),
         (
+            "Authorized local HTTP security header, CORS & payload posture probe",
+            "TCP-WEB-CSP-001",
+            getattr(args, "local_probe_url", None) or str(args.target),
+            lambda: audit_local_http_posture(
+                args.local_probe_url,
+                active_auth_probe=getattr(args, "active_auth_probe", False),
+                check_oversized_login=getattr(args, "check_oversized_login", False),
+            ) if getattr(args, "local_probe_url", None) else [],
+        ),
+        (
             "Companion mobile APK transport, pinning & secret audit",
             "TCP-PAIR-001",
             str(args.companion_apk or args.target),

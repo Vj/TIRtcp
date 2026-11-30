@@ -1,0 +1,29 @@
+name: TIRtcp Security Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main, release/*]
+
+jobs:
+  tirtcp-scan:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install TIRtcp dependencies
+        run: pip install -r requirements.txt
+      - name: Run TIRtcp assessment
+        id: tirtcp
+        run: python -m analyzer.tirtcp --target dist\AppServer.exe --output reports --fail-on high --sbom --engagement-id ${{ github.run_id }}
+        continue-on-error: true
+      - name: Upload SARIF
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: reports
+      - name: Enforce security gate
+        if: steps.tirtcp.outcome == 'failure'
+        run: exit 1

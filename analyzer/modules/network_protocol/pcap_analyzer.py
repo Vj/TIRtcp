@@ -55,10 +55,17 @@ def _reassemble_tcp_streams(
     TCP sequence number, deduplicate retransmissions, and concatenate stream payloads.
     """
     streams: Dict[str, List[Tuple[int, bytes]]] = defaultdict(list)
-    for src_ip, src_port, dst_ip, dst_port, proto, seq, payload in packets:
+    _norm = []
+    for _item in packets:
+        if isinstance(_item, (tuple, list)) and len(_item) == 3 and isinstance(_item[0], tuple) and len(_item[0]) == 4:
+            _fl, _sq, _pl = _item
+            _norm.append((_fl[0], _fl[1], _fl[2], _fl[3], "TCP", _sq, _pl))
+        elif isinstance(_item, (tuple, list)) and len(_item) == 7:
+            _norm.append(tuple(_item))
+    for src_ip, src_port, dst_ip, dst_port, proto, seq, payload in _norm:
         if proto != "TCP" or not payload:
             continue
-        key = f"{src_ip}:{src_port} -> {dst_ip}:{dst_port}"
+        key = (src_ip, src_port, dst_ip, dst_port)
         streams[key].append((seq, payload))
 
     assembled: Dict[str, bytes] = {}

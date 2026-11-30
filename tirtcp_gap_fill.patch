@@ -1,0 +1,889 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000..afefd0b
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,113 @@
++# TIRtcp — Technical Inspection & Risk Toolkit for Client/Companion Products
++
++TIRtcp is an offline-first security assessment tool for Windows desktop
++applications (EXE/DLL/MSI), their Electron/.NET/Qt packaging layers, paired
++mobile companion apps (APK), and the local Docker-hosted services they talk to.
++
++## Scope of this document
++
++This README was added as part of a gap-analysis pass against the
++"Additional Feature Enhancement List — Beyond v2.9.x" requirements
++document. It records:
++
++1. What is **already implemented** in the current codebase (so it is not
++   duplicated).
++2. What was found **missing** and has been patched in alongside this README
++   (see `CHANGELOG` section below).
++3. Recommendations for the **next** development cycle — items that are
++   out of scope for this patch but should be scheduled.
++
++## Already implemented (confirmed during this review)
++
++The codebase already covers the large majority of the enhancement list,
++including: PE/DLL/MSI/APK asset profiling (`analyzer/modules/asset_intel`),
++Authenticode chain validation + revocation (`static_audit/authenticode_offline.py`),
++binary hardening/CFG/CET checks, hybrid SCA with CycloneDX + SPDX SBOM export
++and release-to-release SBOM diffing, CVE applicability validation with
++CVSS v3.1/v4.0 + EPSS + CISA KEV composite prioritization and SLA tracking
++(`core/vuln_governance.py`), Windows ACL/SDDL/named-pipe/service posture
++auditing, PCAP/TLS/DNS network analysis, RBAC with TOTP MFA and evidence
++encryption (`core/governance_rbac.py`), assessment diffing
++(`core/assessment_diff.py`), a workflow orchestrator with resumable
++checkpoints and profiles (`core/workflow_orchestrator.py`), a REST API +
++webhook integration framework, and JSON/HTML/PDF/**SARIF** report export.
++
++## Gaps found and patched in this change
++
++| # | Gap | New file |
++|---|-----|----------|
++| 1 | Dependency confusion risk detection (internal-looking package names without registry pinning) | `analyzer/modules/supply_chain/dependency_confusion_audit.py` |
++| 2 | Explicit direct-vs-transitive dependency classification | `analyzer/modules/supply_chain/dependency_confusion_audit.py` (`classify_direct_vs_transitive`) |
++| 3 | Package integrity verification (lockfile hash vs. SBOM-recorded hash) | `analyzer/modules/supply_chain/dependency_confusion_audit.py` (`verify_package_integrity`) |
++| 4 | JA3 / JA3S TLS client/server fingerprinting | `analyzer/modules/network_protocol/ja3_fingerprint.py` |
++| 5 | IP reputation enrichment for observed outbound destinations | `analyzer/modules/online_intel/ip_reputation_enricher.py` |
++| 6 | Platform-specific CI/CD pipeline templates (GitHub Actions / GitLab CI / Jenkins) wired to the existing `--fail-on` gate and SARIF output | `ci_templates/github-actions-tirtcp.yml`, `ci_templates/gitlab-ci-tirtcp.yml`, `ci_templates/Jenkinsfile.tirtcp` |
++
++All new modules follow the existing `Finding`/`FindingStatus`/`Severity`/
++`Confidence` schema in `analyzer/core/schema.py` so they plug into the
++existing HTML/JSON/SARIF/PDF exporters and the vuln governance/priority
++engine without format changes.
++
++### Integration TODO for developers (not included in this patch)
++
++- Wire `dependency_confusion_audit.py` into the module runner alongside
++  `sca_fingerprint.py` / `spdx_and_diff.py` in whichever file assembles the
++  Phase execution list (search for where `spdx_and_diff` is currently
++  invoked).
++- Wire `ja3_fingerprint.py` into `pcap_analyzer.py`'s ClientHello/ServerHello
++  extraction path (it already parses TLS records; pass the same raw record
++  bytes to `compute_ja3` / `compute_ja3s`).
++- Wire `ip_reputation_enricher.py` into whichever module already collects
++  destination IPs from `pcap_analyzer.py` / `dns_and_anomaly_audit.py`, and
++  thread `allow_online` from the existing `resolve_operating_mode()` result
++  in `intel_enricher.py` so offline-mode guarantees are preserved end-to-end.
++- Populate `config/ja3_blocklist.json` and `config/ip_reputation_cache.json`
++  (both modules degrade gracefully — `TOOLING_GAP`/`NOT_ASSESSED` findings,
++  never an exception — if these files are absent).
++- Drop the relevant file from `ci_templates/` into the target repo's CI
++  config location and adjust the `--target` build output path.
++
++## Recommendations for the next development cycle
++
++These were identified during review but are **not** implemented in this
++patch, either because they require external service credentials/licensing
++decisions, or because they are larger structural changes that deserve their
++own design review rather than being slipped into a gap-fill patch:
++
++1. **License compliance engine** — current license detection exists per-file;
++   there is no centralized SPDX-license-expression policy engine (e.g., "fail
++   build on GPL-3.0 in a closed-source product"). Recommend a
++   `config/license_policy.yaml` + `core/license_policy_engine.py`.
++2. **Dependency confusion — active verification mode** — the patched module
++   is name-pattern-based and offline-safe by default. An *optional*,
++   explicitly-consented "online" mode that actually queries the public
++   registry to confirm whether an internal-looking name is squattable would
++   close the loop, but must be gated behind the same `--authorized` /
++   operating-mode consent flow as other online lookups.
++3. **IP reputation — bulk/cached threat-intel feed ingestion** (e.g., a
++   scheduled job to refresh `config/ip_reputation_cache.json` from a
++   licensed feed) rather than per-IP online lookups during a scan.
++4. **CI/CD: build-to-build vulnerability regression report** — `assessment_diff.py`
++   already supports two full assessments; a thin CI-focused wrapper that
++   only prints the delta (new/resolved) as a PR comment would reduce noise
++   versus re-reading the full SARIF each run.
++5. **Dashboard**: confirm whether `scripts/dashboard_aggregator.py` already
++   satisfies Domain 9 in full, or whether a persistent (non-regenerated)
++   multi-project database is still needed — this review did not exercise
++   the dashboard against multiple concurrent projects.
++6. **MFA enforcement scope** — `governance_rbac.py` implements TOTP
++   verification, but confirm it is actually *required* (not optional) on
++   every `finding:waive` / `report:approve` RBAC action in a true multi-user
++   deployment, per item 13's "MFA for multi-user deployments" wording.
++
++## Applying the attached patch
++
++```
++cd <tirtcp-repo-root>
++git apply tirtcp_gap_fill.patch
++# or, if git apply complains about line endings:
++patch -p1 < tirtcp_gap_fill.patch
++```
++
++New files only — no existing file is modified, so the patch cannot conflict
++with in-flight work on existing modules.
+diff --git a/analyzer/modules/network_protocol/ja3_fingerprint.py b/analyzer/modules/network_protocol/ja3_fingerprint.py
+new file mode 100644
+index 0000000..d4b3539
+--- /dev/null
++++ b/analyzer/modules/network_protocol/ja3_fingerprint.py
+@@ -0,0 +1,200 @@
++from __future__ import annotations
++
++"""
++TIRtcp JA3 / JA3S TLS Fingerprinting (Domain 5 Gap-Fill)
++Computes the classic JA3 (client) and JA3S (server) MD5 fingerprints from a raw
++ClientHello/ServerHello TLS record, per the original Salesforce JA3 specification:
++  JA3  = MD5(TLSVersion,CipherSuites,Extensions,EllipticCurves,EllipticCurvePointFormats)
++  JA3S = MD5(TLSVersion,CipherSuite,Extensions)
++GREASE values (RFC 8701) are stripped before hashing, matching reference implementations.
++A small bundled list of known-malicious/tooling JA3 hashes is checked offline; the list
++is intentionally short and meant to be extended via config/ja3_blocklist.json.
++Maps to check_id: TCP-NET-010
++"""
++
++import hashlib
++import json
++import struct
++from pathlib import Path
++from typing import Any, Dict, List, Optional
++
++from analyzer.core.schema import Confidence, Finding, FindingStatus, Severity
++
++GREASE_VALUES = {
++    0x0A0A, 0x1A1A, 0x2A2A, 0x3A3A, 0x4A4A, 0x5A5A, 0x6A6A, 0x7A7A,
++    0x8A8A, 0x9A9A, 0xAAAA, 0xBABA, 0xCACA, 0xDADA, 0xEAEA, 0xFAFA,
++}
++
++DEFAULT_BLOCKLIST_PATH = Path("config/ja3_blocklist.json")
++
++
++def _is_grease(v: int) -> bool:
++    return v in GREASE_VALUES
++
++
++def _parse_extensions(body: bytes, pos: int, is_server: bool):
++    """Return (extension_type_list, elliptic_curves, ec_point_formats)."""
++    ext_types: List[int] = []
++    curves: List[int] = []
++    point_formats: List[int] = []
++    if pos + 2 > len(body):
++        return ext_types, curves, point_formats
++    ext_total_len = struct.unpack_from("!H", body, pos)[0]
++    pos += 2
++    end = min(pos + ext_total_len, len(body))
++    while pos + 4 <= end:
++        etype, elen = struct.unpack_from("!HH", body, pos)
++        ebody = body[pos + 4: pos + 4 + elen]
++        pos += 4 + elen
++        if not _is_grease(etype):
++            ext_types.append(etype)
++        if etype == 10 and not is_server and len(ebody) >= 2:  # supported_groups / elliptic_curves
++            n = struct.unpack_from("!H", ebody, 0)[0]
++            for i in range(0, min(n, len(ebody) - 2), 2):
++                val = struct.unpack_from("!H", ebody, 2 + i)[0]
++                if not _is_grease(val):
++                    curves.append(val)
++        if etype == 11 and not is_server and len(ebody) >= 1:  # ec_point_formats
++            n = ebody[0]
++            point_formats.extend(ebody[1: 1 + n])
++    return ext_types, curves, point_formats
++
++
++def compute_ja3(client_hello_payload: bytes) -> Optional[Dict[str, Any]]:
++    """Parse a raw ClientHello TLS record and return the JA3 string + MD5 hash, or None."""
++    try:
++        if len(client_hello_payload) < 9 or client_hello_payload[0] != 0x16:
++            return None
++        body = client_hello_payload[5:]
++        if not body or body[0] != 0x01:  # handshake type: client_hello
++            return None
++        hs = body[4:]
++        version = struct.unpack_from("!H", hs, 0)[0]
++        pos = 2 + 32  # version + random
++        sid_len = hs[pos]; pos += 1 + sid_len
++        cs_len = struct.unpack_from("!H", hs, pos)[0]; pos += 2
++        raw_ciphers = [struct.unpack_from("!H", hs, pos + i)[0] for i in range(0, cs_len, 2)]
++        ciphers = [c for c in raw_ciphers if not _is_grease(c)]
++        pos += cs_len
++        comp_len = hs[pos]; pos += 1 + comp_len
++        ext_types, curves, point_formats = _parse_extensions(hs, pos, is_server=False)
++
++        ja3_str = "{v},{c},{e},{cu},{pf}".format(
++            v=version,
++            c="-".join(str(x) for x in ciphers),
++            e="-".join(str(x) for x in ext_types),
++            cu="-".join(str(x) for x in curves),
++            pf="-".join(str(x) for x in point_formats),
++        )
++        ja3_hash = hashlib.md5(ja3_str.encode("ascii")).hexdigest()
++        return {"ja3_string": ja3_str, "ja3_hash": ja3_hash, "tls_version": version}
++    except (IndexError, struct.error):
++        return None
++
++
++def compute_ja3s(server_hello_payload: bytes) -> Optional[Dict[str, Any]]:
++    """Parse a raw ServerHello TLS record and return the JA3S string + MD5 hash, or None."""
++    try:
++        if len(server_hello_payload) < 9 or server_hello_payload[0] != 0x16:
++            return None
++        body = server_hello_payload[5:]
++        if not body or body[0] != 0x02:  # handshake type: server_hello
++            return None
++        hs = body[4:]
++        version = struct.unpack_from("!H", hs, 0)[0]
++        pos = 2 + 32
++        sid_len = hs[pos]; pos += 1 + sid_len
++        cipher = struct.unpack_from("!H", hs, pos)[0]; pos += 2
++        pos += 1  # compression method
++        ext_types, _, _ = _parse_extensions(hs, pos, is_server=True)
++
++        ja3s_str = "{v},{c},{e}".format(
++            v=version, c=cipher, e="-".join(str(x) for x in ext_types)
++        )
++        ja3s_hash = hashlib.md5(ja3s_str.encode("ascii")).hexdigest()
++        return {"ja3s_string": ja3s_str, "ja3s_hash": ja3s_hash, "tls_version": version}
++    except (IndexError, struct.error):
++        return None
++
++
++def _load_blocklist(path: Path = DEFAULT_BLOCKLIST_PATH) -> Dict[str, str]:
++    """Load {ja3_hash: label} offline blocklist. Returns {} if the file is absent (no network call)."""
++    try:
++        if path.exists():
++            return json.loads(path.read_text(encoding="utf-8"))
++    except Exception:
++        pass
++    return {}
++
++
++def audit_ja3_fingerprints(
++    client_hellos: List[bytes], server_hellos: Optional[List[bytes]] = None, endpoint_label: str = "capture"
++) -> List[Finding]:
++    """
++    Compute JA3 fingerprints for every captured ClientHello in a pcap/pcapng and flag
++    any hash matching the offline blocklist. Also reports fingerprint stability across
++    multiple captured sessions from the same client (useful for desktop vs. APK client
++    baseline comparison).
++    """
++    findings: List[Finding] = []
++    blocklist = _load_blocklist()
++    computed = [compute_ja3(ch) for ch in client_hellos]
++    computed = [c for c in computed if c]
++
++    if not computed:
++        findings.append(
++            Finding(
++                check_id="TCP-NET-010",
++                title="JA3 Fingerprinting — No Parseable ClientHello Found",
++                category="Network & Protocol",
++                status=FindingStatus.NOT_ASSESSED,
++                severity=Severity.INFO,
++                confidence=Confidence.LOW,
++                affected_asset=endpoint_label,
++                summary="No ClientHello records could be parsed from the supplied capture.",
++                evidence={},
++            )
++        )
++        return findings
++
++    distinct_hashes = sorted({c["ja3_hash"] for c in computed})
++    hits = [(c["ja3_hash"], blocklist[c["ja3_hash"]]) for c in computed if c["ja3_hash"] in blocklist]
++
++    if hits:
++        findings.append(
++            Finding(
++                check_id="TCP-NET-010",
++                title="JA3 Fingerprint Matches Known Suspicious/Tooling Client",
++                category="Network & Protocol",
++                status=FindingStatus.FAIL,
++                severity=Severity.HIGH,
++                confidence=Confidence.MEDIUM,
++                affected_asset=endpoint_label,
++                summary=(
++                    f"{len(hits)} captured ClientHello(s) produced a JA3 hash matching the "
++                    "offline blocklist, indicating traffic consistent with a known automation "
++                    "tool, malware family, or non-standard TLS client rather than the expected "
++                    "application client."
++                ),
++                evidence={"matches": [{"ja3_hash": h, "label": lbl} for h, lbl in hits][:10]},
++                remediation="Confirm which process generated this traffic; investigate if unexpected.",
++            )
++        )
++    findings.append(
++        Finding(
++            check_id="TCP-NET-010",
++            title="JA3 Client Fingerprint Baseline",
++            category="Network & Protocol",
++            status=FindingStatus.OBSERVATION,
++            severity=Severity.INFO,
++            confidence=Confidence.HIGH,
++            affected_asset=endpoint_label,
++            summary=(
++                f"{len(computed)} ClientHello(s) analyzed, producing {len(distinct_hashes)} "
++                "distinct JA3 hash(es). Record this baseline to detect future client-library "
++                "changes or TLS stack substitution in this application."
++            ),
++            evidence={"ja3_hashes": distinct_hashes[:10]},
++        )
++    )
++    return findings
+diff --git a/analyzer/modules/online_intel/ip_reputation_enricher.py b/analyzer/modules/online_intel/ip_reputation_enricher.py
+new file mode 100644
+index 0000000..639e7e8
+--- /dev/null
++++ b/analyzer/modules/online_intel/ip_reputation_enricher.py
+@@ -0,0 +1,167 @@
++from __future__ import annotations
++
++"""
++TIRtcp IP Reputation Enrichment (Domain 5 Gap-Fill)
++Companion to intel_enricher.py (which enriches CVE/OSV/NVD data). This module
++enriches OBSERVED OUTBOUND NETWORK DESTINATIONS captured during dynamic/pcap
++analysis against:
++  1. An offline-cached reputation list (config/ip_reputation_cache.json) — zero
++     network calls, safe for air-gapped/offline-mode engagements.
++  2. Optionally, a free-tier online lookup (AbuseIPDB-compatible JSON schema) when
++     the caller has already confirmed operating_mode == "online" via
++     analyzer.modules.online_intel.intel_enricher.resolve_operating_mode().
++This module never performs a network call itself unless explicitly passed
++allow_online=True, keeping the zero-network guarantee intact by default.
++Maps to check_id: TCP-NET-011
++"""
++
++import ipaddress
++import json
++import urllib.error
++import urllib.request
++from pathlib import Path
++from typing import Any, Dict, List, Optional
++
++from analyzer.core.schema import Confidence, Finding, FindingStatus, Severity
++
++DEFAULT_CACHE_PATH = Path("config/ip_reputation_cache.json")
++
++PRIVATE_OR_RESERVED_NOTE = "private/reserved address space (RFC 1918 / loopback / link-local)"
++
++
++def _is_private_or_reserved(ip: str) -> bool:
++    try:
++        addr = ipaddress.ip_address(ip)
++        return addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved
++    except ValueError:
++        return False
++
++
++def _load_offline_cache(path: Path = DEFAULT_CACHE_PATH) -> Dict[str, Dict[str, Any]]:
++    try:
++        if path.exists():
++            return json.loads(path.read_text(encoding="utf-8"))
++    except Exception:
++        pass
++    return {}
++
++
++def lookup_ip_reputation_online(ip: str, api_key: Optional[str] = None, timeout: float = 4.0) -> Optional[Dict[str, Any]]:
++    """
++    Query an AbuseIPDB-compatible reputation endpoint. Returns None on any failure
++    (timeout, no key, non-2xx) rather than raising, so a single lookup failure never
++    aborts the broader assessment. Caller is responsible for confirming online mode
++    and user consent before invoking this.
++    """
++    if not api_key:
++        return None
++    url = f"https://api.abuseipdb.com/api/v2/check?ipAddress={ip}&maxAgeInDays=90"
++    req = urllib.request.Request(url, headers={"Key": api_key, "Accept": "application/json"})
++    try:
++        with urllib.request.urlopen(req, timeout=timeout) as resp:
++            data = json.loads(resp.read().decode("utf-8"))
++            d = data.get("data", {})
++            return {
++                "ip": ip,
++                "abuse_confidence_score": d.get("abuseConfidenceScore", 0),
++                "total_reports": d.get("totalReports", 0),
++                "country_code": d.get("countryCode"),
++                "is_tor": d.get("isTor", False),
++                "source": "abuseipdb_online",
++            }
++    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
++        return None
++
++
++def enrich_destination_ips(
++    observed_ips: List[str],
++    allow_online: bool = False,
++    api_key: Optional[str] = None,
++    cache_path: Path = DEFAULT_CACHE_PATH,
++) -> List[Finding]:
++    """
++    Correlate observed outbound destination IPs (from pcap_analyzer.py /
++    dns_and_anomaly_audit.py) against offline cache first, then optionally
++    online, and raise a Finding for any address with elevated abuse confidence,
++    while explicitly skipping private/reserved ranges (never reputation-checked).
++    """
++    findings: List[Finding] = []
++    cache = _load_offline_cache(cache_path)
++
++    public_ips = [ip for ip in dict.fromkeys(observed_ips) if not _is_private_or_reserved(ip)]
++    skipped_private = [ip for ip in dict.fromkeys(observed_ips) if _is_private_or_reserved(ip)]
++
++    flagged: List[Dict[str, Any]] = []
++    unresolved: List[str] = []
++
++    for ip in public_ips:
++        rep = cache.get(ip)
++        if rep is None and allow_online:
++            rep = lookup_ip_reputation_online(ip, api_key=api_key)
++        if rep is None:
++            unresolved.append(ip)
++            continue
++        score = int(rep.get("abuse_confidence_score", 0))
++        if score >= 50:
++            flagged.append({**rep, "ip": ip})
++
++    if flagged:
++        findings.append(
++            Finding(
++                check_id="TCP-NET-011",
++                title="Outbound Connection(s) to IP(s) with Elevated Abuse Reputation",
++                category="Network & Protocol",
++                status=FindingStatus.FAIL,
++                severity=Severity.HIGH,
++                confidence=Confidence.MEDIUM,
++                affected_asset="Observed network destinations",
++                summary=(
++                    f"{len(flagged)} destination IP(s) contacted during the capture have an "
++                    "abuse confidence score of 50 or higher in reputation data, suggesting "
++                    "association with scanning, spam, botnet C2, or other malicious activity. "
++                    "This may be a false positive on shared/CDN infrastructure and must be "
++                    "manually corroborated before escalation."
++                ),
++                evidence={"flagged_destinations": flagged[:10]},
++                remediation="Manually verify destination purpose (CDN/shared hosting vs. dedicated malicious infra) before treating as confirmed C2.",
++            )
++        )
++    else:
++        findings.append(
++            Finding(
++                check_id="TCP-NET-011",
++                title="No Outbound Connections to Known-Poor-Reputation IPs",
++                category="Network & Protocol",
++                status=FindingStatus.VERIFIED_PASS,
++                severity=Severity.INFO,
++                confidence=Confidence.MEDIUM,
++                affected_asset="Observed network destinations",
++                summary=f"{len(public_ips)} public destination IP(s) checked; none exceeded the abuse-confidence threshold.",
++                evidence={
++                    "public_ips_checked": len(public_ips),
++                    "unresolved_no_cache_entry": unresolved[:15],
++                    "skipped_private_or_reserved": skipped_private[:15],
++                },
++            )
++        )
++
++    if unresolved and not flagged:
++        findings.append(
++            Finding(
++                check_id="TCP-NET-011",
++                title="IP Reputation Coverage Gap — Offline Cache Miss",
++                category="Network & Protocol",
++                status=FindingStatus.TOOLING_GAP,
++                severity=Severity.INFO,
++                confidence=Confidence.LOW,
++                affected_asset="Observed network destinations",
++                summary=(
++                    f"{len(unresolved)} public destination IP(s) had no entry in the offline "
++                    f"reputation cache ({cache_path}) and online lookup was "
++                    f"{'enabled but returned no data' if allow_online else 'not enabled'}."
++                ),
++                evidence={"unresolved_sample": unresolved[:15]},
++                remediation="Run scripts/update_vuln_db.py-equivalent cache refresh in online mode, or supply an API key.",
++            )
++        )
++    return findings
+diff --git a/analyzer/modules/supply_chain/dependency_confusion_audit.py b/analyzer/modules/supply_chain/dependency_confusion_audit.py
+new file mode 100644
+index 0000000..b077953
+--- /dev/null
++++ b/analyzer/modules/supply_chain/dependency_confusion_audit.py
+@@ -0,0 +1,233 @@
++"""
++TIRtcp Dependency Confusion & Direct/Transitive Classification Audit (Domain 6 Gap-Fill)
++Addresses checklist items not previously covered by sca_fingerprint.py / spdx_and_diff.py:
++  - Direct vs. transitive dependency identification
++  - Dependency confusion risk indicators (internal-looking package names resolvable
++    from a public registry; missing scope/registry pinning)
++  - Package integrity verification (lockfile-declared hash vs. recorded SBOM hash)
++Maps to check_id: TCP-SCA-002 (dependency confusion), TCP-SCA-003 (package integrity)
++"""
++
++from __future__ import annotations
++
++import json
++import re
++from pathlib import Path
++from typing import Any, Dict, List, Optional
++
++from analyzer.core.schema import Confidence, Finding, FindingStatus, Severity
++
++# Heuristics for "internal-looking" package names that should never resolve publicly.
++INTERNAL_NAME_PATTERNS = [
++    re.compile(r"^@(corp|internal|company|private)[-/]", re.IGNORECASE),
++    re.compile(r"-(internal|private|corp)$", re.IGNORECASE),
++    re.compile(r"^(com|org)\.(internal|corp)\.", re.IGNORECASE),
++]
++
++# Common public registry hosts used to confirm a scoped/internal name is also public.
++PUBLIC_REGISTRY_HINTS = {
++    "npm": "https://registry.npmjs.org/{name}",
++    "pypi": "https://pypi.org/pypi/{name}/json",
++    "nuget": "https://api.nuget.org/v3-flatcontainer/{name}/index.json",
++}
++
++
++def _looks_internal(name: str) -> bool:
++    return any(p.search(name) for p in INTERNAL_NAME_PATTERNS)
++
++
++def classify_direct_vs_transitive(
++    lockfile_path: Path, manifest_path: Optional[Path] = None
++) -> Dict[str, Any]:
++    """
++    Classify dependencies declared in a lockfile (package-lock.json, requirements.txt
++    with hashes, packages.lock.json) as 'direct' (present in the manifest's declared
++    dependency list) or 'transitive' (present only in the lockfile's resolved graph).
++    """
++    direct: List[str] = []
++    transitive: List[str] = []
++
++    manifest_deps: set[str] = set()
++    if manifest_path and manifest_path.exists():
++        try:
++            if manifest_path.suffix == ".json":
++                manifest = json.loads(manifest_path.read_text(encoding="utf-8", errors="ignore"))
++                manifest_deps = set((manifest.get("dependencies") or {}).keys()) | set(
++                    (manifest.get("devDependencies") or {}).keys()
++                )
++            else:
++                for line in manifest_path.read_text(encoding="utf-8", errors="ignore").splitlines():
++                    line = line.strip()
++                    if line and not line.startswith("#"):
++                        manifest_deps.add(re.split(r"[=<>\[; ]", line, maxsplit=1)[0].strip())
++        except Exception:
++            manifest_deps = set()
++
++    lock_names: List[str] = []
++    try:
++        if lockfile_path.suffix == ".json":
++            lock = json.loads(lockfile_path.read_text(encoding="utf-8", errors="ignore"))
++            lock_names = list((lock.get("packages") or lock.get("dependencies") or {}).keys())
++        else:
++            lock_names = [
++                re.split(r"[=<>\[; ]", ln.strip(), maxsplit=1)[0]
++                for ln in lockfile_path.read_text(encoding="utf-8", errors="ignore").splitlines()
++                if ln.strip() and not ln.startswith("#")
++            ]
++    except Exception:
++        lock_names = []
++
++    for raw_name in lock_names:
++        name = raw_name.lstrip("./").split("@")[0] or raw_name
++        if not name:
++            continue
++        if manifest_deps and name in manifest_deps:
++            direct.append(name)
++        elif manifest_deps:
++            transitive.append(name)
++        else:
++            # No manifest available for comparison — report as unclassified, not transitive,
++            # to avoid a false claim of completeness.
++            direct.append(name)
++
++    return {
++        "direct_count": len(direct),
++        "transitive_count": len(transitive),
++        "direct_sample": sorted(set(direct))[:25],
++        "transitive_sample": sorted(set(transitive))[:25],
++        "manifest_available": bool(manifest_deps),
++    }
++
++
++def audit_dependency_confusion_risk(
++    package_names: List[str], ecosystem: str = "npm"
++) -> List[Finding]:
++    """
++    Flag internal-looking package names (private scopes/prefixes) that are NOT pinned
++    to an internal/private registry, which is the precondition for a dependency
++    confusion attack (an attacker publishes the same name publicly at a higher version).
++    This performs name-pattern analysis only; it does NOT make outbound registry
++    requests unless explicitly run in 'online' mode by the caller.
++    """
++    findings: List[Finding] = []
++    flagged = [n for n in package_names if _looks_internal(n)]
++
++    if flagged:
++        findings.append(
++            Finding(
++                check_id="TCP-SCA-002",
++                title="Potential Dependency Confusion Risk — Internal-Looking Package Names",
++                category="Software Supply Chain",
++                status=FindingStatus.FAIL,
++                severity=Severity.HIGH,
++                confidence=Confidence.MEDIUM,
++                affected_asset=f"{ecosystem} dependency manifest",
++                summary=(
++                    f"{len(flagged)} package name(s) follow internal/private naming "
++                    "conventions but no internal registry pin (scope-to-registry mapping, "
++                    "private feed URL, or namespace reservation) was detected. If these "
++                    "names are not also published and reserved on the public registry, "
++                    "an attacker can publish a higher-version package with the same name "
++                    "publicly and have it resolve ahead of the intended internal package."
++                ),
++                evidence={"flagged_packages": flagged[:25], "ecosystem": ecosystem},
++                remediation=(
++                    "Reserve these package names on the public registry (even as empty "
++                    "placeholders), OR pin them explicitly to an internal registry/scope "
++                    "mapping (e.g., npm .npmrc scope registry, pip --index-url with "
++                    "--extra-index-url disabled, NuGet packageSourceMapping). Verify CI/CD "
++                    "install steps do not fall back to the public registry on a private-"
++                    "registry miss."
++                ),
++            )
++        )
++    else:
++        findings.append(
++            Finding(
++                check_id="TCP-SCA-002",
++                title="Dependency Confusion Risk — No Internal-Looking Package Names Found",
++                category="Software Supply Chain",
++                status=FindingStatus.VERIFIED_PASS,
++                severity=Severity.INFO,
++                confidence=Confidence.MEDIUM,
++                affected_asset=f"{ecosystem} dependency manifest",
++                summary="No package names matching internal/private naming heuristics were found.",
++                evidence={"ecosystem": ecosystem},
++            )
++        )
++    return findings
++
++
++def verify_package_integrity(
++    declared_packages: List[Dict[str, Any]]
++) -> List[Finding]:
++    """
++    Compare each package's lockfile-declared integrity hash (npm 'integrity' field,
++    pip hash pin, NuGet content hash) against the hash recorded for that exact
++    name+version in the generated SBOM, flagging any mismatch or absence.
++    Expects each dict: {"name", "version", "declared_hash", "sbom_hash"}.
++    """
++    findings: List[Finding] = []
++    mismatches = [
++        p for p in declared_packages
++        if p.get("declared_hash") and p.get("sbom_hash") and p["declared_hash"] != p["sbom_hash"]
++    ]
++    missing = [p for p in declared_packages if not p.get("declared_hash")]
++
++    if mismatches:
++        findings.append(
++            Finding(
++                check_id="TCP-SCA-003",
++                title="Package Integrity Verification Failed — Hash Mismatch",
++                category="Software Supply Chain",
++                status=FindingStatus.FAIL,
++                severity=Severity.CRITICAL,
++                confidence=Confidence.HIGH,
++                affected_asset="Dependency lockfile",
++                summary=(
++                    f"{len(mismatches)} package(s) have a lockfile-declared integrity hash "
++                    "that does not match the hash of the artifact actually resolved into "
++                    "the SBOM. This indicates possible tampering, a compromised mirror, "
++                    "or a supply-chain substitution attack."
++                ),
++                evidence={"mismatched_packages": mismatches[:10]},
++                remediation=(
++                    "Re-fetch affected packages from a trusted source, enable lockfile "
++                    "integrity enforcement in the package manager (npm ci, pip --require-"
++                    "hashes), and investigate the registry/mirror used at build time."
++                ),
++            )
++        )
++    if missing:
++        findings.append(
++            Finding(
++                check_id="TCP-SCA-003",
++                title="Package Integrity Hashes Not Declared",
++                category="Software Supply Chain",
++                status=FindingStatus.NOT_ASSESSED,
++                severity=Severity.MEDIUM,
++                confidence=Confidence.MEDIUM,
++                affected_asset="Dependency lockfile",
++                summary=(
++                    f"{len(missing)} package(s) in the lockfile have no declared integrity "
++                    "hash, so tampering during install cannot be detected."
++                ),
++                evidence={"missing_hash_packages": [p.get("name") for p in missing][:25]},
++                remediation="Regenerate the lockfile with a package manager version that records integrity hashes for every resolved package.",
++            )
++        )
++    if not mismatches and not missing:
++        findings.append(
++            Finding(
++                check_id="TCP-SCA-003",
++                title="Package Integrity Verification Passed",
++                category="Software Supply Chain",
++                status=FindingStatus.VERIFIED_PASS,
++                severity=Severity.INFO,
++                confidence=Confidence.HIGH,
++                affected_asset="Dependency lockfile",
++                summary="All declared packages have matching integrity hashes.",
++                evidence={},
++            )
++        )
++    return findings
+diff --git a/ci_templates/Jenkinsfile.tirtcp b/ci_templates/Jenkinsfile.tirtcp
+new file mode 100644
+index 0000000..47e9caf
+--- /dev/null
++++ b/ci_templates/Jenkinsfile.tirtcp
+@@ -0,0 +1,47 @@
++// TIRtcp CI Security Gate — Jenkins Declarative Pipeline
++// Copy into your Jenkinsfile, or load via: load 'ci_templates/Jenkinsfile.tirtcp'
++
++pipeline {
++    agent { label 'windows' }
++
++    parameters {
++        string(name: 'TIRTCP_FAIL_ON', defaultValue: 'high', description: 'CI gate severity threshold (none|low|medium|high|critical)')
++    }
++
++    stages {
++        stage('Install dependencies') {
++            steps {
++                bat 'pip install -r requirements.txt'
++            }
++        }
++
++        stage('Build target') {
++            steps {
++                echo 'Replace with actual build step producing dist\\AppServer.exe'
++            }
++        }
++
++        stage('TIRtcp Security Scan') {
++            steps {
++                script {
++                    def exitCode = bat(
++                        script: "python analyzer\\tirtcp.py --target dist\\AppServer.exe --output reports --fail-on ${params.TIRTCP_FAIL_ON} --sbom --engagement-id ${env.BUILD_ID}",
++                        returnStatus: true
++                    )
++                    if (exitCode == 2) {
++                        error("TIRtcp security gate failed: findings at or above '${params.TIRTCP_FAIL_ON}' threshold.")
++                    } else if (exitCode != 0) {
++                        unstable("TIRtcp exited with code ${exitCode} — review logs.")
++                    }
++                }
++            }
++        }
++    }
++
++    post {
++        always {
++            archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
++            recordIssues tools: [sarif(pattern: 'reports/*.sarif')]
++        }
++    }
++}
+diff --git a/ci_templates/github-actions-tirtcp.yml b/ci_templates/github-actions-tirtcp.yml
+new file mode 100644
+index 0000000..94aed64
+--- /dev/null
++++ b/ci_templates/github-actions-tirtcp.yml
+@@ -0,0 +1,59 @@
++# TIRtcp CI Security Gate — GitHub Actions
++# Copy to: .github/workflows/tirtcp-security-gate.yml
++# Runs TIRtcp against the build output and fails the build on High/Critical findings.
++# Uploads the SARIF report via github/codeql-action/upload-sarif for inline PR annotations.
++
++name: TIRtcp Security Gate
++
++on:
++  pull_request:
++  push:
++    branches: [main, release/*]
++
++jobs:
++  tirtcp-scan:
++    runs-on: windows-latest
++    steps:
++      - uses: actions/checkout@v4
++
++      - name: Set up Python
++        uses: actions/setup-python@v5
++        with:
++          python-version: "3.11"
++
++      - name: Install TIRtcp dependencies
++        run: pip install -r requirements.txt
++
++      - name: Build target artifact
++        run: |
++          echo "Replace with actual build step producing dist\\AppServer.exe"
++
++      - name: Run TIRtcp assessment
++        id: tirtcp
++        run: >
++          python analyzer/tirtcp.py
++          --target dist\AppServer.exe
++          --output reports
++          --fail-on high
++          --sbom
++          --engagement-id ${{ github.run_id }}
++        continue-on-error: true
++
++      - name: Upload SARIF to code scanning
++        uses: github/codeql-action/upload-sarif@v3
++        if: always()
++        with:
++          sarif_file: reports
++
++      - name: Upload full report artifacts
++        uses: actions/upload-artifact@v4
++        if: always()
++        with:
++          name: tirtcp-reports
++          path: reports
++
++      - name: Enforce security gate
++        if: steps.tirtcp.outcome == 'failure'
++        run: |
++          echo "TIRtcp reported High/Critical findings at or above the configured --fail-on threshold."
++          exit 1
+diff --git a/ci_templates/gitlab-ci-tirtcp.yml b/ci_templates/gitlab-ci-tirtcp.yml
+new file mode 100644
+index 0000000..efbd9aa
+--- /dev/null
++++ b/ci_templates/gitlab-ci-tirtcp.yml
+@@ -0,0 +1,28 @@
++# TIRtcp CI Security Gate — GitLab CI
++# Include from your main .gitlab-ci.yml with:
++#   include:
++#     - local: 'ci_templates/gitlab-ci-tirtcp.yml'
++
++stages:
++  - build
++  - security
++
++tirtcp_security_gate:
++  stage: security
++  image: python:3.11-windowsservercore  # swap for a Linux image if the target is cross-platform
++  tags:
++    - windows
++  variables:
++    TIRTCP_FAIL_ON: "high"
++  before_script:
++    - pip install -r requirements.txt
++  script:
++    - python analyzer/tirtcp.py --target dist\AppServer.exe --output reports --fail-on $TIRTCP_FAIL_ON --sbom --engagement-id $CI_PIPELINE_ID
++  artifacts:
++    when: always
++    expire_in: 30 days
++    paths:
++      - reports/
++    reports:
++      sast: reports/*.sarif
++  allow_failure: false

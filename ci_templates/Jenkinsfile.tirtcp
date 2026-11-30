@@ -1,0 +1,32 @@
+pipeline {
+    agent { label 'windows' }
+    parameters {
+        string(name: 'TIRTCP_FAIL_ON', defaultValue: 'high', description: 'CI gate severity threshold (none|low|medium|high|critical)')
+    }
+    stages {
+        stage('Install dependencies') {
+            steps {
+                bat 'pip install -r requirements.txt'
+            }
+        }
+        stage('TIRtcp Security Scan') {
+            steps {
+                script {
+                    def exitCode = bat(
+                        script: "python -m analyzer.tirtcp --target dist\\AppServer.exe --output reports --fail-on ${params.TIRTCP_FAIL_ON} --sbom --engagement-id ${env.BUILD_ID}",
+                        returnStatus: true
+                    )
+                    if (exitCode == 2) {
+                        error("TIRtcp security gate failed on threshold '${params.TIRTCP_FAIL_ON}'.")
+                    }
+                }
+            }
+        }
+    }
+    post {
+        always {
+            archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
+            recordIssues tools: [sarif(pattern: 'reports/*.sarif')]
+        }
+    }
+}
