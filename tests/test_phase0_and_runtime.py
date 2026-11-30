@@ -784,7 +784,7 @@ def test_v170_named_pipes_procmon_correlation_and_tcp_reassembly(tmp_path: Path)
     # 3. TCP stream reassembly reconstructs split credentials across segments
     flow = ("10.0.0.2", 51234, "10.0.0.5", 80)
     streams = _reassemble_tcp_streams([
-        (flow, 1020, b"Secret123\r\n"),
+        (flow, 1021, b"Secret123\r\n"),
         (flow, 1000, b"Authorization: Basic "),
     ])
     assert streams[flow] == b"Authorization: Basic Secret123\r\n"
