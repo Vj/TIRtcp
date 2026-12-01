@@ -1439,3 +1439,296 @@ def test_v352_local_http_posture_headers_cors_and_oversized_body() -> None:
         assert "TCP-WEB-BODY-001" in ids
     finally:
         srv.shutdown()
+
+
+def test_v353_hardened_tb2_gap_closure() -> None:
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from analyzer.modules.network_protocol.local_http_posture import audit_local_http_posture
+
+    users = {}
+    valid_tokens = set()
+    seq = {"n": 0}
+
+    class _HardenedMockHandler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            return
+
+        def do_GET(self):
+            origin = self.headers.get("Origin")
+            if self.path == "/":
+                html = (
+                    b"<html><script>"
+                    b"const TOK_KEY = 'mp_shop_token';"
+                    b"function save(t){localStorage.setItem(TOK_KEY, t);}"
+                    b"function load(){fetch('/api/wallet'); fetch('/api/items');}"
+                    b"function logout(){window.location.hash='#home';}"
+                    b"</script><body>Shop</body></html>"
+                )
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.send_header("Content-Length", str(len(html)))
+                self.end_headers()
+                self.wfile.write(html)
+            elif self.path == "/api/wallet":
+                auth = self.headers.get("Authorization", "")
+                tok = auth.replace("Bearer ", "").strip()
+                if tok in valid_tokens:
+                    body = json.dumps({"wallet": 2300}).encode("utf-8")
+                    self.send_response(200)
+                else:
+                    body = json.dumps({"error": "Unauthorized"}).encode("utf-8")
+                    self.send_response(401)
+                if origin:
+                    self.send_header("Access-Control-Allow-Origin", origin)
+                    self.send_header("Access-Control-Allow-Credentials", "true")
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                body = b"[]"
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        def do_POST(self):
+            ln = int(self.headers.get("Content-Length", "0"))
+            raw = self.rfile.read(ln).decode("utf-8", errors="replace")
+            data = json.loads(raw) if raw.strip() else {}
+            if self.path == "/api/register":
+                users[data["username"]] = data["password"]
+                body = json.dumps({"ok": True}).encode("utf-8")
+                self.send_response(200)
+            elif self.path == "/api/login":
+                u, p = data.get("username"), data.get("password")
+                if u not in users:
+                    body = json.dumps({"ok": False, "error": "User not found"}).encode("utf-8")
+                    self.send_response(401)
+                elif users[u] != p:
+                    body = json.dumps({"ok": False, "error": "Wrong password"}).encode("utf-8")
+                    self.send_response(401)
+                else:
+                    seq["n"] += 1
+                    tok = f"e04fb01afb7f{seq['n']:04x}20b83f040000"
+                    valid_tokens.add(tok)
+                    body = json.dumps({"ok": True, "token": tok}).encode("utf-8")
+                    self.send_response(200)
+            elif self.path == "/api/logout":
+                # Intentionally fail to revoke token server-side (TB2-15)
+                body = json.dumps({"ok": True}).encode("utf-8")
+                self.send_response(200)
+            else:
+                body = b"{}"
+                self.send_response(404)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), _HardenedMockHandler)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        findings = audit_local_http_posture(
+            f"http://127.0.0.1:{port}",
+            active_auth_probe=True,
+            check_oversized_login=True,
+            timeout=3.0,
+        )
+        ids = {f.check_id for f in findings}
+        for expected in (
+            "TCP-WEB-AUTH-001",   # TB2-001 brute-force + no progressive delay
+            "TCP-WEB-ENUM-001",   # Bonus CWE-204 username enumeration
+            "TCP-WEB-REG-001",    # TB2-002 weak password (1234)
+            "TCP-WEB-REG-002",    # Server-side 2-char length bypass
+            "TCP-WEB-CORS-002",   # Active CORS reflection on /api/wallet
+            "TCP-WEB-TOK-001",    # TB2-004 2-account shared prefix + fixed bits
+            "TCP-WEB-BODY-001",   # TB2-005 2MB whitespace body with valid creds
+            "TCP-WEB-CSP-001",    # TB2-006..013 missing headers
+            "TCP-WEB-STOR-001",   # TB2-014 variable-key localStorage detection
+            "TCP-WEB-STATE-001",  # TB2-015 static logout hygiene
+            "TCP-WEB-STATE-002",  # TB2-015 active server-side logout token replay
+        ):
+            assert expected in ids, f"Missing expected check_id {expected}; got {sorted(ids)}"
+    finally:
+        srv.shutdown()
+
+
+def test_v354_testbed1_gap_closure(tmp_path) -> None:
+    import struct
+    import zipfile
+    from analyzer.modules.container_audit.docker_runtime_posture import audit_docker_container_inspect
+    from analyzer.modules.host_posture.win_firewall_exposure import audit_firewall_and_listeners
+    from analyzer.modules.mobile_companion.apk_deep_audit import audit_apk_deep
+
+    # 1. Docker runtime posture (SearXNG pattern)
+    docker_inspect = [{
+        "Name": "/ai-browser-search-lan-search-1",
+        "Config": {
+            "User": "",
+            "Env": ["PATH=/usr/bin", "SEARXNG_SECRET=super_sensitive_demo_value_12345"],
+        },
+        "HostConfig": {
+            "Privileged": False,
+            "ReadonlyRootfs": True,
+            "SecurityOpt": ["no-new-privileges:true"],
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CpuQuota": 0,
+            "PidsLimit": None,
+        },
+    }]
+    dkr_findings = audit_docker_container_inspect(docker_inspect, top_processes={"ai-browser-search-lan-search-1": ["root"]})
+    dkr_ids = {f.check_id for f in dkr_findings}
+    assert {"TCP-DKR-ENV-001", "TCP-DKR-USR-001", "TCP-DKR-RES-001"}.issubset(dkr_ids)
+    # Ensure secret value is strictly redacted from evidence
+    assert "super_sensitive_demo_value_12345" not in str([f.evidence for f in dkr_findings])
+
+    # 2. Windows Public Firewall + Non-loopback listener exposure
+    fw_findings = audit_firewall_and_listeners(
+        listeners=[
+            {"LocalAddress": "192.168.0.52", "LocalPort": 18443, "State": "Listen"},
+            {"LocalAddress": "127.0.0.1", "LocalPort": 32145, "State": "Listen"},
+        ],
+        rules=[{
+            "DisplayName": "AI-Browser-Search-Server",
+            "Enabled": True,
+            "Direction": "Inbound",
+            "Action": "Allow",
+            "Profile": "Public",
+            "Protocol": "UDP",
+            "LocalPort": "Any",
+            "RemoteAddress": "Any",
+        }],
+        target_label="AI-Browser-Search-Server",
+    )
+    assert any(f.check_id == "TCP-HOST-FW-001" for f in fw_findings)
+
+    # 3. Deep Android APK + pure-Python ELF64 .so hardening check
+    # Build minimal valid ELF64 with SHT_SYMTAB (not stripped) and no __stack_chk_fail / _chk
+    elf_hdr = (
+        b"\x7fELF\x02\x01\x01" + b"\x00" * 9
+        + struct.pack("<HHIQQQIHHHHHH", 3, 183, 1, 0, 0, 64, 0, 64, 56, 0, 64, 2, 0)
+    )
+    sh_null = b"\x00" * 64
+    sh_symtab = struct.pack("<IIQQQQIIQQ", 0, 2, 0, 0, 192, 24, 0, 0, 8, 24)
+    fake_so = elf_hdr + sh_null + sh_symtab + (b"\x00" * 24)
+
+    apk_path = tmp_path / "AI-Browser-Sentinel.apk"
+    with zipfile.ZipFile(apk_path, "w") as zf:
+        zf.writestr(
+            "AndroidManifest.xml",
+            '<manifest><uses-permission android:name="android.permission.CAMERA"/>'
+            '<uses-permission android:name="android.permission.RECORD_AUDIO"/>'
+            '<application android:usesCleartextTraffic="true">'
+            '<activity android:name=".MainActivity" android:exported="true"/></application></manifest>',
+        )
+        zf.writestr(
+            "res/xml/network_security_config.xml",
+            '<network-security-config><base-config cleartextTrafficPermitted="true"/></network-security-config>',
+        )
+        zf.writestr(
+            "classes.dex",
+            b"SearchConnectorSecurity(bearerToken= toString StringBuilder "
+            b"BiometricPrompt KeyGenParameterSpec AndroidKeyStore "
+            b"password_vault AppLock com.aibrowser.action.OPEN_WEB_APP "
+            b"loadUrl mlkit.vision.barcode",
+        )
+        zf.writestr("lib/arm64-v8a/libdatastore_shared_counter.so", fake_so)
+
+    apk_findings = audit_apk_deep(apk_path)
+    apk_ids = {f.check_id for f in apk_findings}
+    for expected in (
+        "TCP-APK-NET-001",   # TB1-001 cleartext HTTP
+        "TCP-APK-STR-001",   # sg5/nz0 bearerToken toString()
+        "TCP-APK-BIO-001",   # TB1-003/004 Biometric/Keystore auth binding
+        "TCP-APK-SCR-001",   # TB1-005 missing FLAG_SECURE
+        "TCP-APK-INT-001",   # TB1-006 exported OPEN_WEB_APP -> loadUrl
+        "TCP-APK-QR-001",    # TB1-007 QR -> loadUrl
+        "TCP-APK-SO-001",    # TB1-010 unhardened .so library
+        "TCP-APK-PERM-001",  # TB1-009 dangerous permissions inventory
+    ):
+        assert expected in apk_ids, f"Missing {expected}; got {sorted(apk_ids)}"
+
+
+def test_v355_browser_audit_json_import_and_html_pdf_render(tmp_path) -> None:
+    import base64
+    import json
+    from analyzer.modules.network_protocol.local_http_posture import (
+        inject_evidence_screenshots_into_html,
+        load_browser_audit_findings,
+    )
+    from analyzer.core.schema import FindingStatus, Severity
+
+    png_bytes = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+    )
+    shot_file = tmp_path / "tb2_14_local_storage_verified.png"
+    shot_file.write_bytes(png_bytes)
+
+    audit_json = tmp_path / "browser_session_findings.json"
+    audit_json.write_text(
+        json.dumps(
+            {
+                "tool": "TIRtcp Browser Session Audit",
+                "target_url": "http://127.0.0.1:47823",
+                "findings_count": 2,
+                "findings": [
+                    {
+                        "check_id": "TCP-WEB-STOR-002",
+                        "ref": "TB2-14",
+                        "title": "Authentication Token Stored in Browser Local Storage (Live Verified)",
+                        "status": "Fail",
+                        "severity": "Medium",
+                        "cwe": "CWE-922",
+                        "cvss": 5.4,
+                        "affected_asset": "http://127.0.0.1:47823",
+                        "summary": "Live browser inspection confirmed mp_shop_token in localStorage.",
+                        "evidence": {
+                            "local_storage_keys": ["mp_shop_token"],
+                            "screenshot": str(shot_file),
+                        },
+                        "remediation": "Use Secure, HttpOnly, SameSite cookies.",
+                    },
+                    {
+                        "check_id": "TCP-WEB-STATE-003",
+                        "ref": "TB2-15",
+                        "title": "Logged-Out Token Accepted / Cross-Account Client State Exposure (Live Verified)",
+                        "status": "Fail",
+                        "severity": "High",
+                        "cwe": "CWE-613",
+                        "cvss": 7.1,
+                        "affected_asset": "http://127.0.0.1:47823/api/login",
+                        "summary": "Token swap leaked previous user wallet state.",
+                        "evidence": {"token_swap_executed": True},
+                        "remediation": "Invalidate tokens server-side on logout.",
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    findings = load_browser_audit_findings(audit_json)
+    assert len(findings) == 2
+    assert findings[0].check_id == "TCP-WEB-STOR-002"
+    assert findings[0].status == FindingStatus.FAIL
+    assert findings[0].severity == Severity.MEDIUM
+    assert findings[0].evidence["screenshot_exists"] is True
+    assert len(findings[0].evidence["screenshot_sha256"]) == 64
+    assert findings[1].check_id == "TCP-WEB-STATE-003"
+    assert findings[1].severity == Severity.HIGH
+
+    rendered = inject_evidence_screenshots_into_html("<html><body><h1>Report</h1></body></html>", findings)
+    assert 'id="tirtcp-browser-poc-screenshots"' in rendered
+    assert "data:image/png;base64," in rendered
+    assert "TB2-14" in rendered
+    assert inject_evidence_screenshots_into_html(rendered, findings) == rendered
+
+    missing = load_browser_audit_findings(tmp_path / "does_not_exist.json")
+    assert len(missing) == 1 and missing[0].status == FindingStatus.OBSERVATION

@@ -171,3 +171,23 @@ python scripts/report_qa.py reports\client_run\tirtcp_Target.json
 ### 9. Multi-Scenario Behavioral Evaluation Suite (v2.9.0)
 * **Evaluate TIRtcp Across Vulnerable POS/Finance, AI/MCP Agent, and Hardened Baseline Scenarios:**
   `python scripts/scenario_evaluator.py --out reports\scenario_eval`
+
+# 1. Full static + dynamic local HTTP/auth/token/body scan (auto-discovers port)
+python -m analyzer.tirtcp `
+    --target "C:\Users\ADMIN\Downloads\vpro_secret\ModernPaint.exe" `
+    --compliance bfsi `
+    --engagement-id ENG-MP-TB2-HARDENED `
+    --authorized `
+    --local-probe-url auto `
+    --active-auth-probe `
+    --check-oversized-login `
+    --sbom `
+    --output reports\modernpaint_hardened
+
+# 2. Automated live browser localStorage + Burp-style login token-swap audit (TB2-14 & TB2-15)
+python scripts\browser_session_audit.py `
+    --url auto `
+    --process-name ModernPaint `
+    --user-a "attacker" --pass-a "1234" `
+    --user-b "hacker" --pass-b "1234" `
+    --out reports\modernpaint_browser_audit

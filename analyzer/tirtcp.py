@@ -506,14 +506,55 @@ def _run_stages_parallel(
             lambda: audit_dns_and_network_anomalies(args.target, mapper, pcap_path=getattr(args, "pcap", None)),
         ),
         (
+            "Docker container runtime posture audit (env secrets, root user, resource limits)",
+            "TCP-DKR-ENV-001",
+            str(getattr(args, "docker_container", None) or getattr(args, "docker_inspect_json", None) or "docker"),
+            lambda: collect_and_audit_docker_runtime(
+                container_filter=getattr(args, "docker_container", None),
+                inspect_json_path=getattr(args, "docker_inspect_json", None),
+            ) if (getattr(args, "docker_container", None) or getattr(args, "docker_inspect_json", None)) else [],
+        ),
+        (
+            "Windows public firewall & non-loopback listener exposure audit",
+            "TCP-HOST-FW-001",
+            str(args.target),
+            lambda: collect_and_audit_windows_firewall(
+                Path(args.target).stem,
+                snapshot_json_path=getattr(args, "firewall_snapshot_json", None),
+            ) if (getattr(args, "firewall_snapshot_json", None) or getattr(args, "live_host", False)) else [],
+        ),
+        (
+            "Deep Android companion APK static & native .so hardening audit",
+            "TCP-APK-NET-001",
+            str(getattr(args, "apk_target", None) or args.target),
+            lambda: audit_apk_deep(getattr(args, "apk_target", None) or Path(args.target))
+            if (getattr(args, "apk_target", None) or str(args.target).lower().endswith(".apk")) else [],
+        ),
+        (
+            "Playwright live browser session & storage audit import",
+            "TCP-WEB-STOR-002",
+            str(getattr(args, "browser_audit_json", None) or args.target),
+            lambda: load_browser_audit_findings(args.browser_audit_json)
+            if getattr(args, "browser_audit_json", None) else [],
+        ),
+        (
             "Authorized local HTTP security header, CORS & payload posture probe",
             "TCP-WEB-CSP-001",
             getattr(args, "local_probe_url", None) or str(args.target),
-            lambda: audit_local_http_posture(
-                args.local_probe_url,
-                active_auth_probe=getattr(args, "active_auth_probe", False),
-                check_oversized_login=getattr(args, "check_oversized_login", False),
-            ) if getattr(args, "local_probe_url", None) else [],
+            lambda: (
+                (lambda _u: audit_local_http_posture(
+                    _u,
+                    active_auth_probe=getattr(args, "active_auth_probe", False),
+                    check_oversized_login=getattr(args, "check_oversized_login", False),
+                ) if _u else [])(
+                    (
+                        f"http://127.0.0.1:{discover_process_tcp_ports(Path(args.target).stem)[0]}"
+                        if str(getattr(args, "local_probe_url", "") or "").lower() == "auto"
+                        and discover_process_tcp_ports(Path(args.target).stem)
+                        else (None if str(getattr(args, "local_probe_url", "") or "").lower() == "auto" else getattr(args, "local_probe_url", None))
+                    )
+                )
+            ),
         ),
         (
             "Companion mobile APK transport, pinning & secret audit",
