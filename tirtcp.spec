@@ -1,4 +1,9 @@
 # -*- mode: python ; coding: utf-8 -*-
+from PyInstaller.utils.hooks import collect_submodules
+
+hiddenimports = ['analyzer.reporting.tirnet_tirad_report', 'analyzer.core.credential_vault', 'analyzer.modules.network_protocol.local_http_posture', 'yaml', 'pefile', 'asn1crypto', 'dnfile']
+hiddenimports += collect_submodules('analyzer.modules.tirnet')
+hiddenimports += collect_submodules('analyzer.modules.tirad')
 
 
 a = Analysis(
@@ -6,7 +11,7 @@ a = Analysis(
     pathex=[],
     binaries=[],
     datas=[('config', 'config')],
-    hiddenimports=['yaml', 'pefile', 'asn1crypto', 'dnfile'],
+    hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
