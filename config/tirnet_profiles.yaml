@@ -1,0 +1,33 @@
+profiles:
+  unauth_quick:
+    description: "Fast read-only unauthenticated internal network sweep"
+    assessment_mode: unauth
+    max_workers: 16
+    timeout_seconds: 1.5
+    max_hosts: 256
+    ports: [53, 80, 88, 135, 389, 443, 445, 636, 1433, 3389, 5985, 5986]
+    enable_live_service_probes: true
+  internal_standard:
+    description: "Balanced internal corporate infrastructure & AD posture assessment"
+    assessment_mode: auth
+    max_workers: 24
+    timeout_seconds: 2.5
+    max_hosts: 1024
+    ports: [53, 80, 88, 135, 139, 389, 443, 445, 636, 1433, 3268, 3269, 3389, 5985, 5986]
+    enable_live_service_probes: true
+  ad_deep_audit:
+    description: "Focused Domain Controller, LDAP, Kerberos, Delegation & AD ACL review"
+    assessment_mode: auth
+    max_workers: 8
+    timeout_seconds: 3.0
+    max_hosts: 128
+    ports: [53, 88, 135, 389, 445, 636, 3268, 3269, 5985, 5986]
+    enable_live_service_probes: true
+  airgapped_offline:
+    description: "Strict offline snapshot-only analysis for isolated environments"
+    assessment_mode: auth
+    max_workers: 4
+    timeout_seconds: 2.0
+    max_hosts: 1024
+    ports: []
+    enable_live_service_probes: false

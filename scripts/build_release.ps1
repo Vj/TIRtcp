@@ -15,7 +15,7 @@ Write-Host "[1/3] Building standalone collect_host.exe..." -ForegroundColor Cyan
 pyinstaller --onefile --clean --name collect_host --distpath $ReleaseDir .\collector\collect_host.py
 
 Write-Host "[2/3] Building standalone tirtcp.exe (bundling config/)..." -ForegroundColor Cyan
-pyinstaller --onefile --clean --name tirtcp `
+pyinstaller --onefile --clean --name tirtcp  --collect-submodules analyzer.modules.tirnet --collect-submodules analyzer.modules.tirad --hidden-import analyzer.reporting.tirnet_tirad_report --hidden-import analyzer.core.credential_vault --hidden-import analyzer.modules.network_protocol.local_http_posture `
   --add-data "config;config" `
   --hidden-import "yaml" `
   --hidden-import "pefile" `

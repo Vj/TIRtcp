@@ -1,0 +1,97 @@
+# TIRnet / TIRad Externalized Compliance Framework Mapping Database
+# Maintained independently so framework updates require zero engine code changes.
+frameworks:
+  - ISO/IEC 27001:2022
+  - CIS Controls v8
+  - CIS Microsoft Windows Server Benchmark
+  - NIST CSF 2.0
+  - NIST SP 800-53 Rev 5
+  - Microsoft Security Baselines
+
+mappings:
+  TIRNET-DISC-001:
+    iso_27001_2022: ["A.5.9 Inventory of Information and Other Associated Assets"]
+    cis_v8: ["1.1 Establish and Maintain Detailed Enterprise Asset Inventory"]
+    nist_csf_2: ["ID.AM-01", "ID.AM-02"]
+    nist_800_53: ["CM-8"]
+    ms_baseline: ["Windows Infrastructure Asset Classification"]
+  TIRNET-SMB-001:
+    iso_27001_2022: ["A.8.20 Network Security", "A.8.24 Use of Cryptography"]
+    cis_v8: ["4.1 Establish and Maintain a Secure Configuration Process"]
+    cis_win_server: ["2.3.9.2 Microsoft network server: Digitally sign communications (always)"]
+    nist_csf_2: ["PR.DS-02", "PR.IR-01"]
+    nist_800_53: ["SC-8", "IA-3"]
+    ms_baseline: ["Require SMB Signing on Clients and Servers"]
+  TIRNET-SMB-002:
+    iso_27001_2022: ["A.8.9 Configuration Management"]
+    cis_v8: ["4.8 Uninstall or Disable Unnecessary Services"]
+    cis_win_server: ["18.4.4 Configure SMB v1 server (Disabled)"]
+    nist_csf_2: ["PR.PS-01"]
+    nist_800_53: ["CM-7"]
+    ms_baseline: ["Disable SMBv1 Protocol"]
+  TIRNET-SMB-003:
+    iso_27001_2022: ["A.8.24 Use of Cryptography"]
+    cis_v8: ["3.10 Encrypt Sensitive Data in Transit"]
+    nist_csf_2: ["PR.DS-02"]
+    nist_800_53: ["SC-8(1)"]
+    ms_baseline: ["Enable SMB 3.x Encryption for Sensitive Shares"]
+  TIRNET-SMB-004:
+    iso_27001_2022: ["A.5.15 Access Control", "A.8.3 Information Access Restriction"]
+    cis_v8: ["3.3 Configure Data Access Control Lists"]
+    cis_win_server: ["2.3.10.2 Network access: Do not allow anonymous enumeration of SAM accounts and shares"]
+    nist_csf_2: ["PR.AA-05"]
+    nist_800_53: ["AC-3", "AC-6"]
+    ms_baseline: ["Restrict Null Sessions, Guest Access, and Share ACLs"]
+  TIRNET-TLS-001:
+    iso_27001_2022: ["A.8.24 Use of Cryptography"]
+    cis_v8: ["3.10 Encrypt Sensitive Data in Transit"]
+    nist_csf_2: ["PR.DS-02"]
+    nist_800_53: ["SC-8", "SC-13"]
+    ms_baseline: ["Disable TLS 1.0/1.1 and Weak Ciphers; Enforce TLS 1.2/1.3"]
+  TIRNET-NTLM-001:
+    iso_27001_2022: ["A.8.5 Secure Authentication", "A.8.20 Network Security"]
+    cis_v8: ["4.1", "6.2"]
+    cis_win_server: ["2.3.11.7 Network security: LAN Manager authentication level (Send NTLMv2 response only. Refuse LM & NTLM)"]
+    nist_csf_2: ["PR.AA-03", "PR.IR-01"]
+    nist_800_53: ["IA-2", "SC-8"]
+    ms_baseline: ["Enforce NTLMv2 Only, SMB Signing, LDAP Signing, and EPA/CBT"]
+  TIRNET-SVC-001:
+    iso_27001_2022: ["A.8.9 Configuration Management", "A.8.20 Network Security"]
+    cis_v8: ["4.8", "12.2"]
+    cis_win_server: ["18.10.57.3.9.1 Require user authentication for remote connections by using NLA"]
+    nist_csf_2: ["PR.PS-01", "PR.AA-03"]
+    nist_800_53: ["CM-7", "AC-17"]
+    ms_baseline: ["Harden RDP (NLA), WinRM (HTTPS/Kerberos), DNS, and MSSQL"]
+  TIRNET-VULN-001:
+    iso_27001_2022: ["A.8.8 Management of Technical Vulnerabilities"]
+    cis_v8: ["7.1", "7.3 Perform Automated Operating System Patch Management"]
+    nist_csf_2: ["ID.RA-01", "PR.PS-02"]
+    nist_800_53: ["RA-5", "SI-2"]
+    ms_baseline: ["Maintain Supported OS Releases and Monthly Security Updates"]
+  TIRAD-LDAP-001:
+    iso_27001_2022: ["A.8.5 Secure Authentication", "A.8.24 Use of Cryptography"]
+    cis_v8: ["3.10", "4.1"]
+    cis_win_server: ["2.3.5.2 Domain controller: LDAP server signing requirements (Require signing)"]
+    nist_csf_2: ["PR.AA-03", "PR.DS-02"]
+    nist_800_53: ["SC-8", "IA-5"]
+    ms_baseline: ["Require LDAP Signing, Channel Binding (CBT), and Valid LDAPS"]
+  TIRAD-KRB-001:
+    iso_27001_2022: ["A.5.17 Authentication Information", "A.8.5 Secure Authentication"]
+    cis_v8: ["5.2 Use Unique Passwords", "5.4 Restrict Administrator Privileges"]
+    cis_win_server: ["2.3.11.4 Configure encryption types allowed for Kerberos (AES128/AES256)"]
+    nist_csf_2: ["PR.AA-02", "PR.AA-03"]
+    nist_800_53: ["IA-5", "SC-13"]
+    ms_baseline: ["Migrate Service Accounts to gMSA, Enforce Pre-Auth, Disable RC4/DES"]
+  TIRAD-POSTURE-001:
+    iso_27001_2022: ["A.5.15 Access Control", "A.5.18 Access Rights", "A.8.2 Privileged Access Rights"]
+    cis_v8: ["5.3 Disable Dormant Accounts", "5.4 Restrict Administrator Privileges"]
+    cis_win_server: ["1.1 Password Policy", "1.2 Account Lockout Policy"]
+    nist_csf_2: ["PR.AA-01", "PR.AA-05"]
+    nist_800_53: ["AC-2", "AC-6", "IA-5"]
+    ms_baseline: ["Active Directory Tiered Admin Model, Stale Account Hygiene & GPO Baselines"]
+  TIRAD-ACL-001:
+    iso_27001_2022: ["A.5.15 Access Control", "A.8.2 Privileged Access Rights"]
+    cis_v8: ["5.4", "6.8 Define and Maintain Role-Based Access Control"]
+    nist_csf_2: ["PR.AA-05"]
+    nist_800_53: ["AC-3", "AC-6"]
+    ms_baseline: ["Restrict Active Directory Object ACLs (GenericAll/WriteDACL/WriteOwner/ResetPwd)"]

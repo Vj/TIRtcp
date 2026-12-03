@@ -27,3 +27,11 @@ Thumbs.db
 .vscode/
 .idea/*.spec
 *.pyc
+# Build, Packaging & Runtime Artifacts
+# Sensitive Local Evidence & Generated Reports
+evidence/lab_offline/
+evidence/adlab_*/
+evidence/ModernPaint/
+evidence_capture/
+*.etl
+*.mitm

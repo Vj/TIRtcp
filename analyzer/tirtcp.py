@@ -1,4 +1,7 @@
 from __future__ import annotations
+from analyzer.modules.tirnet.controller import run_tirnet_assessment
+from analyzer.modules.tirnet.integrated_runner import run_integrated_tirnet_tirad
+from analyzer.modules.tirad.controller import run_tirad_assessment
 
 #!/usr/bin/env python3
 """
@@ -326,6 +329,24 @@ def parse_args(baseline_report: Optional[Path] = None) -> argparse.Namespace:
         action="store_true",
         help="Also export a PDF report alongside HTML/JSON/SARIF (requires WeasyPrint).",
     )
+    parser.add_argument("--assessment-mode", choices=["unauth", "auth", "active-validate"], default="unauth", help="TIRnet/TIRad assessment mode (defaults to read-only unauth)")
+    parser.add_argument("--tirnet-profile", type=str, default=None, help="Named TIRnet/TIRad profile from config/tirnet_profiles.yaml")
+    parser.add_argument("--tirnet-subnet", action="append", default=[], help="Internal CIDR subnet or host target for TIRnet assessment (repeatable)")
+    parser.add_argument("--tirnet-allowlist", action="append", default=[], help="Authorized CIDR allowlist guardrail for TIRnet live sweeps (repeatable)")
+    parser.add_argument("--tirnet-snapshot-json", type=Path, default=None, help="Offline TIRnet infrastructure snapshot JSON")
+    parser.add_argument("--tirnet-workers", type=int, default=16, help="Concurrency worker count for TIRnet sweeps")
+    parser.add_argument("--tirnet-timeout", type=float, default=2.0, help="Per-socket timeout in seconds for TIRnet/TIRad")
+    parser.add_argument("--tirnet-resume", action="store_true", help="Resume TIRnet sweep skipping completed hosts in checkpoint")
+    parser.add_argument("--tirnet-triage-json", type=Path, default=None, help="Optional false-positive / accepted-risk triage JSON file")
+    parser.add_argument("--tirnet-previous-json", type=Path, default=None, help="Optional previous tirnet_tirad_report.json for remediation retest diff")
+    parser.add_argument("--tirad-dc", type=str, default=None, help="Domain Controller hostname/IP for TIRad LDAP/LDAPS assessment")
+    parser.add_argument("--tirad-domain", type=str, default=None, help="Active Directory domain DNS name for TIRad")
+    parser.add_argument("--tirad-offline-bundle", type=Path, default=None, help="Offline sanitized AD snapshot JSON or folder")
+    parser.add_argument("--compare-unauth-json", type=Path, default=None, help="Optional prior unauthenticated tirnet_tirad_report.json for Auth-vs-Unauth diff")
+    parser.add_argument("--browser-audit-json", type=Path, default=None, help="Optional browser_session_findings.json from scripts/browser_session_audit.py")
+    parser.add_argument("--local-probe-url", type=str, default=None, help="Authorized local HTTP URL or auto for posture probing")
+    parser.add_argument("--active-auth-probe", action="store_true", help="Enable authorized active auth/token checks on local HTTP target")
+    parser.add_argument("--check-oversized-login", action="store_true", help="Check oversized login payload handling on local HTTP target")
     return parser.parse_args()
 
 
@@ -536,6 +557,34 @@ def _run_stages_parallel(
             str(getattr(args, "browser_audit_json", None) or args.target),
             lambda: load_browser_audit_findings(args.browser_audit_json)
             if getattr(args, "browser_audit_json", None) else [],
+        ),
+        (
+            "TIRnet / TIRad integrated assessment, compliance mapping & Executive/Technical reporting",
+            "TIRNET-DISC-001",
+            ",".join(getattr(args, "tirnet_subnet", None) or []) or str(getattr(args, "tirad_domain", None) or getattr(args, "tirad_offline_bundle", None) or "tirnet_tirad"),
+            lambda: run_integrated_tirnet_tirad(
+                engagement_id=getattr(args, "engagement_id", "TIRNET-ENG"),
+                out_dir=Path(getattr(args, "output", "reports")),
+                assessment_mode=getattr(args, "assessment_mode", "unauth"),
+                target_specs=getattr(args, "tirnet_subnet", None) or [],
+                tirnet_snapshot_json=getattr(args, "tirnet_snapshot_json", None),
+                dc_host=getattr(args, "tirad_dc", None),
+                domain=getattr(args, "tirad_domain", None),
+                tirad_offline_bundle=getattr(args, "tirad_offline_bundle", None),
+                compare_unauth_json=getattr(args, "compare_unauth_json", None),
+                profile_name=getattr(args, "tirnet_profile", None),
+                allowlist_cidrs=getattr(args, "tirnet_allowlist", None) or None,
+                resume_checkpoint=bool(getattr(args, "tirnet_resume", False)),
+                triage_json=getattr(args, "tirnet_triage_json", None),
+                previous_report_json=getattr(args, "tirnet_previous_json", None),
+                timeout=float(getattr(args, "tirnet_timeout", 2.0)),
+                max_workers=int(getattr(args, "tirnet_workers", 16)),
+            )[1] if (
+                getattr(args, "tirnet_subnet", None)
+                or getattr(args, "tirnet_snapshot_json", None)
+                or getattr(args, "tirad_dc", None)
+                or getattr(args, "tirad_offline_bundle", None)
+            ) else [],
         ),
         (
             "Authorized local HTTP security header, CORS & payload posture probe",
