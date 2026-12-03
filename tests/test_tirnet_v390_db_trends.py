@@ -20,7 +20,7 @@ def test_sqlite_migrations_multi_run_deltas_and_svg_dashboard(tmp_path: Path) ->
     db = tmp_path / "history.db"
     v1 = init_and_migrate_db(db)
     v2 = init_and_migrate_db(db)
-    assert v1 == 2 and v2 == 2
+    assert v1 >= 2 and v2 == v1
 
     with sqlite3.connect(str(db)) as conn:
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}

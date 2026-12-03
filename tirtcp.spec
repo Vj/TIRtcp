@@ -1,7 +1,22 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_submodules
 
-hiddenimports = ['analyzer.reporting.tirnet_tirad_report', 'analyzer.core.credential_vault', 'analyzer.modules.network_protocol.local_http_posture', 'yaml', 'pefile', 'asn1crypto', 'dnfile']
+hiddenimports = [
+    'analyzer.reporting.tirnet_tirad_report',
+    'analyzer.core.credential_vault',
+    'analyzer.core.finding_validator',
+    'analyzer.core.evidence_intelligence',
+    'analyzer.core.false_positive_manager',
+    'analyzer.core.risk_scoring',
+    'analyzer.core.remediation_verifier',
+    'analyzer.core.policy_gate',
+    'analyzer.core.workspace_seal',
+    'analyzer.core.tir_database',
+    'analyzer.integrations.tir_web_ui',
+    'analyzer.integrations.siem_exporter',
+    'analyzer.modules.network_protocol.local_http_posture',
+    'yaml', 'pefile', 'asn1crypto', 'dnfile',
+]
 hiddenimports += collect_submodules('analyzer.modules.tirnet')
 hiddenimports += collect_submodules('analyzer.modules.tirad')
 

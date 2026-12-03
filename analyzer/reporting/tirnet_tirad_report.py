@@ -106,6 +106,7 @@ def export_tirnet_tirad_reports(
     findings: List[Finding],
     auth_comparison: Optional[Dict[str, Any]] = None,
     ai_triage: Optional[Dict[str, Any]] = None,
+    v420_intel: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Generate consolidated Management Executive Report (HTML/PDF), Technical Report (HTML/PDF),
@@ -167,6 +168,37 @@ def export_tirnet_tirad_reports(
         for idx, r in enumerate(sorted(fail_rows, key=lambda x: {"critical": 0, "high": 1, "medium": 2, "low": 3}.get(x["severity"].lower(), 4))[:15])
     ) or "<tr><td colspan='5'>No failed controls requiring urgent remediation.</td></tr>"
 
+    v420_html = ""
+    if v420_intel:
+        vs = v420_intel.get("validation_summary") or {}
+        ev_i = v420_intel.get("evidence_intelligence") or {}
+        fp_g = v420_intel.get("false_positive_governance") or {}
+        ar = v420_intel.get("advanced_risk_summary") or {}
+        rem = v420_intel.get("remediation_verification") or {}
+        rem_html = ""
+        if rem:
+            rr = rem.get("residual_risk") or {}
+            rem_html = (
+                f"<p><b>Remediation Verification (M25):</b> Verified Closed={rem.get('verified_closed_count', 0)} | "
+                f"Still Open={rem.get('still_open_count', 0)} | Reopened={rem.get('reopened_count', 0)} | "
+                f"Residual Risk={rr.get('residual_risk_points', 0)} (Reduction: {rr.get('risk_reduction_pct', 0)}%)</p>"
+            )
+        v420_html = (
+            "<div class='card' id='tirtcp-v420-intelligence'>"
+            "<h2 style='margin-top:0;border:none;padding:0;'>Validation, Evidence Intelligence &amp; Contextual Risk (v4.2.0)</h2>"
+            f"<p><b>Validation (M21):</b> Confirmed={vs.get('confirmed_count', 0)} | Probable={vs.get('probable_count', 0)} | "
+            f"Potential={vs.get('potential_count', 0)} | Conflicts={vs.get('conflicted_count', 0)} | Stale={vs.get('stale_count', 0)}</p>"
+            f"<p><b>Evidence Intelligence (M22):</b> Items={ev_i.get('total_evidence_items', 0)} | "
+            f"Mapped Findings={ev_i.get('findings_mapped', 0)} | Integrity Verified={ev_i.get('integrity_ok', True)}</p>"
+            f"<p><b>False Positive Governance (M23):</b> Suppressed FP={fp_g.get('suppressed_false_positive', 0)} | "
+            f"Accepted Risk={fp_g.get('accepted_risk', 0)} | Expired={fp_g.get('expired_suppressions', 0)} | "
+            f"Reopened={fp_g.get('reopened_count', 0)}</p>"
+            f"<p><b>Advanced Risk Scoring (M24):</b> Max Finding Risk={ar.get('max_finding_risk_10', 0)}/10 "
+            f"({html.escape(str(ar.get('overall_risk_band', 'N/A')))}) | Avg Fail Risk={ar.get('average_fail_risk_10', 0)}/10</p>"
+            f"{rem_html}"
+            "</div>"
+        )
+
     exec_html = (
         f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>TIRnet/TIRad Executive Report - {html.escape(engagement_id)}</title>"
         f"<style>{base_css}</style></head><body>"
@@ -193,6 +225,7 @@ def export_tirnet_tirad_reports(
         f"<p>Unmitigated signing, Kerberos, delegation, and Active Directory ACL weaknesses increase the likelihood of lateral movement, unauthorized credential compromise, and domain-wide administrative escalation.</p>"
         f"{auth_delta_html}"
         f"{ai_triage_html}"
+        f"{v420_html}"
         f"<h2>6. Priority Remediation Roadmap</h2>"
         f"<table><tr><th>#</th><th>Finding ID</th><th>Severity</th><th>Weakness</th><th>Recommended Corrective Action</th></tr>{roadmap_rows}</table>"
         f"<h2>7. Overall Conclusion</h2>"
@@ -263,6 +296,7 @@ def export_tirnet_tirad_reports(
         "tirad_summary": tirad_summary,
         "auth_vs_unauth_comparison": auth_comparison,
         "ai_triage": ai_triage,
+        "v420_intelligence": v420_intel,
         "findings": tech_rows,
     }
     json_p.write_text(json.dumps(report_payload, indent=2, default=str), encoding="utf-8")

@@ -1,5 +1,14 @@
 # Changelog - TIRtcp Platform
 
+## [4.2.0] - 2026-12-03
+### Added - Finding Validation, Evidence Intelligence, False Positive Governance, Advanced Risk Scoring & Remediation Verification (M21-M25)
+- **M21 Finding Validation Engine** (`analyzer/core/finding_validator.py`): Independent detection-method validation, `confirmed`/`probable`/`potential` classification, cross-source & internal conflict detection, configurable stale-evidence detection (`--evidence-max-age-days`), and append-only validation history.
+- **M22 Evidence Intelligence Engine** (`analyzer/core/evidence_intelligence.py`): Centralized content-addressed SHA-256 evidence repository (`--evidence-repo`), provenance tracking, finding-to-evidence mapping, integrity verification, and self-contained JSON/ZIP bundle export (`--export-evidence-zip`).
+- **M23 False Positive Management** (`analyzer/core/false_positive_manager.py`): Exact & semantic duplicate detection, fail-closed suppression justification & assessor validation (`--strict-suppression`), time-bound suppression expiry, and automatic reopening when previously resolved findings reappear.
+- **M24 Advanced Risk Scoring** (`analyzer/core/risk_scoring.py`, `config/tirnet_risk_model.yaml`): 7-factor contextual scoring combining asset criticality, CVSS, exploitability evidence, network exposure, validation confidence, business impact, and bounded compensating controls (`--compensating-controls`, `--risk-config`).
+- **M25 Remediation Verification** (`analyzer/core/remediation_verifier.py`): Before-and-after reassessment verification, positive closure checks (distinguishing `VERIFIED_CLOSED` from `UNVERIFIED_ABSENCE`), residual risk quantification, and lifecycle tracking.
+- **SQLite v3 Migration & Web UI Extensions** (`analyzer/core/tir_database.py`, `analyzer/integrations/tir_web_ui.py`): Added v3 tables (`finding_validation_history`, `evidence_repository`, `finding_evidence_map`, `finding_suppressions`, `finding_lifecycle`, `remediation_tracking`) and Bearer-protected `/api/runs/<id>/validation`, `/api/runs/<id>/evidence`, `/api/runs/<id>/remediation`, and `/api/lifecycle` endpoints, plus standalone `--verify-seal` CLI mode.
+
 ## [4.1.0] - 2026-12-03
 ### Added - Multi-Hop AD Attack-Path Chokepoints, Policy-as-Code Gate & Evidence Sealing
 - Multi-hop BFS Tier-0 Attack-Path & Chokepoint engine (`analyzer/modules/tirad/attack_path_engine.py`) synthesizing ACLs, ADCS ESC1-ESC8, privileged SPNs, NTLM relay, and GPP findings into blast-radius metrics and offline SVG chokepoint visuals.

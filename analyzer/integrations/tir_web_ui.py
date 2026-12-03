@@ -9,14 +9,22 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from analyzer.core.tir_database import compare_latest_runs, get_historical_trend, init_and_migrate_db
+from analyzer.core.tir_database import (
+    compare_latest_runs,
+    get_historical_trend,
+    get_prior_finding_lifecycle,
+    get_run_evidence_rows,
+    get_run_remediation_rows,
+    get_run_validation_rows,
+    init_and_migrate_db,
+)
 from analyzer.integrations.siem_exporter import findings_to_cef_lines, findings_to_sarif_dict
 
 WORKBENCH_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>TIRtcp / TIRnet / TIRad — Local Security Workbench (v4.0.0)</title>
+<title>TIRtcp / TIRnet / TIRad — Local Security Workbench (v4.2.0)</title>
 <style>
   body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#f1f5f9;color:#0f172a;font-size:13px;}
   header{background:#0f172a;color:#f8fafc;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;}
@@ -276,7 +284,7 @@ def create_workbench_server(
                 return
 
             if path == "/api/health":
-                self._send_json(200, {"status": "ok", "version": "4.0.0", "db_path": str(db_file)})
+                self._send_json(200, {"status": "ok", "version": "4.2.0", "db_path": str(db_file)})
                 return
 
             if not self._authorized(query):
@@ -285,6 +293,10 @@ def create_workbench_server(
 
             if path == "/api/runs":
                 self._send_json(200, {"runs": get_historical_trend(db_file, limit=100)})
+                return
+
+            if path == "/api/lifecycle":
+                self._send_json(200, {"lifecycle": get_prior_finding_lifecycle(db_file)})
                 return
 
             parts = [p for p in path.split("/") if p]
@@ -300,6 +312,15 @@ def create_workbench_server(
                     return
                 if sub == "delta":
                     self._send_json(200, {"run_id": run_id, "delta": compare_latest_runs(db_file, run_id)})
+                    return
+                if sub == "validation":
+                    self._send_json(200, {"run_id": run_id, "validation": get_run_validation_rows(db_file, run_id)})
+                    return
+                if sub == "evidence":
+                    self._send_json(200, {"run_id": run_id, "evidence": get_run_evidence_rows(db_file, run_id)})
+                    return
+                if sub == "remediation":
+                    self._send_json(200, {"run_id": run_id, "remediation": get_run_remediation_rows(db_file, run_id)})
                     return
                 if sub == "export" and len(parts) == 5:
                     fmt = parts[4].lower()

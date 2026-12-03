@@ -83,6 +83,87 @@ MIGRATIONS: List[tuple[int, str, str]] = [
         CREATE INDEX IF NOT EXISTS idx_compliance_run ON compliance_summary(run_id);
         """,
     ),
+    (
+        3,
+        "v420_m21_m25_intelligence_tables",
+        """
+        CREATE TABLE IF NOT EXISTS finding_validation_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            run_id INTEGER NOT NULL,
+            check_id TEXT NOT NULL,
+            affected_asset TEXT NOT NULL,
+            fingerprint TEXT NOT NULL,
+            classification TEXT NOT NULL,
+            method_count INTEGER NOT NULL DEFAULT 0,
+            independent_methods_json TEXT NOT NULL,
+            conflict_detected INTEGER NOT NULL DEFAULT 0,
+            is_stale INTEGER NOT NULL DEFAULT 0,
+            evidence_age_days REAL,
+            validated_utc TEXT NOT NULL,
+            rationale TEXT NOT NULL DEFAULT '',
+            FOREIGN KEY (run_id) REFERENCES engagements(run_id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS evidence_repository (
+            evidence_id TEXT PRIMARY KEY,
+            sha256 TEXT NOT NULL,
+            media_type TEXT NOT NULL,
+            size_bytes INTEGER NOT NULL DEFAULT 0,
+            collected_utc TEXT NOT NULL,
+            provenance_json TEXT NOT NULL,
+            storage_relpath TEXT NOT NULL,
+            summary TEXT NOT NULL DEFAULT ''
+        );
+        CREATE TABLE IF NOT EXISTS finding_evidence_map (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            run_id INTEGER NOT NULL,
+            check_id TEXT NOT NULL,
+            affected_asset TEXT NOT NULL,
+            fingerprint TEXT NOT NULL,
+            evidence_id TEXT NOT NULL,
+            sha256 TEXT NOT NULL,
+            linked_utc TEXT NOT NULL,
+            FOREIGN KEY (run_id) REFERENCES engagements(run_id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS finding_suppressions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            run_id INTEGER,
+            check_id TEXT NOT NULL,
+            affected_asset TEXT NOT NULL,
+            decision TEXT NOT NULL,
+            status TEXT NOT NULL,
+            assessor TEXT,
+            justification TEXT,
+            validated_utc TEXT,
+            expires_utc TEXT
+        );
+        CREATE TABLE IF NOT EXISTS finding_lifecycle (
+            finding_key TEXT PRIMARY KEY,
+            check_id TEXT NOT NULL,
+            affected_asset TEXT NOT NULL,
+            current_state TEXT NOT NULL,
+            last_run_id INTEGER NOT NULL,
+            last_status TEXT NOT NULL,
+            reopen_count INTEGER NOT NULL DEFAULT 0,
+            updated_utc TEXT NOT NULL,
+            detail_json TEXT NOT NULL DEFAULT '{}'
+        );
+        CREATE TABLE IF NOT EXISTS remediation_tracking (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            run_id INTEGER NOT NULL,
+            check_id TEXT NOT NULL,
+            affected_asset TEXT NOT NULL,
+            remediation_status TEXT NOT NULL,
+            before_risk REAL NOT NULL DEFAULT 0.0,
+            after_risk REAL NOT NULL DEFAULT 0.0,
+            verified_utc TEXT NOT NULL,
+            FOREIGN KEY (run_id) REFERENCES engagements(run_id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_val_hist_run ON finding_validation_history(run_id);
+        CREATE INDEX IF NOT EXISTS idx_val_hist_key ON finding_validation_history(check_id, affected_asset);
+        CREATE INDEX IF NOT EXISTS idx_ev_map_run ON finding_evidence_map(run_id);
+        CREATE INDEX IF NOT EXISTS idx_rem_track_run ON remediation_tracking(run_id);
+        """,
+    ),
 ]
 
 
@@ -210,7 +291,7 @@ def record_assessment_run(
                     str(f.affected_asset),
                     str(f.summary),
                     str(f.remediation or ""),
-                    json.dumps(ev, default=str)[:4000],
+                    json.dumps(ev, default=str, separators=(",", ":")),
                 ),
             )
             if st_val.strip().lower() == "fail":
@@ -419,3 +500,329 @@ def export_trend_dashboard_html(db_path: Path, out_html: Path, limit: int = 20) 
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(doc, encoding="utf-8")
     return out_p
+
+
+def get_prior_finding_lifecycle(db_path: Path) -> Dict[str, Dict[str, Any]]:
+    """Load persisted finding lifecycle states from SQLite for automatic reopen tracking."""
+    if not Path(db_path).exists():
+        return {}
+    init_and_migrate_db(db_path)
+    with _connect(db_path) as conn:
+        rows = conn.execute(
+            "SELECT finding_key, check_id, affected_asset, current_state, last_run_id, last_status, reopen_count, updated_utc FROM finding_lifecycle"
+        ).fetchall()
+    return {
+        str(r["finding_key"]): {
+            "check_id": str(r["check_id"]),
+            "affected_asset": str(r["affected_asset"]),
+            "state": str(r["current_state"]),
+            "last_run_id": int(r["last_run_id"]),
+            "last_status": str(r["last_status"]),
+            "reopen_count": int(r["reopen_count"]),
+            "updated_utc": str(r["updated_utc"]),
+        }
+        for r in rows
+    }
+
+
+def get_prior_validation_history(db_path: Path, limit_per_key: int = 10) -> Dict[str, List[Dict[str, Any]]]:
+    """Load historical validation classifications per check_id::affected_asset."""
+    if not Path(db_path).exists():
+        return {}
+    init_and_migrate_db(db_path)
+    with _connect(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT check_id, affected_asset, classification, method_count,
+                   independent_methods_json, conflict_detected, is_stale,
+                   evidence_age_days, validated_utc, rationale
+            FROM finding_validation_history
+            ORDER BY id ASC
+            """
+        ).fetchall()
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    for r in rows:
+        key = f"{r['check_id']}::{r['affected_asset']}"
+        try:
+            methods = json.loads(r["independent_methods_json"] or "[]")
+        except ValueError:
+            methods = []
+        bucket = out.setdefault(key, [])
+        bucket.append({
+            "validated_utc": str(r["validated_utc"]),
+            "classification": str(r["classification"]),
+            "method_count": int(r["method_count"]),
+            "independent_methods": methods,
+            "conflict_detected": bool(r["conflict_detected"]),
+            "is_stale": bool(r["is_stale"]),
+            "evidence_age_days": r["evidence_age_days"],
+            "rationale": str(r["rationale"]),
+        })
+        if len(bucket) > limit_per_key:
+            del bucket[0 : len(bucket) - limit_per_key]
+    return out
+
+
+def get_latest_run_findings_for_remediation(db_path: Path) -> List[Dict[str, Any]]:
+    """Return findings from the most recent recorded run in SQLite for automatic M25 verification."""
+    if not Path(db_path).exists():
+        return []
+    init_and_migrate_db(db_path)
+    with _connect(db_path) as conn:
+        latest = conn.execute("SELECT run_id FROM engagements ORDER BY run_id DESC LIMIT 1").fetchone()
+        if not latest:
+            return []
+        rows = conn.execute(
+            """
+            SELECT check_id, title, category, status, severity, affected_asset, summary, remediation, evidence_json
+            FROM findings WHERE run_id = ?
+            """,
+            (int(latest["run_id"]),),
+        ).fetchall()
+    out: List[Dict[str, Any]] = []
+    for r in rows:
+        item = dict(r)
+        try:
+            item["evidence"] = json.loads(item.pop("evidence_json", "{}") or "{}")
+        except ValueError:
+            item["evidence"] = {}
+        out.append(item)
+    return out
+
+
+def record_v420_intelligence(
+    db_path: Path,
+    run_id: int,
+    findings: List[Finding],
+    validation_summary: Optional[Dict[str, Any]] = None,
+    evidence_index: Optional[Dict[str, Any]] = None,
+    fp_stats: Optional[Dict[str, Any]] = None,
+    remediation_summary: Optional[Dict[str, Any]] = None,
+) -> None:
+    """Persist M21 validation history, M22 evidence provenance, M23 lifecycle/suppressions, and M25 remediation rows."""
+    init_and_migrate_db(db_path)
+    now_utc = datetime.now(timezone.utc).isoformat()
+
+    with _connect(db_path) as conn:
+        # 1. M21 validation history
+        for rec in (validation_summary or {}).get("records") or []:
+            conn.execute(
+                """
+                INSERT INTO finding_validation_history (
+                    run_id, check_id, affected_asset, fingerprint, classification,
+                    method_count, independent_methods_json, conflict_detected, is_stale,
+                    evidence_age_days, validated_utc, rationale
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    run_id,
+                    str(rec.get("check_id") or ""),
+                    str(rec.get("affected_asset") or ""),
+                    str(rec.get("fingerprint") or ""),
+                    str(rec.get("classification") or "potential"),
+                    int(rec.get("method_count") or 0),
+                    json.dumps(rec.get("independent_methods") or []),
+                    1 if rec.get("conflict_detected") else 0,
+                    1 if rec.get("is_stale") else 0,
+                    rec.get("evidence_age_days"),
+                    str(rec.get("validated_utc") or now_utc),
+                    str(rec.get("rationale") or "")[:500],
+                ),
+            )
+
+        # 2. M22 evidence repository & mappings
+        for ev_id, meta in ((evidence_index or {}).get("evidence_items") or {}).items():
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO evidence_repository (
+                    evidence_id, sha256, media_type, size_bytes, collected_utc,
+                    provenance_json, storage_relpath, summary
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    str(ev_id),
+                    str(meta.get("sha256") or ""),
+                    str(meta.get("media_type") or "application/json"),
+                    int(meta.get("size_bytes") or 0),
+                    str(meta.get("collected_utc") or now_utc),
+                    json.dumps(meta.get("provenance") or {}, default=str),
+                    str(meta.get("storage_relpath") or ""),
+                    str(meta.get("summary") or "")[:300],
+                ),
+            )
+
+        for f in findings or []:
+            ev = f.evidence if isinstance(f.evidence, dict) else {}
+            for ref in ev.get("evidence_refs") or []:
+                if isinstance(ref, dict) and ref.get("evidence_id"):
+                    conn.execute(
+                        """
+                        INSERT INTO finding_evidence_map (
+                            run_id, check_id, affected_asset, fingerprint, evidence_id, sha256, linked_utc
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            run_id,
+                            str(f.check_id),
+                            str(f.affected_asset),
+                            str(f.fingerprint),
+                            str(ref["evidence_id"]),
+                            str(ref.get("sha256") or ""),
+                            str(ref.get("collected_utc") or now_utc),
+                        ),
+                    )
+
+        # 3. M23 suppressions & finding lifecycle
+        for srec in (fp_stats or {}).get("suppression_records") or []:
+            conn.execute(
+                """
+                INSERT INTO finding_suppressions (
+                    run_id, check_id, affected_asset, decision, status,
+                    assessor, justification, validated_utc, expires_utc
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    run_id,
+                    str(srec.get("check_id") or ""),
+                    str(srec.get("affected_asset") or ""),
+                    str(srec.get("decision") or ""),
+                    str(srec.get("status") or ""),
+                    srec.get("assessor"),
+                    srec.get("justification") or srec.get("reason"),
+                    srec.get("validated_utc"),
+                    srec.get("expires_utc"),
+                ),
+            )
+
+        existing_lc = {
+            str(r["finding_key"]): dict(r)
+            for r in conn.execute("SELECT finding_key, current_state, reopen_count FROM finding_lifecycle").fetchall()
+        }
+        seen_keys: set[str] = set()
+        for f in findings or []:
+            ev = f.evidence if isinstance(f.evidence, dict) else {}
+            key = f"{f.check_id}::{f.affected_asset}"
+            seen_keys.add(key)
+            st_val = str(getattr(f.status, "value", f.status))
+            lc = ev.get("lifecycle") or {}
+            new_state = str(lc.get("state") or ("OPEN" if st_val.lower() == "fail" else "CLOSED"))
+            prev = existing_lc.get(key)
+            reopen_cnt = int(prev["reopen_count"]) if prev else 0
+            if new_state == "REOPENED":
+                reopen_cnt += 1
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO finding_lifecycle (
+                    finding_key, check_id, affected_asset, current_state, last_run_id,
+                    last_status, reopen_count, updated_utc, detail_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    key,
+                    str(f.check_id),
+                    str(f.affected_asset),
+                    new_state,
+                    run_id,
+                    st_val,
+                    reopen_cnt,
+                    now_utc,
+                    json.dumps(lc, default=str),
+                ),
+            )
+
+        # 4. M25 remediation tracking + lifecycle closure sync
+        for trec in (remediation_summary or {}).get("tracking_records") or []:
+            rem_st = str(trec.get("remediation_status") or "")
+            cid = str(trec.get("check_id") or "")
+            asset = str(trec.get("affected_asset") or "")
+            conn.execute(
+                """
+                INSERT INTO remediation_tracking (
+                    run_id, check_id, affected_asset, remediation_status, before_risk, after_risk, verified_utc
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    run_id,
+                    cid,
+                    asset,
+                    rem_st,
+                    float(trec.get("before_risk") or 0.0),
+                    float(trec.get("after_risk") or 0.0),
+                    str(trec.get("verified_utc") or now_utc),
+                ),
+            )
+            if rem_st in ("VERIFIED_CLOSED", "UNVERIFIED_ABSENCE"):
+                t_key = f"{cid}::{asset}"
+                lc_target = "VERIFIED_CLOSED" if rem_st == "VERIFIED_CLOSED" else "RESOLVED"
+                prev = existing_lc.get(t_key)
+                reopen_cnt = int(prev["reopen_count"]) if prev else 0
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO finding_lifecycle (
+                        finding_key, check_id, affected_asset, current_state, last_run_id,
+                        last_status, reopen_count, updated_utc, detail_json
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        t_key,
+                        cid,
+                        asset,
+                        lc_target,
+                        run_id,
+                        "Verified Pass" if rem_st == "VERIFIED_CLOSED" else "Resolved",
+                        reopen_cnt,
+                        now_utc,
+                        json.dumps({"state": lc_target, "remediation_status": rem_st}, default=str),
+                    ),
+                )
+
+        if (fp_stats or {}).get("reopened_count"):
+            conn.execute(
+                "INSERT INTO audit_events (run_id, timestamp_utc, event_type, detail) VALUES (?, ?, ?, ?)",
+                (run_id, now_utc, "findings_reopened", f"Automatically reopened {fp_stats['reopened_count']} finding(s)"),
+            )
+        conn.commit()
+
+
+def get_run_validation_rows(db_path: Path, run_id: int) -> List[Dict[str, Any]]:
+    if not Path(db_path).exists():
+        return []
+    init_and_migrate_db(db_path)
+    with _connect(db_path) as conn:
+        rows = conn.execute(
+            "SELECT * FROM finding_validation_history WHERE run_id = ? ORDER BY id ASC",
+            (run_id,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def get_run_evidence_rows(db_path: Path, run_id: int) -> List[Dict[str, Any]]:
+    if not Path(db_path).exists():
+        return []
+    init_and_migrate_db(db_path)
+    with _connect(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT m.check_id, m.affected_asset, m.fingerprint, m.evidence_id, m.sha256,
+                   m.linked_utc, r.media_type, r.size_bytes, r.provenance_json, r.storage_relpath
+            FROM finding_evidence_map m
+            LEFT JOIN evidence_repository r ON m.evidence_id = r.evidence_id
+            WHERE m.run_id = ?
+            ORDER BY m.id ASC
+            """,
+            (run_id,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def get_run_remediation_rows(db_path: Path, run_id: int) -> List[Dict[str, Any]]:
+    if not Path(db_path).exists():
+        return []
+    init_and_migrate_db(db_path)
+    with _connect(db_path) as conn:
+        rows = conn.execute(
+            "SELECT * FROM remediation_tracking WHERE run_id = ? ORDER BY id ASC",
+            (run_id,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+

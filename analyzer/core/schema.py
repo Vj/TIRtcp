@@ -108,7 +108,7 @@ class Finding:
         raw["severity"] = self.severity.value
         raw["confidence"] = self.confidence.value
         for c in raw["compliance_support"]:
-            if isinstance(c["relation"], Enum):
+            if isinstance(c, dict) and isinstance(c.get("relation"), Enum):
                 c["relation"] = c["relation"].value
         return raw
 
@@ -120,7 +120,7 @@ class Finding:
         raw["severity"] = self.severity.value
         raw["confidence"] = self.confidence.value
         for c in raw["compliance_support"]:
-            if isinstance(c["relation"], Enum):
+            if isinstance(c, dict) and isinstance(c.get("relation"), Enum):
                 c["relation"] = c["relation"].value
         return raw
 
@@ -282,7 +282,7 @@ class ScanReport:
                     "properties": {
                         "category": f.category,
                         "compliance": [
-                            f"{c.framework} ({c.version}): {c.control_id}"
+                            c if isinstance(c, str) else f"{c.framework} ({c.version}): {c.control_id}"
                             for c in f.compliance_support
                         ],
                     },
@@ -502,8 +502,12 @@ class ScanReport:
         cards_html: List[str] = []
         for f in self.findings:
             comp_tags = "".join(
-                f'<span class="tag">{esc(c.framework)} {esc(c.version)} · '
-                f'{esc(c.control_id)} <em>({esc(c.relation.value)})</em></span>'
+                f'<span class="tag">{esc(c)}</span>'
+                if isinstance(c, str)
+                else (
+                    f'<span class="tag">{esc(c.framework)} {esc(c.version)} · '
+                    f'{esc(c.control_id)} <em>({esc(c.relation.value)})</em></span>'
+                )
                 for c in f.compliance_support
             )
 

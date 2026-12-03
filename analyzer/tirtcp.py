@@ -119,7 +119,7 @@ def parse_args(baseline_report: Optional[Path] = None) -> argparse.Namespace:
     parser.add_argument(
         "--target",
         type=Path,
-        required=True,
+        default=None,
         help="Path to thick-client installation directory, executable, DLL, or installer.",
     )
     parser.add_argument(
@@ -360,7 +360,17 @@ def parse_args(baseline_report: Optional[Path] = None) -> argparse.Namespace:
     parser.add_argument("--local-probe-url", type=str, default=None, help="Authorized local HTTP URL or auto for posture probing")
     parser.add_argument("--active-auth-probe", action="store_true", help="Enable authorized active auth/token checks on local HTTP target")
     parser.add_argument("--check-oversized-login", action="store_true", help="Check oversized login payload handling on local HTTP target")
-    return parser.parse_args()
+    parser.add_argument("--evidence-max-age-days", type=int, default=30, help="Maximum evidence age in days before M21 flags evidence as stale (default: 30)")
+    parser.add_argument("--evidence-repo", type=Path, default=None, help="Optional centralized M22 evidence repository directory")
+    parser.add_argument("--export-evidence-zip", action="store_true", help="Export M22 self-contained evidence intelligence ZIP bundle")
+    parser.add_argument("--risk-config", type=Path, default=None, help="Optional YAML config overriding M24 advanced risk scoring weights")
+    parser.add_argument("--compensating-controls", action="append", default=[], help="Compensating controls applied to environment (e.g., mfa_enforced, network_segmentation)")
+    parser.add_argument("--strict-suppression", action="store_true", help="Enforce strict M23 assessor identity and justification on all suppression rules")
+    parser.add_argument("--verify-seal", type=Path, default=None, help="Verify cryptographic SEAL_MANIFEST.json integrity in the given output directory and exit")
+    args = parser.parse_args()
+    if args.target is None and args.verify_seal is None:
+        parser.error("one of the arguments --target or --verify-seal is required")
+    return args
 
 
 def _run_stage(
@@ -601,6 +611,12 @@ def _run_stages_parallel(
             policy_gate_name=getattr(args, "policy_gate", None),
             seal_evidence=bool(getattr(args, "seal_evidence", False)),
             seal_hmac_key=getattr(args, "seal_key", None),
+                evidence_max_age_days=int(getattr(args, "evidence_max_age_days", 30)),
+                evidence_repo_dir=getattr(args, "evidence_repo", None),
+                export_evidence_zip=bool(getattr(args, "export_evidence_zip", False)),
+                risk_config_path=getattr(args, "risk_config", None),
+                compensating_controls=getattr(args, "compensating_controls", None) or None,
+                strict_suppression=bool(getattr(args, "strict_suppression", False)),
                 timeout=float(getattr(args, "tirnet_timeout", 2.0)),
                 max_workers=int(getattr(args, "tirnet_workers", 16)),
             )[1] if (
@@ -712,6 +728,13 @@ def _validate_inputs(args: argparse.Namespace) -> Optional[Dict[str, Any]]:
 
 def main() -> int:
     args = parse_args()
+
+    if getattr(args, "verify_seal", None) is not None:
+        from analyzer.core.workspace_seal import verify_sealed_directory
+
+        ok, detail = verify_sealed_directory(args.verify_seal, hmac_key=getattr(args, "seal_key", None))
+        print(json.dumps(detail, indent=2))
+        return 0 if ok else 2
 
     try:
         host_evidence = _validate_inputs(args)
@@ -979,6 +1002,76 @@ def main() -> int:
             report,
         )
 
+    # -------------------------------------------------------------------------
+    # PHASE 5: TIRnet / TIRad & M21-M25 Enterprise Intelligence Assessment
+    # -------------------------------------------------------------------------
+    tir_artifacts_holder: Dict[str, Any] = {}
+    has_tir_inputs = bool(
+        getattr(args, "tirnet_subnet", None)
+        or getattr(args, "tirnet_snapshot_json", None)
+        or getattr(args, "tirad_dc", None)
+        or getattr(args, "tirad_offline_bundle", None)
+        or getattr(args, "tirad_sysvol_dir", None)
+    )
+    if has_tir_inputs:
+        print("\n[Phase 5] TIRnet / TIRad Infrastructure & AD Assessment (M1-M25)")
+        tir_target_label = (
+            ",".join(getattr(args, "tirnet_subnet", None) or [])
+            or str(
+                getattr(args, "tirad_domain", None)
+                or getattr(args, "tirad_offline_bundle", None)
+                or getattr(args, "tirad_sysvol_dir", None)
+                or getattr(args, "tirnet_snapshot_json", None)
+                or "tirnet_tirad"
+            )
+        )
+
+        def _run_tir_stage() -> List[Finding]:
+            arts, fnds = run_integrated_tirnet_tirad(
+                engagement_id=getattr(args, "engagement_id", "TIRNET-ENG"),
+                out_dir=Path(getattr(args, "output", "reports")),
+                assessment_mode=getattr(args, "assessment_mode", "unauth"),
+                target_specs=getattr(args, "tirnet_subnet", None) or [],
+                tirnet_snapshot_json=getattr(args, "tirnet_snapshot_json", None),
+                dc_host=getattr(args, "tirad_dc", None),
+                domain=getattr(args, "tirad_domain", None),
+                tirad_offline_bundle=getattr(args, "tirad_offline_bundle", None),
+                tirad_sysvol_dir=getattr(args, "tirad_sysvol_dir", None),
+                compare_unauth_json=getattr(args, "compare_unauth_json", None),
+                profile_name=getattr(args, "tirnet_profile", None),
+                allowlist_cidrs=getattr(args, "tirnet_allowlist", None) or None,
+                resume_checkpoint=bool(getattr(args, "tirnet_resume", False)),
+                triage_json=getattr(args, "tirnet_triage_json", None),
+                previous_report_json=getattr(args, "tirnet_previous_json", None),
+                enable_ai_triage=bool(getattr(args, "ai_triage", False)),
+                ollama_url=str(getattr(args, "ollama_url", "http://127.0.0.1:11434") or "http://127.0.0.1:11434"),
+                ollama_model=str(getattr(args, "ollama_model", "llama3.1:8b") or "llama3.1:8b"),
+                history_db_path=getattr(args, "history_db", None),
+                webhook_url=getattr(args, "webhook_url", None),
+                webhook_min_severity=str(getattr(args, "webhook_min_severity", "high") or "high"),
+                policy_gate_name=getattr(args, "policy_gate", None),
+                seal_evidence=bool(getattr(args, "seal_evidence", False)),
+                seal_hmac_key=getattr(args, "seal_key", None),
+                evidence_max_age_days=int(getattr(args, "evidence_max_age_days", 30)),
+                evidence_repo_dir=getattr(args, "evidence_repo", None),
+                export_evidence_zip=bool(getattr(args, "export_evidence_zip", False)),
+                risk_config_path=getattr(args, "risk_config", None),
+                compensating_controls=getattr(args, "compensating_controls", None) or None,
+                strict_suppression=bool(getattr(args, "strict_suppression", False)),
+                timeout=float(getattr(args, "tirnet_timeout", 2.0)),
+                max_workers=int(getattr(args, "tirnet_workers", 16)),
+            )
+            tir_artifacts_holder.update(arts)
+            return fnds
+
+        _run_stage(
+            "TIRnet / TIRad integrated assessment, M21-M25 intelligence & reporting",
+            "TIRNET-DISC-001",
+            tir_target_label,
+            _run_tir_stage,
+            report,
+        )
+
     # Report Export & Executive Summary
     # -------------------------------------------------------------------------
     report.add_finding(build_coverage_finding(args, scan_ctx, report, host_evidence, bundle_summaries))
@@ -1030,6 +1123,17 @@ def main() -> int:
     print("=" * 72)
     risk = report.compute_risk_score()
     print(f"Overall Risk Score : {risk['risk_score']}/100 ({risk['risk_rating']})")
+    if getattr(args, "serve_ui", False):
+        from analyzer.integrations.tir_web_ui import serve_workbench
+
+        db_target = Path(args.history_db) if getattr(args, "history_db", None) else (Path(args.output) / "tirnet_tirad" / "tirtcp_history.db")
+        serve_workbench(db_path=db_target, port=int(getattr(args, "ui_port", 8765)), api_token=getattr(args, "ui_token", None))
+
+    pg = tir_artifacts_holder.get("policy_gate")
+    if isinstance(pg, dict) and not pg.get("passed", True):
+        print(f"[!] Policy gate '{pg.get('policy_name')}' failed -> exit 2", file=sys.stderr)
+        return 2
+
     if args.fail_on != "none":
         order = ["info", "low", "medium", "high", "critical"]
         gate = order.index(args.fail_on)

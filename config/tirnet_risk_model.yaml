@@ -1,0 +1,50 @@
+# TIRtcp v4.2.0 Advanced Risk Scoring & Evidence Validation Configuration
+# Used by analyzer/core/finding_validator.py (M21) and analyzer/core/risk_scoring.py (M24)
+
+validation:
+  max_evidence_age_days: 30
+
+risk_scoring:
+  severity_base_cvss:
+    critical: 9.5
+    high: 7.8
+    medium: 5.3
+    low: 3.1
+    info: 0.0
+
+  asset_criticality_multipliers:
+    critical: 1.35
+    tier0: 1.35
+    high: 1.20
+    medium: 1.00
+    low: 0.80
+    unknown: 1.00
+
+  network_exposure_multipliers:
+    external: 1.30
+    dmz: 1.20
+    routable_internal: 1.05
+    internal: 1.00
+    segmented: 0.85
+    localhost: 0.70
+
+  confidence_weights:
+    confirmed: 1.00
+    probable: 0.85
+    potential: 0.65
+
+  business_impact_multipliers:
+    tier0_identity: 1.30
+    financial_pii: 1.25
+    production_service: 1.10
+    workstation: 0.90
+    unknown: 1.00
+
+  compensating_controls_reduction:
+    mfa_enforced: 0.12
+    network_segmentation: 0.10
+    edr_monitored: 0.08
+    privileged_access_workstation: 0.10
+    smb_signing_enforced: 0.08
+    ldap_channel_binding: 0.08
+    max_total_reduction: 0.35

@@ -86,75 +86,29 @@ def apply_triage_decisions(
     findings: List[Finding],
     triage_json_path: Optional[Path],
 ) -> Tuple[List[Finding], Dict[str, int]]:
-    stats = {"total_reviewed": len(findings), "suppressed_false_positive": 0, "accepted_risk": 0}
+    from analyzer.core.false_positive_manager import apply_false_positive_governance
+
     if not triage_json_path or not Path(triage_json_path).exists():
-        return findings, stats
-
-    raw = json.loads(Path(triage_json_path).read_text(encoding="utf-8-sig", errors="replace"))
-    decisions = raw.get("decisions", raw) if isinstance(raw, dict) else raw
-    lookup: Dict[str, Dict[str, Any]] = {}
-    for d in decisions or []:
-        if isinstance(d, dict) and d.get("check_id"):
-            lookup[f"{d['check_id']}::{d.get('affected_asset', '*')}"] = d
-
-    for f in findings:
-        dec = lookup.get(f"{f.check_id}::{f.affected_asset}") or lookup.get(f"{f.check_id}::*")
-        if not dec:
-            continue
-        action = str(dec.get("decision", "")).strip().lower()
-        reason = str(dec.get("reason", "Assessor triage decision"))
-        reviewer = str(dec.get("reviewer", "security-assessor"))
-        if isinstance(f.evidence, dict):
-            f.evidence["triage"] = {"decision": action, "reason": reason, "reviewer": reviewer}
-        if action in ("false_positive", "suppressed"):
-            f.status = FindingStatus.OBSERVATION
-            stats["suppressed_false_positive"] += 1
-        elif action == "accepted_risk":
-            f.status = FindingStatus.OBSERVATION
-            stats["accepted_risk"] += 1
-    return findings, stats
+        return findings, {"total_reviewed": len(findings), "suppressed_false_positive": 0, "accepted_risk": 0}
+    updated, stats = apply_false_positive_governance(
+        findings,
+        triage_json_path=triage_json_path,
+        require_assessor=False,
+    )
+    return updated, {
+        "total_reviewed": int(stats["total_reviewed"]),
+        "suppressed_false_positive": int(stats["suppressed_false_positive"]),
+        "accepted_risk": int(stats["accepted_risk"]),
+    }
 
 
 def compute_remediation_verification(
     previous_report_json: Optional[Path],
     current_findings: List[Finding],
 ) -> Optional[Dict[str, Any]]:
-    if not previous_report_json or not Path(previous_report_json).exists():
-        return None
-    prev_data = json.loads(Path(previous_report_json).read_text(encoding="utf-8-sig", errors="replace"))
-    prev_items = prev_data.get("findings") or []
+    from analyzer.core.remediation_verifier import verify_remediation
 
-    def _fp_dict(item: Dict[str, Any]) -> str:
-        cid = item.get("finding_id") or item.get("check_id") or ""
-        asset = item.get("asset_details") or item.get("affected_asset") or ""
-        return f"{cid}::{asset}"
-
-    prev_fails = {
-        _fp_dict(x): x
-        for x in prev_items
-        if isinstance(x, dict) and str(x.get("status", "")).strip().lower() == "fail"
-    }
-    curr_fails = {
-        f"{f.check_id}::{f.affected_asset}": f
-        for f in current_findings
-        if str(getattr(f.status, "value", f.status)).strip().lower() == "fail"
-    }
-
-    resolved = sorted(set(prev_fails.keys()) - set(curr_fails.keys()))
-    persistent = sorted(set(prev_fails.keys()) & set(curr_fails.keys()))
-    new_issues = sorted(set(curr_fails.keys()) - set(prev_fails.keys()))
-
-    return {
-        "previous_report": str(previous_report_json),
-        "previous_fail_count": len(prev_fails),
-        "current_fail_count": len(curr_fails),
-        "resolved_count": len(resolved),
-        "persistent_count": len(persistent),
-        "new_count": len(new_issues),
-        "resolved_findings": resolved[:50],
-        "persistent_findings": persistent[:50],
-        "new_findings": new_issues[:50],
-    }
+    return verify_remediation(current_findings=current_findings, previous_report_json=previous_report_json)
 
 
 def verify_signed_offline_package(
