@@ -105,6 +105,7 @@ def export_tirnet_tirad_reports(
     tirad_summary: Dict[str, Any],
     findings: List[Finding],
     auth_comparison: Optional[Dict[str, Any]] = None,
+    ai_triage: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Generate consolidated Management Executive Report (HTML/PDF), Technical Report (HTML/PDF),
@@ -136,6 +137,21 @@ def export_tirnet_tirad_reports(
     )
 
     # 1. Management / Executive Report (all 12 required sections)
+    ai_triage_html = ""
+    if ai_triage:
+        ai_actions = "".join(
+            f"<li>{html.escape(str(act))}</li>" for act in (ai_triage.get("immediate_actions") or [])[:6]
+        )
+        ai_mode = html.escape(str(ai_triage.get("mode", "offline")))
+        ai_model = html.escape(str(ai_triage.get("model", "")))
+        ai_triage_html = (
+            "<div class='card' id='tirtcp-ai-triage' style='background:#f8fafc;border-left:4px solid #0f766e;'>"
+            f"<h2 style='margin-top:0;border:none;padding:0;'>AI-Assisted Executive Triage &amp; Attack-Chain Synthesis ({ai_mode} / {ai_model})</h2>"
+            f"<p><b>Executive Narrative:</b> {html.escape(str(ai_triage.get('executive_narrative', '')))}</p>"
+            f"<p><b>Potential Attack Chain:</b> {html.escape(str(ai_triage.get('top_attack_chain', '')))}</p>"
+            + (f"<p><b>Priority Actions:</b></p><ul>{ai_actions}</ul>" if ai_actions else "")
+            + "</div>"
+        )
     auth_delta_html = ""
     if auth_comparison:
         auth_delta_html = (
@@ -176,6 +192,7 @@ def export_tirnet_tirad_reports(
         f"<h2>5. Business Impact</h2>"
         f"<p>Unmitigated signing, Kerberos, delegation, and Active Directory ACL weaknesses increase the likelihood of lateral movement, unauthorized credential compromise, and domain-wide administrative escalation.</p>"
         f"{auth_delta_html}"
+        f"{ai_triage_html}"
         f"<h2>6. Priority Remediation Roadmap</h2>"
         f"<table><tr><th>#</th><th>Finding ID</th><th>Severity</th><th>Weakness</th><th>Recommended Corrective Action</th></tr>{roadmap_rows}</table>"
         f"<h2>7. Overall Conclusion</h2>"
@@ -245,6 +262,7 @@ def export_tirnet_tirad_reports(
         "tirnet_summary": tirnet_summary,
         "tirad_summary": tirad_summary,
         "auth_vs_unauth_comparison": auth_comparison,
+        "ai_triage": ai_triage,
         "findings": tech_rows,
     }
     json_p.write_text(json.dumps(report_payload, indent=2, default=str), encoding="utf-8")

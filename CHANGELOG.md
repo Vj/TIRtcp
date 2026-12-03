@@ -1,4 +1,31 @@
-# Changelog — TIRtcp Platform
+# Changelog - TIRtcp Platform
+
+## [4.1.0] - 2026-12-03
+### Added - Multi-Hop AD Attack-Path Chokepoints, Policy-as-Code Gate & Evidence Sealing
+- Multi-hop BFS Tier-0 Attack-Path & Chokepoint engine (`analyzer/modules/tirad/attack_path_engine.py`) synthesizing ACLs, ADCS ESC1-ESC8, privileged SPNs, NTLM relay, and GPP findings into blast-radius metrics and offline SVG chokepoint visuals.
+- Policy-as-Code compliance gate (`analyzer/core/policy_gate.py`, `config/tirnet_policy_gate.yaml`) with named `baseline_audit`, `strict_production`, and `bfsi_regulated` thresholds.
+- Cryptographic engagement directory sealing (`analyzer/core/workspace_seal.py`) generating and verifying `SEAL_MANIFEST.json` (`SHA-256` + optional `HMAC-SHA256`) for tamper-evident audit delivery.
+
+## [4.0.0] - 2026-12-03
+### Added - Local Web Workbench, SIEM CEF/SARIF v2.1.0 & SOAR Webhook Connectors
+- Loopback-only offline Web Workbench & Bearer-protected REST API (`analyzer/integrations/tir_web_ui.py`) browsing SQLite runs, findings, compliance controls, deltas, and live CEF/SARIF downloads.
+- Enterprise SIEM/SOAR integration (`analyzer/integrations/siem_exporter.py`): ArcSight/Splunk/Sentinel CEF v0 export, CI-ready SARIF v2.1.0 export, and threshold-gated Webhook alerts with secret scrubbing.
+
+## [3.9.0] - 2026-12-03
+### Added - SQLite Engagement History Store, Schema Migrations & Trend Dashboard
+- Versioned SQLite database & idempotent migration engine (`analyzer/core/tir_database.py`, v1->v2) tracking engagements, discovered assets, findings, compliance control hits, and audit events.
+- Cross-run remediation velocity comparison (`compare_latest_runs`) and offline SVG score-trend dashboard (`tirnet_trend_dashboard.html`) wired via `--history-db`.
+
+## [3.8.0] - 2026-12-03
+### Added - Offline Local Ollama AI Triage & Executive Synthesis
+- Loopback-restricted local Ollama triage engine (`analyzer/modules/tirnet/ollama_triage.py`) with pre-prompt secret scrubbing and deterministic offline fallback.
+- Executive HTML/PDF/JSON triage narrative & attack-chain card triggered via `--ai-triage`, `--ollama-url`, and `--ollama-model`.
+
+## [3.7.0] - 2026-12-03
+### Added - ADCS Posture (ESC1-ESC8), SYSVOL/GPO Parser & Zero-RSAT Live ADSI Collector
+- Read-only ADCS audit (`analyzer/modules/tirad/adcs_audit.py`) detecting ESC1, ESC2/ESC3, ESC4, ESC6/ESC7, and ESC8.
+- UTF-16LE/UTF-8 SYSVOL `GptTmpl.inf` security baseline parser and MS14-025 GPP `cpassword` detector (`analyzer/modules/tirad/gpo_sysvol_audit.py`) via `--tirad-sysvol-dir`.
+- Zero-RSAT Windows `.NET ADSI` read-only live domain collector (`analyzer/modules/tirad/live_ad_collector.py`).
 
 ## [3.6.0] - 2026-12-03
 ### Added — TIRnet (Internal Network) & TIRad (Active Directory) Integrated Modules

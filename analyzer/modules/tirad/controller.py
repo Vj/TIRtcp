@@ -7,8 +7,11 @@ from typing import Any, Dict, List, Optional, Tuple
 from analyzer.core.schema import Confidence, Finding, FindingStatus, Severity
 from analyzer.modules.tirad.ad_acl_audit import audit_ad_acls
 from analyzer.modules.tirad.ad_posture_audit import audit_ad_posture
+from analyzer.modules.tirad.adcs_audit import audit_adcs_posture
+from analyzer.modules.tirad.gpo_sysvol_audit import audit_gpo_and_sysvol
 from analyzer.modules.tirad.kerberos_audit import audit_kerberos_posture
 from analyzer.modules.tirad.ldap_audit import evaluate_ldap_records, probe_ldap_dc_live
+from analyzer.modules.tirad.live_ad_collector import collect_live_ad_via_adsi
 
 
 def run_tirad_assessment(
@@ -16,11 +19,12 @@ def run_tirad_assessment(
     domain: Optional[str] = None,
     assessment_mode: str = "unauth",
     offline_bundle_path: Optional[Path] = None,
+    sysvol_dir: Optional[Path] = None,
     timeout: float = 2.5,
 ) -> Tuple[Dict[str, Any], List[Finding]]:
     """
-    TIRad Controller: orchestrates LDAP, Kerberos, AD Posture, and AD ACL assessments
-    across live DCs (unauth/auth) or offline sanitized AD JSON bundles.
+    TIRad Controller: orchestrates LDAP, Kerberos, AD Posture, AD ACLs, ADCS (ESC1-ESC8),
+    and GPO/SYSVOL audits across offline bundles or live domain environments.
     """
     ad_data: Dict[str, Any] = {"domain": domain or dc_host or "unknown.domain"}
     if offline_bundle_path:
@@ -42,11 +46,15 @@ def run_tirad_assessment(
                     evidence={"requested_path": str(snap_file)},
                 )
             ]
+    elif assessment_mode in ("auth", "active-validate") and (dc_host or domain):
+        live_ad = collect_live_ad_via_adsi()
+        if live_ad:
+            ad_data.update(live_ad)
 
     all_findings: List[Finding] = []
     ldap_records: List[Dict[str, Any]] = list(ad_data.get("ldap") or [])
 
-    # 1. LDAP / LDAPS checks (works in unauth live mode AND offline bundle mode)
+    # 1. LDAP / LDAPS checks
     try:
         if not ldap_records and dc_host:
             ldap_records.append(probe_ldap_dc_live(dc_host, timeout=timeout))
@@ -64,37 +72,29 @@ def run_tirad_assessment(
             evidence={"error": str(exc)},
         ))
 
-    # 2. Kerberos, AD Posture & AD ACL checks (offline bundle or authenticated mode)
+    # 2. Kerberos, AD Posture, AD ACLs, ADCS & GPO/SYSVOL
     acl_graph: Dict[str, Any] = {}
-    if offline_bundle_path or assessment_mode in ("auth", "active-validate"):
-        try:
-            all_findings.extend(audit_kerberos_posture(ad_data))
-        except Exception as exc:
-            all_findings.append(Finding(
-                check_id="TIRAD-ERR-KRB",
-                title="TIRad Kerberos Module Error",
-                category="TIRad Kerberos Security",
-                status=FindingStatus.OBSERVATION,
-                severity=Severity.INFO,
-                confidence=Confidence.LOW,
-                affected_asset=str(ad_data.get("domain")),
-                summary=f"Kerberos step failed safely: {type(exc).__name__}: {exc}",
-                evidence={"error": str(exc)},
-            ))
-        try:
-            all_findings.extend(audit_ad_posture(ad_data))
-        except Exception as exc:
-            all_findings.append(Finding(
-                check_id="TIRAD-ERR-POSTURE",
-                title="TIRad AD Posture Module Error",
-                category="TIRad Directory Posture",
-                status=FindingStatus.OBSERVATION,
-                severity=Severity.INFO,
-                confidence=Confidence.LOW,
-                affected_asset=str(ad_data.get("domain")),
-                summary=f"AD posture step failed safely: {type(exc).__name__}: {exc}",
-                evidence={"error": str(exc)},
-            ))
+    if offline_bundle_path or sysvol_dir or assessment_mode in ("auth", "active-validate"):
+        for mod_id, mod_cat, fn in (
+            ("TIRAD-ERR-KRB", "TIRad Kerberos Security", lambda: audit_kerberos_posture(ad_data)),
+            ("TIRAD-ERR-POSTURE", "TIRad Directory Posture", lambda: audit_ad_posture(ad_data)),
+            ("TIRAD-ERR-ADCS", "TIRad Certificate Services (ADCS)", lambda: audit_adcs_posture(ad_data)),
+            ("TIRAD-ERR-GPO", "TIRad Group Policy & SYSVOL", lambda: audit_gpo_and_sysvol(ad_data, sysvol_dir=sysvol_dir)),
+        ):
+            try:
+                all_findings.extend(fn())
+            except Exception as exc:
+                all_findings.append(Finding(
+                    check_id=mod_id,
+                    title=f"{mod_cat} Module Error",
+                    category=mod_cat,
+                    status=FindingStatus.OBSERVATION,
+                    severity=Severity.INFO,
+                    confidence=Confidence.LOW,
+                    affected_asset=str(ad_data.get("domain")),
+                    summary=f"{mod_cat} step failed safely: {type(exc).__name__}: {exc}",
+                    evidence={"error": str(exc)},
+                ))
         try:
             acl_graph, acl_findings = audit_ad_acls(ad_data)
             all_findings.extend(acl_findings)

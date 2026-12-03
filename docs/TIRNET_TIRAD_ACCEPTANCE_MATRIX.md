@@ -14,3 +14,11 @@
 | M10 | Dual Executive/Technical HTML/PDF/JSON/CSV + Compliance Mapping | P1 | Implemented & Tested | analyzer/reporting/tirnet_tirad_report.py |
 | M11 | Extended Services Live & Offline (RDP NLA, MSSQL, WinRM, DNS) | P2 | Implemented & Tested | analyzer/modules/tirnet/live_service_probes.py |
 | M12 | Credential Vault (DPAPI), Profiles, Guardrails, Checkpoints, Triage & Retest | P2 | Implemented & Tested | analyzer/core/credential_vault.py, governance_and_profiles.py |
+| M13 | ADCS Posture (ESC1-ESC8) & SYSVOL/GPO Deep Parser | P2 | Implemented & Tested | analyzer/modules/tirad/adcs_audit.py, gpo_sysvol_audit.py |
+| M14 | Offline Local Ollama Executive Triage & Narrative Synthesis | P2 | Implemented & Tested | analyzer/modules/tirnet/ollama_triage.py |
+| M15 | SQLite Engagement Store, Migrations & Historical Trend Dashboard | P1 | Implemented & Tested | analyzer/core/tir_database.py |
+| M16 | SIEM CEF v0, SARIF v2.1.0 & Threshold-Gated Webhook Connectors | P2 | Implemented & Tested | analyzer/integrations/siem_exporter.py |
+| M17 | Loopback-Only Local Web Workbench & REST API | P2 | Implemented & Tested | analyzer/integrations/tir_web_ui.py |
+| M18 | Multi-Hop AD Tier-0 Attack-Path & Chokepoint Engine | P2 | Implemented & Tested | analyzer/modules/tirad/attack_path_engine.py |
+| M19 | Policy-as-Code Compliance & CI/CD Release Gate | P2 | Implemented & Tested | analyzer/core/policy_gate.py, config/tirnet_policy_gate.yaml |
+| M20 | Cryptographic Engagement Evidence Sealing & Verification | P2 | Implemented & Tested | analyzer/core/workspace_seal.py |

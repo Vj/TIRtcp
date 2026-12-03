@@ -95,3 +95,16 @@ mappings:
     nist_csf_2: ["PR.AA-05"]
     nist_800_53: ["AC-3", "AC-6"]
     ms_baseline: ["Restrict Active Directory Object ACLs (GenericAll/WriteDACL/WriteOwner/ResetPwd)"]
+  TIRAD-ADCS-001:
+    iso_27001_2022: ["A.8.24 Use of Cryptography", "A.5.15 Access Control"]
+    cis_v8: ["4.1", "6.8 Define and Maintain Role-Based Access Control"]
+    nist_csf_2: ["PR.AA-05", "PR.DS-02"]
+    nist_800_53: ["IA-5(2)", "SC-17"]
+    ms_baseline: ["Harden ADCS Templates (Disable SAN Supply), CA Flags, and Enable EPA on Web Enrollment"]
+  TIRAD-GPO-001:
+    iso_27001_2022: ["A.8.9 Configuration Management", "A.5.17 Authentication Information"]
+    cis_v8: ["4.1 Establish and Maintain a Secure Configuration Process"]
+    cis_win_server: ["1.1 Password Policy", "2.3.11.7 LAN Manager Authentication Level"]
+    nist_csf_2: ["PR.PS-01", "PR.AA-03"]
+    nist_800_53: ["CM-6", "IA-5"]
+    ms_baseline: ["Align GptTmpl.inf GPO Templates with CIS/MS Baselines and Eliminate Legacy GPP cpassword"]

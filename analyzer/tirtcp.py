@@ -342,6 +342,19 @@ def parse_args(baseline_report: Optional[Path] = None) -> argparse.Namespace:
     parser.add_argument("--tirad-dc", type=str, default=None, help="Domain Controller hostname/IP for TIRad LDAP/LDAPS assessment")
     parser.add_argument("--tirad-domain", type=str, default=None, help="Active Directory domain DNS name for TIRad")
     parser.add_argument("--tirad-offline-bundle", type=Path, default=None, help="Offline sanitized AD snapshot JSON or folder")
+    parser.add_argument("--policy-gate", type=str, default=None, help="Named Policy-as-Code gate from config/tirnet_policy_gate.yaml (baseline_audit, strict_production, bfsi_regulated)")
+    parser.add_argument("--seal-evidence", action="store_true", help="Generate cryptographic SHA-256/HMAC SEAL_MANIFEST.json over TIRnet/TIRad output folder")
+    parser.add_argument("--seal-key", type=str, default=None, help="Optional HMAC-SHA256 secret key for engagement evidence sealing")
+    parser.add_argument("--webhook-url", type=str, default=None, help="Optional HTTP/HTTPS SIEM/SOAR webhook URL for threshold-gated alerts")
+    parser.add_argument("--webhook-min-severity", choices=["critical", "high", "medium", "low"], default="high", help="Minimum severity for webhook notifications (default: high)")
+    parser.add_argument("--serve-ui", action="store_true", help="Launch local loopback-only TIRtcp Web Workbench after run")
+    parser.add_argument("--ui-port", type=int, default=8765, help="Port for local Web Workbench (default: 8765)")
+    parser.add_argument("--ui-token", type=str, default=None, help="Optional Bearer token protecting local Web Workbench REST API")
+    parser.add_argument("--history-db", type=Path, default=None, help="SQLite engagement history database path for trend tracking and deltas")
+    parser.add_argument("--ai-triage", action="store_true", help="Enable offline local Ollama executive triage & remediation narrative")
+    parser.add_argument("--ollama-url", type=str, default="http://127.0.0.1:11434", help="Loopback Ollama API base URL (default: http://127.0.0.1:11434)")
+    parser.add_argument("--ollama-model", type=str, default="llama3.1:8b", help="Local Ollama model name for offline triage")
+    parser.add_argument("--tirad-sysvol-dir", type=Path, default=None, help="Offline SYSVOL/GPO directory for GptTmpl.inf and GPP cpassword analysis")
     parser.add_argument("--compare-unauth-json", type=Path, default=None, help="Optional prior unauthenticated tirnet_tirad_report.json for Auth-vs-Unauth diff")
     parser.add_argument("--browser-audit-json", type=Path, default=None, help="Optional browser_session_findings.json from scripts/browser_session_audit.py")
     parser.add_argument("--local-probe-url", type=str, default=None, help="Authorized local HTTP URL or auto for posture probing")
@@ -561,7 +574,8 @@ def _run_stages_parallel(
         (
             "TIRnet / TIRad integrated assessment, compliance mapping & Executive/Technical reporting",
             "TIRNET-DISC-001",
-            ",".join(getattr(args, "tirnet_subnet", None) or []) or str(getattr(args, "tirad_domain", None) or getattr(args, "tirad_offline_bundle", None) or "tirnet_tirad"),
+            ",".join(getattr(args, "tirnet_subnet", None) or []) or str(getattr(args, "tirad_domain", None) or getattr(args, "tirad_offline_bundle", None)
+        or getattr(args, "tirad_sysvol_dir", None) or "tirnet_tirad"),
             lambda: run_integrated_tirnet_tirad(
                 engagement_id=getattr(args, "engagement_id", "TIRNET-ENG"),
                 out_dir=Path(getattr(args, "output", "reports")),
@@ -571,12 +585,22 @@ def _run_stages_parallel(
                 dc_host=getattr(args, "tirad_dc", None),
                 domain=getattr(args, "tirad_domain", None),
                 tirad_offline_bundle=getattr(args, "tirad_offline_bundle", None),
+            tirad_sysvol_dir=getattr(args, "tirad_sysvol_dir", None),
                 compare_unauth_json=getattr(args, "compare_unauth_json", None),
                 profile_name=getattr(args, "tirnet_profile", None),
                 allowlist_cidrs=getattr(args, "tirnet_allowlist", None) or None,
                 resume_checkpoint=bool(getattr(args, "tirnet_resume", False)),
                 triage_json=getattr(args, "tirnet_triage_json", None),
                 previous_report_json=getattr(args, "tirnet_previous_json", None),
+            enable_ai_triage=bool(getattr(args, "ai_triage", False)),
+            ollama_url=str(getattr(args, "ollama_url", "http://127.0.0.1:11434") or "http://127.0.0.1:11434"),
+            ollama_model=str(getattr(args, "ollama_model", "llama3.1:8b") or "llama3.1:8b"),
+            history_db_path=getattr(args, "history_db", None),
+            webhook_url=getattr(args, "webhook_url", None),
+            webhook_min_severity=str(getattr(args, "webhook_min_severity", "high") or "high"),
+            policy_gate_name=getattr(args, "policy_gate", None),
+            seal_evidence=bool(getattr(args, "seal_evidence", False)),
+            seal_hmac_key=getattr(args, "seal_key", None),
                 timeout=float(getattr(args, "tirnet_timeout", 2.0)),
                 max_workers=int(getattr(args, "tirnet_workers", 16)),
             )[1] if (
