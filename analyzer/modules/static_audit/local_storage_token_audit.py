@@ -55,8 +55,8 @@ def audit_electron_cef_and_credman(
             for line in out.splitlines():
                 if "Target:" in line and (len(stem) < 4 or stem in line.lower()):
                     credman_targets.append(line.strip())
-        except Exception:
-            pass
+        except OSError:
+            credman_targets = []
 
     if storage_hits or credman_targets:
         findings.append(

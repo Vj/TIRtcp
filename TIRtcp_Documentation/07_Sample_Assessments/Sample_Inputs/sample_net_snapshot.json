@@ -1,0 +1,84 @@
+{
+  "assets": [
+    {
+      "ip": "10.20.0.10",
+      "hostname": "DC01.corp.example.local",
+      "zone": "tier0",
+      "os": "Windows Server 2022",
+      "open_ports": [
+        53,
+        88,
+        389,
+        445,
+        636
+      ]
+    },
+    {
+      "ip": "10.20.0.25",
+      "hostname": "APP01.corp.example.local",
+      "zone": "app",
+      "os": "Windows Server 2019",
+      "open_ports": [
+        135,
+        445,
+        1433,
+        3389,
+        5985
+      ]
+    },
+    {
+      "ip": "10.20.0.40",
+      "hostname": "WS040.corp.example.local",
+      "zone": "workstation",
+      "os": "Windows 11",
+      "open_ports": [
+        135,
+        445
+      ]
+    }
+  ],
+  "endpoint_baselines": [
+    {
+      "hostname": "WS040.corp.example.local",
+      "lsass_ppl": false,
+      "credential_guard": false,
+      "laps_enabled": false,
+      "bitlocker_enabled": true
+    }
+  ],
+  "dns_security": [
+    {
+      "hostname": "DC01.corp.example.local",
+      "llmnr_enabled": true,
+      "nbtns_enabled": true,
+      "dnssec_enabled": false,
+      "rrl_enabled": false
+    }
+  ],
+  "remote_management": [
+    {
+      "hostname": "APP01.corp.example.local",
+      "winrm_trusted_hosts": "*",
+      "winrm_cbt_hardening": false,
+      "dcom_auth_level_hardened": false,
+      "rdp_security_layer": "negotiate"
+    }
+  ],
+  "databases_middleware": [
+    {
+      "engine": "mssql",
+      "hostname": "APP01.corp.example.local",
+      "port": 1433,
+      "tls_required": false,
+      "xp_cmdshell_enabled": true,
+      "tde_enabled": false
+    },
+    {
+      "engine": "redis",
+      "hostname": "CACHE01.corp.example.local",
+      "port": 6379,
+      "requirepass_set": false,
+      "tls_required": false
+    }
+  ]
+}

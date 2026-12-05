@@ -1,0 +1,932 @@
+{
+  "events": [
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 1,
+      "severity": "Info",
+      "status": "Verified Pass",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRAD-KRB-001",
+        "title": "Kerberos Account Configuration Meets Baseline",
+        "desc": "Audited 2 user record(s) in 'corp.example.local'; no SPN, AS-REP, or weak-etype exposures found."
+      },
+      "resources": [
+        {
+          "uid": "corp.example.local",
+          "type": "TIRad Kerberos Security"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 5,
+      "severity": "Critical",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRAD-ADCS-001",
+        "title": "ADCS ESC1 \u2014 Vulnerable Certificate Template Permits SAN Specification for Authentication",
+        "desc": "1 published certificate template(s) in 'corp.example.local' allow low-privileged enrollment with Enrollee Supplies Subject (SAN) and authentication EKU without manager approval (CWE-295/ESC1)."
+      },
+      "resources": [
+        {
+          "uid": "corp.example.local",
+          "type": "TIRad Certificate Services (ADCS)"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRAD-ADCS-002",
+        "title": "ADCS ESC2/ESC3 \u2014 Overly Permissive Any-Purpose or Enrollment-Agent Template",
+        "desc": "1 published template(s) grant low-privileged users Any-Purpose or Certificate Request Agent EKUs without approval (ESC2/ESC3)."
+      },
+      "resources": [
+        {
+          "uid": "corp.example.local",
+          "type": "TIRad Certificate Services (ADCS)"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRAD-ADCS-006",
+        "title": "ADCS ESC9/ESC10 \u2014 Weak Certificate Mapping or Missing Security Extension",
+        "desc": "1 template/DC mapping configuration(s) lack strong SID certificate binding (ESC9/ESC10, CWE-290)."
+      },
+      "resources": [
+        {
+          "uid": "corp.example.local",
+          "type": "TIRad Certificate Services (ADCS)"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRAD-ADCS-007",
+        "title": "ADCS ESC11 \u2014 CA RPC Enrollment (ICPR) Allows Unencrypted NTLM Relay",
+        "desc": "1 Enterprise CA(s) do not enforce IF_ENFORCEENCRYPTICERTREQUEST on ICPR RPC interfaces (ESC11, CWE-319)."
+      },
+      "resources": [
+        {
+          "uid": "corp.example.local",
+          "type": "TIRad Certificate Services (ADCS)"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 3,
+      "severity": "Medium",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRAD-ADCS-010",
+        "title": "ADCS Cryptographic Algorithm or CA Audit Logging Deficiency",
+        "desc": "1 CA(s) use legacy SHA-1 / <2048-bit keys or lack CA audit logging (AuditFilter)."
+      },
+      "resources": [
+        {
+          "uid": "corp.example.local",
+          "type": "TIRad Certificate Services (ADCS)"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRAD-ENTRA-001",
+        "title": "Hybrid Seamless SSO (AZUREADSSOACC) Stale Key or Weak MFA Posture",
+        "desc": "Seamless SSO on 'corp.onmicrosoft.com' has AZUREADSSOACC Kerberos key age of 145 day(s) or Password Hash Sync without mandatory MFA, raising Silver Ticket / credential replay risk (CWE-324)."
+      },
+      "resources": [
+        {
+          "uid": "corp.onmicrosoft.com",
+          "type": "TIRad Entra & Hybrid Identity"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRAD-ENTRA-003",
+        "title": "Entra ID Conditional Access Allows Legacy Auth or Lacks Privileged MFA",
+        "desc": "Tenant 'corp.onmicrosoft.com' permits legacy authentication (True) or lacks enforced phishing-resistant MFA for privileged roles (False) (CWE-306/CWE-287)."
+      },
+      "resources": [
+        {
+          "uid": "corp.onmicrosoft.com",
+          "type": "TIRad Entra & Hybrid Identity"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRAD-LIFE-001",
+        "title": "Active Accounts Belonging to Terminated or Offboarded Identities",
+        "desc": "1 enabled account(s) in 'corp.example.local' remain active despite terminated/offboarded HR status (CWE-284)."
+      },
+      "resources": [
+        {
+          "uid": "corp.example.local",
+          "type": "TIRad Identity Lifecycle"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 3,
+      "severity": "Medium",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRAD-LIFE-002",
+        "title": "Enabled Accounts with Non-Expiring or Stale Passwords (>365 Days)",
+        "desc": "1 enabled user/non-gMSA account(s) in 'corp.example.local' use PasswordNeverExpires or stale passwords > 365 days (CWE-262)."
+      },
+      "resources": [
+        {
+          "uid": "corp.example.local",
+          "type": "TIRad Identity Lifecycle"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRAD-LIFE-003",
+        "title": "Orphaned AdminCount=1 Accounts or Unmanaged Non-gMSA Service Accounts",
+        "desc": "Detected 1 orphaned adminCount=1 account(s) retaining AdminSDHolder ACLs and 0 unmanaged/stale non-gMSA service account(s) in 'corp.example.local' (CWE-269)."
+      },
+      "resources": [
+        {
+          "uid": "corp.example.local",
+          "type": "TIRad Identity Lifecycle"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 1,
+      "severity": "Info",
+      "status": "Verified Pass",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRAD-ACL-001",
+        "title": "Active Directory ACL Posture Meets Baseline",
+        "desc": "Audited 2 AD ACL entry(ies) in 'corp.example.local'; no excessive non-Tier-0 control rights detected."
+      },
+      "resources": [
+        {
+          "uid": "corp.example.local",
+          "type": "TIRad ACL & Privilege"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 1,
+      "severity": "Info",
+      "status": "Observation",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-DISC-001",
+        "title": "Internal Network Asset & Service Discovery Inventory",
+        "desc": "Discovered 3 reachable host(s) out of 3 target(s), identifying 1 Domain Controller(s) and 12 exposed service port(s)."
+      },
+      "resources": [
+        {
+          "uid": "internal-network",
+          "type": "TIRnet Internal Discovery"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 1,
+      "severity": "Info",
+      "status": "Observation",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-SMB-000",
+        "title": "SMB Service Unreachable During Assessment",
+        "desc": "TCP/445 SMB service on DC01.corp.example.local (10.20.0.10:445) was unreachable or filtered."
+      },
+      "resources": [
+        {
+          "uid": "DC01.corp.example.local (10.20.0.10:445)",
+          "type": "TIRnet SMB Security"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 1,
+      "severity": "Info",
+      "status": "Observation",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-SMB-000",
+        "title": "SMB Service Unreachable During Assessment",
+        "desc": "TCP/445 SMB service on APP01.corp.example.local (10.20.0.25:445) was unreachable or filtered."
+      },
+      "resources": [
+        {
+          "uid": "APP01.corp.example.local (10.20.0.25:445)",
+          "type": "TIRnet SMB Security"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 1,
+      "severity": "Info",
+      "status": "Observation",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-SMB-000",
+        "title": "SMB Service Unreachable During Assessment",
+        "desc": "TCP/445 SMB service on WS040.corp.example.local (10.20.0.40:445) was unreachable or filtered."
+      },
+      "resources": [
+        {
+          "uid": "WS040.corp.example.local (10.20.0.40:445)",
+          "type": "TIRnet SMB Security"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 1,
+      "severity": "Info",
+      "status": "Verified Pass",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-NTLM-002",
+        "title": "No NTLM Relay Exposure Conditions Detected",
+        "desc": "Evaluated SMB, LDAP, and NTLM policy records enforce signing/channel binding protections against NTLM relay."
+      },
+      "resources": [
+        {
+          "uid": "Internal Infrastructure",
+          "type": "TIRnet NTLM & Relay Posture"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-WIN-001",
+        "title": "Weak Windows Credential Protection (LSASS PPL / Credential Guard / WDigest)",
+        "desc": "Host 'WS040.corp.example.local' exposes memory credential extraction risks: LSASS RunAsPPL disabled; Credential Guard disabled (CWE-522)."
+      },
+      "resources": [
+        {
+          "uid": "WS040.corp.example.local",
+          "type": "TIRnet Windows Endpoint Baseline"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-WIN-003",
+        "title": "Missing LAPS or Application Allowlisting (AppLocker / WDAC)",
+        "desc": "Host 'WS040.corp.example.local' has local lateral-movement / execution gaps: Windows LAPS not enabled (CWE-284)."
+      },
+      "resources": [
+        {
+          "uid": "WS040.corp.example.local",
+          "type": "TIRnet Windows Endpoint Baseline"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 5,
+      "severity": "Critical",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-SEG-001",
+        "title": "Missing Tier-0 / Domain Controller Network Segmentation Boundary",
+        "desc": "1 untrusted/workstation zone(s) have direct reachability to Tier-0/DC administrative ports (CWE-284)."
+      },
+      "resources": [
+        {
+          "uid": "network-segmentation",
+          "type": "TIRnet Network Segmentation"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-SEG-002",
+        "title": "Unrestricted East-West Lateral Movement Surface Between Endpoints",
+        "desc": "Detected 1 endpoint(s) with peer-to-peer lateral movement ports (SMB/RDP/WinRM/RPC) exposed without micro-segmentation (CWE-284)."
+      },
+      "resources": [
+        {
+          "uid": "east-west-lateral-mesh",
+          "type": "TIRnet Network Segmentation"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 3,
+      "severity": "Medium",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-DNS-001",
+        "title": "DNSSEC Zone Signing or Resolver Validation Disabled",
+        "desc": "DNS server/zone 'DC01.corp.example.local' lacks DNSSEC signing (False) or validation (None), increasing spoofing risk (CWE-345)."
+      },
+      "resources": [
+        {
+          "uid": "DC01.corp.example.local",
+          "type": "TIRnet Advanced DNS Security"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-DNS-003",
+        "title": "Broadcast Name-Resolution Poisoning Exposure (LLMNR/NBT-NS/mDNS) or DnsAdmins Risk",
+        "desc": "Environment 'DC01.corp.example.local' has legacy broadcast resolution enabled (LLMNR, NBT-NS) or non-Tier-0 DnsAdmins membership (CWE-290)."
+      },
+      "resources": [
+        {
+          "uid": "DC01.corp.example.local",
+          "type": "TIRnet Advanced DNS Security"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 2,
+      "severity": "Low",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-DNS-004",
+        "title": "DNS Response Rate Limiting (RRL) or Analytical Logging Disabled",
+        "desc": "DNS server 'DC01.corp.example.local' lacks Response Rate Limiting (rrl_enabled=False) or analytical query logging (CWE-778)."
+      },
+      "resources": [
+        {
+          "uid": "DC01.corp.example.local",
+          "type": "TIRnet Advanced DNS Security"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-RMGMT-001",
+        "title": "Insecure WinRM Delegation, TrustedHosts Wildcard, or Missing CBT",
+        "desc": "WinRM on 'APP01.corp.example.local' exposes credential theft / relay risks: Wildcard TrustedHosts ('*'); Channel Binding (CBT) not hardened (CWE-287)."
+      },
+      "resources": [
+        {
+          "uid": "APP01.corp.example.local",
+          "type": "TIRnet Remote Management Security"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 4,
+      "severity": "High",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-RMGMT-002",
+        "title": "Unconstrained PowerShell Remoting (No JEA) or Unhardened WMI/DCOM",
+        "desc": "Remote management on 'APP01.corp.example.local' lacks containment: DCOM RPC_C_AUTHN_LEVEL_PKT_INTEGRITY (KB5004442) not enforced (CWE-269)."
+      },
+      "resources": [
+        {
+          "uid": "APP01.corp.example.local",
+          "type": "TIRnet Remote Management Security"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 5,
+      "severity": "Critical",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-DB-001",
+        "title": "MSSQL Database Weak Authentication, OS Execution, or Cleartext Transport",
+        "desc": "Database 'mssql://APP01.corp.example.local:1433' exhibits critical security gaps: TLS transport encryption not enforced; Dangerous OS execution feature enabled (xp_cmdshell / CLR) (CWE-287/CWE-319)."
+      },
+      "resources": [
+        {
+          "uid": "mssql://APP01.corp.example.local:1433",
+          "type": "TIRnet Database & Middleware"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 3,
+      "severity": "Medium",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-DB-003",
+        "title": "MSSQL Database Audit Logging or TDE Encryption Gap",
+        "desc": "Database 'mssql://APP01.corp.example.local:1433' lacks comprehensive audit logging (None) or Transparent Data Encryption (False) (CWE-311/CWE-778)."
+      },
+      "resources": [
+        {
+          "uid": "mssql://APP01.corp.example.local:1433",
+          "type": "TIRnet Database & Middleware"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    },
+    {
+      "class_uid": 2004,
+      "class_name": "Detection Finding",
+      "category_uid": 2,
+      "category_name": "Findings",
+      "time": "2026-12-05T05:24:46.431626+00:00",
+      "severity_id": 5,
+      "severity": "Critical",
+      "status": "Fail",
+      "metadata": {
+        "product": {
+          "name": "TIRtcp",
+          "vendor_name": "StaarkenInfoSec",
+          "version": "1.0.0"
+        }
+      },
+      "finding_info": {
+        "uid": "TIRNET-DB-002",
+        "title": "Unauthenticated or Unencrypted REDIS Cache/Broker Service",
+        "desc": "Broker/cache 'redis://CACHE01.corp.example.local:6379' allows unauthenticated or cleartext access: Unauthenticated or default-credential access permitted; Transport encryption (TLS) or SASL disabled (CWE-306)."
+      },
+      "resources": [
+        {
+          "uid": "redis://CACHE01.corp.example.local:6379",
+          "type": "TIRnet Database & Middleware"
+        }
+      ],
+      "unmapped": {
+        "engagement_id": "ENG-SAMPLE-INFRA01",
+        "client_id": "CLIENT-ACME"
+      }
+    }
+  ]
+}

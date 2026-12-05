@@ -98,8 +98,8 @@ def _http_request(
         raw = ""
         try:
             raw = he.read().decode("utf-8", errors="replace")
-        except Exception:
-            pass
+        except OSError:
+            raw = ""
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         return he.code, {k.lower(): v for k, v in he.headers.items()}, raw, elapsed_ms
 
@@ -659,8 +659,8 @@ def audit_local_http_posture(
                         if isinstance(tok, str) and tok:
                             acct_tokens[uname].append(tok)
                             all_tokens.append(tok)
-                    except Exception:
-                        pass
+                    except (OSError, ValueError, KeyError):
+                        continue
 
         tok_analysis = analyze_token_samples(all_tokens, account_tokens={k: v for k, v in acct_tokens.items() if v})
         if tok_analysis.get("weak"):
@@ -746,8 +746,8 @@ def audit_local_http_posture(
                         remediation="Reject oversized request bodies explicitly with HTTP 413 Payload Too Large.",
                     )
                 )
-        except Exception:
-            pass
+        except (OSError, ValueError):
+            return findings
 
     return findings
 

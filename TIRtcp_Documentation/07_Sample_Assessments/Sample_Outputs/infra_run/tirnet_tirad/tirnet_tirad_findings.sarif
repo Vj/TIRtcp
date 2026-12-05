@@ -1,0 +1,1474 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "TIRtcp-TIRnet-TIRad",
+          "version": "1.0.0",
+          "informationUri": "https://staarken.local/tirtcp",
+          "rules": [
+            {
+              "id": "TIRAD-KRB-001",
+              "name": "TIRADKRB001",
+              "shortDescription": {
+                "text": "Kerberos Account Configuration Meets Baseline"
+              },
+              "help": {
+                "text": "Apply CIS/Microsoft security baseline."
+              },
+              "properties": {
+                "category": "TIRad Kerberos Security",
+                "cwe": "",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.5.17 Authentication Information",
+                    "A.8.5 Secure Authentication"
+                  ],
+                  "cis_v8": [
+                    "5.2 Use Unique Passwords",
+                    "5.4 Restrict Administrator Privileges"
+                  ],
+                  "cis_win_server": [
+                    "2.3.11.4 Configure encryption types allowed for Kerberos (AES128/AES256)"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-02",
+                    "PR.AA-03"
+                  ],
+                  "nist_800_53": [
+                    "IA-5",
+                    "SC-13"
+                  ],
+                  "ms_baseline": [
+                    "Migrate Service Accounts to gMSA, Enforce Pre-Auth, Disable RC4/DES"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRAD-ADCS-001",
+              "name": "TIRADADCS001",
+              "shortDescription": {
+                "text": "ADCS ESC1 \u2014 Vulnerable Certificate Template Permits SAN Specification for Authentication"
+              },
+              "help": {
+                "text": "Disable CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT, require CA Manager Approval, or restrict enrollment ACLs to dedicated Tier-0 groups."
+              },
+              "properties": {
+                "category": "TIRad Certificate Services (ADCS)",
+                "cwe": "CWE-295",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.24 Use of Cryptography",
+                    "A.5.15 Access Control"
+                  ],
+                  "cis_v8": [
+                    "4.1",
+                    "6.8 Define and Maintain Role-Based Access Control"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-05",
+                    "PR.DS-02"
+                  ],
+                  "nist_800_53": [
+                    "IA-5(2)",
+                    "SC-17"
+                  ],
+                  "ms_baseline": [
+                    "Harden ADCS Templates (Disable SAN Supply), CA Flags, and Enable EPA on Web Enrollment"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRAD-ADCS-002",
+              "name": "TIRADADCS002",
+              "shortDescription": {
+                "text": "ADCS ESC2/ESC3 \u2014 Overly Permissive Any-Purpose or Enrollment-Agent Template"
+              },
+              "help": {
+                "text": "Restrict enrollment on Any-Purpose and Enrollment-Agent templates to authorized administrators and require issuance signatures."
+              },
+              "properties": {
+                "category": "TIRad Certificate Services (ADCS)",
+                "cwe": "CWE-269",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.24 Use of Cryptography",
+                    "A.5.15 Access Control"
+                  ],
+                  "cis_v8": [
+                    "4.1",
+                    "6.8 Define and Maintain Role-Based Access Control"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-05",
+                    "PR.DS-02"
+                  ],
+                  "nist_800_53": [
+                    "IA-5(2)",
+                    "SC-17"
+                  ],
+                  "ms_baseline": [
+                    "Harden ADCS Templates (Disable SAN Supply), CA Flags, and Enable EPA on Web Enrollment"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRAD-ADCS-006",
+              "name": "TIRADADCS006",
+              "shortDescription": {
+                "text": "ADCS ESC9/ESC10 \u2014 Weak Certificate Mapping or Missing Security Extension"
+              },
+              "help": {
+                "text": "Remove CT_FLAG_NO_SECURITY_EXTENSION from templates and enforce StrongCertificateBindingEnforcement=2 on all Domain Controllers."
+              },
+              "properties": {
+                "category": "TIRad Certificate Services (ADCS)",
+                "cwe": "CWE-290",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.24 Use of Cryptography",
+                    "A.5.15 Access Control"
+                  ],
+                  "cis_v8": [
+                    "4.1",
+                    "6.8 Define and Maintain Role-Based Access Control"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-05",
+                    "PR.DS-02"
+                  ],
+                  "nist_800_53": [
+                    "IA-5(2)",
+                    "SC-17"
+                  ],
+                  "ms_baseline": [
+                    "Harden ADCS Templates (Disable SAN Supply), CA Flags, and Enable EPA on Web Enrollment"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRAD-ADCS-007",
+              "name": "TIRADADCS007",
+              "shortDescription": {
+                "text": "ADCS ESC11 \u2014 CA RPC Enrollment (ICPR) Allows Unencrypted NTLM Relay"
+              },
+              "help": {
+                "text": "Enable IF_ENFORCEENCRYPTICERTREQUEST via 'certutil -setreg CA\\InterfaceFlags +IF_ENFORCEENCRYPTICERTREQUEST' and restart CertSvc."
+              },
+              "properties": {
+                "category": "TIRad Certificate Services (ADCS)",
+                "cwe": "CWE-319",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.24 Use of Cryptography",
+                    "A.5.15 Access Control"
+                  ],
+                  "cis_v8": [
+                    "4.1",
+                    "6.8 Define and Maintain Role-Based Access Control"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-05",
+                    "PR.DS-02"
+                  ],
+                  "nist_800_53": [
+                    "IA-5(2)",
+                    "SC-17"
+                  ],
+                  "ms_baseline": [
+                    "Harden ADCS Templates (Disable SAN Supply), CA Flags, and Enable EPA on Web Enrollment"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRAD-ADCS-010",
+              "name": "TIRADADCS010",
+              "shortDescription": {
+                "text": "ADCS Cryptographic Algorithm or CA Audit Logging Deficiency"
+              },
+              "help": {
+                "text": "Upgrade CA signing algorithms to SHA-256 with >= 2048-bit RSA/ECDSA keys and enable full CertSvc AuditFilter logging."
+              },
+              "properties": {
+                "category": "TIRad Certificate Services (ADCS)",
+                "cwe": "CWE-327",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.24 Use of Cryptography",
+                    "A.5.15 Access Control"
+                  ],
+                  "cis_v8": [
+                    "4.1",
+                    "6.8 Define and Maintain Role-Based Access Control"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-05",
+                    "PR.DS-02"
+                  ],
+                  "nist_800_53": [
+                    "IA-5(2)",
+                    "SC-17"
+                  ],
+                  "ms_baseline": [
+                    "Harden ADCS Templates (Disable SAN Supply), CA Flags, and Enable EPA on Web Enrollment"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRAD-ENTRA-001",
+              "name": "TIRADENTRA001",
+              "shortDescription": {
+                "text": "Hybrid Seamless SSO (AZUREADSSOACC) Stale Key or Weak MFA Posture"
+              },
+              "help": {
+                "text": "Rotate the AZUREADSSOACC computer account Kerberos decryption key every 30 days and enforce MFA via Conditional Access."
+              },
+              "properties": {
+                "category": "TIRad Entra & Hybrid Identity",
+                "cwe": "CWE-324",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.5.16 Identity Management",
+                    "A.8.5 Secure Authentication"
+                  ],
+                  "cis_v8": [
+                    "6.3 Require MFA for Externally Exposed Applications",
+                    "6.5 Require MFA for Administrative Access"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-01",
+                    "PR.AA-03"
+                  ],
+                  "nist_800_53": [
+                    "IA-2(1)",
+                    "AC-2"
+                  ],
+                  "ms_baseline": [
+                    "Harden Entra Connect Tier-0 Isolation, Rotate AZUREADSSOACC Keys, Enforce Phishing-Resistant MFA"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRAD-ENTRA-003",
+              "name": "TIRADENTRA003",
+              "shortDescription": {
+                "text": "Entra ID Conditional Access Allows Legacy Auth or Lacks Privileged MFA"
+              },
+              "help": {
+                "text": "Block legacy authentication protocols via Conditional Access and enforce phishing-resistant MFA for all Entra ID and hybrid administrative roles."
+              },
+              "properties": {
+                "category": "TIRad Entra & Hybrid Identity",
+                "cwe": "CWE-306",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.5.16 Identity Management",
+                    "A.8.5 Secure Authentication"
+                  ],
+                  "cis_v8": [
+                    "6.3 Require MFA for Externally Exposed Applications",
+                    "6.5 Require MFA for Administrative Access"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-01",
+                    "PR.AA-03"
+                  ],
+                  "nist_800_53": [
+                    "IA-2(1)",
+                    "AC-2"
+                  ],
+                  "ms_baseline": [
+                    "Harden Entra Connect Tier-0 Isolation, Rotate AZUREADSSOACC Keys, Enforce Phishing-Resistant MFA"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRAD-LIFE-001",
+              "name": "TIRADLIFE001",
+              "shortDescription": {
+                "text": "Active Accounts Belonging to Terminated or Offboarded Identities"
+              },
+              "help": {
+                "text": "Automate immediate account disablement and token revocation upon HR termination/offboarding events."
+              },
+              "properties": {
+                "category": "TIRad Identity Lifecycle",
+                "cwe": "CWE-284",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.5.16 Identity Management",
+                    "A.5.18 Access Rights"
+                  ],
+                  "cis_v8": [
+                    "5.3 Disable Dormant Accounts",
+                    "6.2 Establish an Access Revoking Process"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-01",
+                    "PR.AA-05"
+                  ],
+                  "nist_800_53": [
+                    "AC-2(3)",
+                    "IA-4"
+                  ],
+                  "ms_baseline": [
+                    "Automate Joiner/Mover/Leaver Deprovisioning, Migrate Services to gMSA, Clear Orphaned AdminCount"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRAD-LIFE-002",
+              "name": "TIRADLIFE002",
+              "shortDescription": {
+                "text": "Enabled Accounts with Non-Expiring or Stale Passwords (>365 Days)"
+              },
+              "help": {
+                "text": "Clear DONT_EXPIRE_PASSWORD on standard accounts, migrate services to gMSA, and enforce MFA + compromised-password protection."
+              },
+              "properties": {
+                "category": "TIRad Identity Lifecycle",
+                "cwe": "CWE-262",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.5.16 Identity Management",
+                    "A.5.18 Access Rights"
+                  ],
+                  "cis_v8": [
+                    "5.3 Disable Dormant Accounts",
+                    "6.2 Establish an Access Revoking Process"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-01",
+                    "PR.AA-05"
+                  ],
+                  "nist_800_53": [
+                    "AC-2(3)",
+                    "IA-4"
+                  ],
+                  "ms_baseline": [
+                    "Automate Joiner/Mover/Leaver Deprovisioning, Migrate Services to gMSA, Clear Orphaned AdminCount"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRAD-LIFE-003",
+              "name": "TIRADLIFE003",
+              "shortDescription": {
+                "text": "Orphaned AdminCount=1 Accounts or Unmanaged Non-gMSA Service Accounts"
+              },
+              "help": {
+                "text": "Reset ACL inheritance and clear adminCount on former privileged accounts; migrate service accounts to gMSAs with assigned owners."
+              },
+              "properties": {
+                "category": "TIRad Identity Lifecycle",
+                "cwe": "CWE-269",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.5.16 Identity Management",
+                    "A.5.18 Access Rights"
+                  ],
+                  "cis_v8": [
+                    "5.3 Disable Dormant Accounts",
+                    "6.2 Establish an Access Revoking Process"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-01",
+                    "PR.AA-05"
+                  ],
+                  "nist_800_53": [
+                    "AC-2(3)",
+                    "IA-4"
+                  ],
+                  "ms_baseline": [
+                    "Automate Joiner/Mover/Leaver Deprovisioning, Migrate Services to gMSA, Clear Orphaned AdminCount"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRAD-ACL-001",
+              "name": "TIRADACL001",
+              "shortDescription": {
+                "text": "Active Directory ACL Posture Meets Baseline"
+              },
+              "help": {
+                "text": "Apply CIS/Microsoft security baseline."
+              },
+              "properties": {
+                "category": "TIRad ACL & Privilege",
+                "cwe": "",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.5.15 Access Control",
+                    "A.8.2 Privileged Access Rights"
+                  ],
+                  "cis_v8": [
+                    "5.4",
+                    "6.8 Define and Maintain Role-Based Access Control"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-05"
+                  ],
+                  "nist_800_53": [
+                    "AC-3",
+                    "AC-6"
+                  ],
+                  "ms_baseline": [
+                    "Restrict Active Directory Object ACLs (GenericAll/WriteDACL/WriteOwner/ResetPwd)"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-DISC-001",
+              "name": "TIRNETDISC001",
+              "shortDescription": {
+                "text": "Internal Network Asset & Service Discovery Inventory"
+              },
+              "help": {
+                "text": "Verify all discovered services and Domain Controllers against the approved enterprise asset inventory."
+              },
+              "properties": {
+                "category": "TIRnet Internal Discovery",
+                "cwe": "",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.5.9 Inventory of Information and Other Associated Assets"
+                  ],
+                  "cis_v8": [
+                    "1.1 Establish and Maintain Detailed Enterprise Asset Inventory"
+                  ],
+                  "nist_csf_2": [
+                    "ID.AM-01",
+                    "ID.AM-02"
+                  ],
+                  "nist_800_53": [
+                    "CM-8"
+                  ],
+                  "ms_baseline": [
+                    "Windows Infrastructure Asset Classification"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-SMB-000",
+              "name": "TIRNETSMB000",
+              "shortDescription": {
+                "text": "SMB Service Unreachable During Assessment"
+              },
+              "help": {
+                "text": "Apply CIS/Microsoft security baseline."
+              },
+              "properties": {
+                "category": "TIRnet SMB Security",
+                "cwe": "",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.20 Network Security",
+                    "A.8.24 Use of Cryptography"
+                  ],
+                  "cis_v8": [
+                    "4.1 Establish and Maintain a Secure Configuration Process"
+                  ],
+                  "cis_win_server": [
+                    "2.3.9.2 Microsoft network server: Digitally sign communications (always)"
+                  ],
+                  "nist_csf_2": [
+                    "PR.DS-02",
+                    "PR.IR-01"
+                  ],
+                  "nist_800_53": [
+                    "SC-8",
+                    "IA-3"
+                  ],
+                  "ms_baseline": [
+                    "Require SMB Signing on Clients and Servers"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-NTLM-002",
+              "name": "TIRNETNTLM002",
+              "shortDescription": {
+                "text": "No NTLM Relay Exposure Conditions Detected"
+              },
+              "help": {
+                "text": "Apply CIS/Microsoft security baseline."
+              },
+              "properties": {
+                "category": "TIRnet NTLM & Relay Posture",
+                "cwe": "",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.5 Secure Authentication",
+                    "A.8.20 Network Security"
+                  ],
+                  "cis_v8": [
+                    "4.1",
+                    "6.2"
+                  ],
+                  "cis_win_server": [
+                    "2.3.11.7 Network security: LAN Manager authentication level (Send NTLMv2 response only. Refuse LM & NTLM)"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-03",
+                    "PR.IR-01"
+                  ],
+                  "nist_800_53": [
+                    "IA-2",
+                    "SC-8"
+                  ],
+                  "ms_baseline": [
+                    "Enforce NTLMv2 Only, SMB Signing, LDAP Signing, and EPA/CBT"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-WIN-001",
+              "name": "TIRNETWIN001",
+              "shortDescription": {
+                "text": "Weak Windows Credential Protection (LSASS PPL / Credential Guard / WDigest)"
+              },
+              "help": {
+                "text": "Enable LSA Protection (RunAsPPL=1), Credential Guard, disable WDigest UseLogonCredential, and set CachedLogonsCount <= 2."
+              },
+              "properties": {
+                "category": "TIRnet Windows Endpoint Baseline",
+                "cwe": "CWE-522",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.7 Protection Against Malware",
+                    "A.8.9 Configuration Management"
+                  ],
+                  "cis_v8": [
+                    "4.1",
+                    "10.1 Deploy and Maintain Anti-Malware Software"
+                  ],
+                  "cis_win_server": [
+                    "18.9.47 Windows Defender",
+                    "18.4.1 Credential Guard / LSA Protection"
+                  ],
+                  "nist_csf_2": [
+                    "PR.PS-01",
+                    "PR.DS-01"
+                  ],
+                  "nist_800_53": [
+                    "CM-6",
+                    "SC-28",
+                    "SI-3"
+                  ],
+                  "ms_baseline": [
+                    "Enable LSASS RunAsPPL, Credential Guard, ASR, BitLocker, LAPS, WDAC, and ScriptBlock Logging"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-WIN-003",
+              "name": "TIRNETWIN003",
+              "shortDescription": {
+                "text": "Missing LAPS or Application Allowlisting (AppLocker / WDAC)"
+              },
+              "help": {
+                "text": "Deploy Windows LAPS to randomize local Administrator credentials and enforce WDAC or AppLocker allowlists."
+              },
+              "properties": {
+                "category": "TIRnet Windows Endpoint Baseline",
+                "cwe": "CWE-284",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.7 Protection Against Malware",
+                    "A.8.9 Configuration Management"
+                  ],
+                  "cis_v8": [
+                    "4.1",
+                    "10.1 Deploy and Maintain Anti-Malware Software"
+                  ],
+                  "cis_win_server": [
+                    "18.9.47 Windows Defender",
+                    "18.4.1 Credential Guard / LSA Protection"
+                  ],
+                  "nist_csf_2": [
+                    "PR.PS-01",
+                    "PR.DS-01"
+                  ],
+                  "nist_800_53": [
+                    "CM-6",
+                    "SC-28",
+                    "SI-3"
+                  ],
+                  "ms_baseline": [
+                    "Enable LSASS RunAsPPL, Credential Guard, ASR, BitLocker, LAPS, WDAC, and ScriptBlock Logging"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-SEG-001",
+              "name": "TIRNETSEG001",
+              "shortDescription": {
+                "text": "Missing Tier-0 / Domain Controller Network Segmentation Boundary"
+              },
+              "help": {
+                "text": "Isolate Domain Controllers and Tier-0 servers into a restricted management VLAN allowing administrative ports strictly from Privileged Access Workstations (PAWs)."
+              },
+              "properties": {
+                "category": "TIRnet Network Segmentation",
+                "cwe": "CWE-284",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.22 Segregation of Networks"
+                  ],
+                  "cis_v8": [
+                    "12.2 Establish and Maintain a Secure Network Architecture"
+                  ],
+                  "nist_csf_2": [
+                    "PR.IR-01"
+                  ],
+                  "nist_800_53": [
+                    "SC-7"
+                  ],
+                  "ms_baseline": [
+                    "Enforce Tier-0/DC Network Isolation and East-West Micro-Segmentation"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-SEG-002",
+              "name": "TIRNETSEG002",
+              "shortDescription": {
+                "text": "Unrestricted East-West Lateral Movement Surface Between Endpoints"
+              },
+              "help": {
+                "text": "Block peer-to-peer SMB (445), RDP (3389), WMI/RPC (135), and WinRM (5985) between workstations using Windows Firewall and VLAN/PVLAN ACLs."
+              },
+              "properties": {
+                "category": "TIRnet Network Segmentation",
+                "cwe": "CWE-284",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.22 Segregation of Networks"
+                  ],
+                  "cis_v8": [
+                    "12.2 Establish and Maintain a Secure Network Architecture"
+                  ],
+                  "nist_csf_2": [
+                    "PR.IR-01"
+                  ],
+                  "nist_800_53": [
+                    "SC-7"
+                  ],
+                  "ms_baseline": [
+                    "Enforce Tier-0/DC Network Isolation and East-West Micro-Segmentation"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-DNS-001",
+              "name": "TIRNETDNS001",
+              "shortDescription": {
+                "text": "DNSSEC Zone Signing or Resolver Validation Disabled"
+              },
+              "help": {
+                "text": "Enable DNSSEC validation on internal recursive resolvers and sign authoritative internal/external zones."
+              },
+              "properties": {
+                "category": "TIRnet Advanced DNS Security",
+                "cwe": "CWE-345",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.20 Network Security"
+                  ],
+                  "cis_v8": [
+                    "4.9 Configure Trusted DNS Servers on Enterprise Assets"
+                  ],
+                  "nist_csf_2": [
+                    "PR.IR-01",
+                    "DE.CM-01"
+                  ],
+                  "nist_800_53": [
+                    "SC-20",
+                    "SC-21"
+                  ],
+                  "ms_baseline": [
+                    "Enable DNSSEC, Secure-Only Dynamic DNS/ADIDNS, Disable LLMNR/NBT-NS/mDNS"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-DNS-003",
+              "name": "TIRNETDNS003",
+              "shortDescription": {
+                "text": "Broadcast Name-Resolution Poisoning Exposure (LLMNR/NBT-NS/mDNS) or DnsAdmins Risk"
+              },
+              "help": {
+                "text": "Disable LLMNR, NBT-NS, and mDNS via GPO/DHCP, block WPAD abuse, and treat DnsAdmins as a Tier-0 group."
+              },
+              "properties": {
+                "category": "TIRnet Advanced DNS Security",
+                "cwe": "CWE-290",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.20 Network Security"
+                  ],
+                  "cis_v8": [
+                    "4.9 Configure Trusted DNS Servers on Enterprise Assets"
+                  ],
+                  "nist_csf_2": [
+                    "PR.IR-01",
+                    "DE.CM-01"
+                  ],
+                  "nist_800_53": [
+                    "SC-20",
+                    "SC-21"
+                  ],
+                  "ms_baseline": [
+                    "Enable DNSSEC, Secure-Only Dynamic DNS/ADIDNS, Disable LLMNR/NBT-NS/mDNS"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-DNS-004",
+              "name": "TIRNETDNS004",
+              "shortDescription": {
+                "text": "DNS Response Rate Limiting (RRL) or Analytical Logging Disabled"
+              },
+              "help": {
+                "text": "Enable DNS Response Rate Limiting (Set-DnsServerResponseRateLimiting) and forward DNS Analytical/Audit logs to SIEM."
+              },
+              "properties": {
+                "category": "TIRnet Advanced DNS Security",
+                "cwe": "CWE-778",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.20 Network Security"
+                  ],
+                  "cis_v8": [
+                    "4.9 Configure Trusted DNS Servers on Enterprise Assets"
+                  ],
+                  "nist_csf_2": [
+                    "PR.IR-01",
+                    "DE.CM-01"
+                  ],
+                  "nist_800_53": [
+                    "SC-20",
+                    "SC-21"
+                  ],
+                  "ms_baseline": [
+                    "Enable DNSSEC, Secure-Only Dynamic DNS/ADIDNS, Disable LLMNR/NBT-NS/mDNS"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-RMGMT-001",
+              "name": "TIRNETRMGMT001",
+              "shortDescription": {
+                "text": "Insecure WinRM Delegation, TrustedHosts Wildcard, or Missing CBT"
+              },
+              "help": {
+                "text": "Disable CredSSP/Digest on WinRM, clear wildcard TrustedHosts, enforce HTTPS with Kerberos, and require Strict CBT."
+              },
+              "properties": {
+                "category": "TIRnet Remote Management Security",
+                "cwe": "CWE-287",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.20 Network Security",
+                    "A.8.5 Secure Authentication"
+                  ],
+                  "cis_v8": [
+                    "4.8 Uninstall or Disable Unnecessary Services"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-03",
+                    "PR.PS-01"
+                  ],
+                  "nist_800_53": [
+                    "AC-17",
+                    "CM-7"
+                  ],
+                  "ms_baseline": [
+                    "Enforce WinRM HTTPS/Kerberos/CBT, JEA Constrained Endpoints, DCOM Integrity, and RDP Credential Guard"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-RMGMT-002",
+              "name": "TIRNETRMGMT002",
+              "shortDescription": {
+                "text": "Unconstrained PowerShell Remoting (No JEA) or Unhardened WMI/DCOM"
+              },
+              "help": {
+                "text": "Enforce Just Enough Administration (JEA) constrained PowerShell endpoints and RequireIntegrityActivationAuthenticationLevel=1 for DCOM."
+              },
+              "properties": {
+                "category": "TIRnet Remote Management Security",
+                "cwe": "CWE-269",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.20 Network Security",
+                    "A.8.5 Secure Authentication"
+                  ],
+                  "cis_v8": [
+                    "4.8 Uninstall or Disable Unnecessary Services"
+                  ],
+                  "nist_csf_2": [
+                    "PR.AA-03",
+                    "PR.PS-01"
+                  ],
+                  "nist_800_53": [
+                    "AC-17",
+                    "CM-7"
+                  ],
+                  "ms_baseline": [
+                    "Enforce WinRM HTTPS/Kerberos/CBT, JEA Constrained Endpoints, DCOM Integrity, and RDP Credential Guard"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-DB-001",
+              "name": "TIRNETDB001",
+              "shortDescription": {
+                "text": "MSSQL Database Weak Authentication, OS Execution, or Cleartext Transport"
+              },
+              "help": {
+                "text": "Enforce TLS 1.2+, disable xp_cmdshell/CLR and trust authentication, remove default credentials, and restrict remote superuser logins."
+              },
+              "properties": {
+                "category": "TIRnet Database & Middleware",
+                "cwe": "CWE-287",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.24 Use of Cryptography",
+                    "A.5.15 Access Control"
+                  ],
+                  "cis_v8": [
+                    "3.10 Encrypt Sensitive Data in Transit",
+                    "3.11 Encrypt Sensitive Data at Rest"
+                  ],
+                  "nist_csf_2": [
+                    "PR.DS-01",
+                    "PR.DS-02"
+                  ],
+                  "nist_800_53": [
+                    "SC-8",
+                    "SC-28",
+                    "AU-2"
+                  ],
+                  "ms_baseline": [
+                    "Enforce Database TLS & TDE, Disable xp_cmdshell/Trust Auth, Require Broker Auth/SASL"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-DB-003",
+              "name": "TIRNETDB003",
+              "shortDescription": {
+                "text": "MSSQL Database Audit Logging or TDE Encryption Gap"
+              },
+              "help": {
+                "text": "Enable database audit logging forwarded to SIEM and enable Transparent Data Encryption (TDE) for data-at-rest protection."
+              },
+              "properties": {
+                "category": "TIRnet Database & Middleware",
+                "cwe": "CWE-311",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.24 Use of Cryptography",
+                    "A.5.15 Access Control"
+                  ],
+                  "cis_v8": [
+                    "3.10 Encrypt Sensitive Data in Transit",
+                    "3.11 Encrypt Sensitive Data at Rest"
+                  ],
+                  "nist_csf_2": [
+                    "PR.DS-01",
+                    "PR.DS-02"
+                  ],
+                  "nist_800_53": [
+                    "SC-8",
+                    "SC-28",
+                    "AU-2"
+                  ],
+                  "ms_baseline": [
+                    "Enforce Database TLS & TDE, Disable xp_cmdshell/Trust Auth, Require Broker Auth/SASL"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "TIRNET-DB-002",
+              "name": "TIRNETDB002",
+              "shortDescription": {
+                "text": "Unauthenticated or Unencrypted REDIS Cache/Broker Service"
+              },
+              "help": {
+                "text": "Require strong authentication/ACLs and TLS on REDIS, disable guest remote logins, and bind to isolated backend subnets."
+              },
+              "properties": {
+                "category": "TIRnet Database & Middleware",
+                "cwe": "CWE-306",
+                "compliance_frameworks": {
+                  "iso_27001_2022": [
+                    "A.8.24 Use of Cryptography",
+                    "A.5.15 Access Control"
+                  ],
+                  "cis_v8": [
+                    "3.10 Encrypt Sensitive Data in Transit",
+                    "3.11 Encrypt Sensitive Data at Rest"
+                  ],
+                  "nist_csf_2": [
+                    "PR.DS-01",
+                    "PR.DS-02"
+                  ],
+                  "nist_800_53": [
+                    "SC-8",
+                    "SC-28",
+                    "AU-2"
+                  ],
+                  "ms_baseline": [
+                    "Enforce Database TLS & TDE, Disable xp_cmdshell/Trust Auth, Require Broker Auth/SASL"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "ENG-SAMPLE-INFRA01/tirnet-tirad"
+      },
+      "results": [
+        {
+          "ruleId": "TIRAD-ADCS-001",
+          "level": "error",
+          "message": {
+            "text": "1 published certificate template(s) in 'corp.example.local' allow low-privileged enrollment with Enrollee Supplies Subject (SAN) and authentication EKU without manager approval (CWE-295/ESC1)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "Critical",
+            "status": "Fail",
+            "cvss": 9.3,
+            "cwe": "CWE-295"
+          }
+        },
+        {
+          "ruleId": "TIRAD-ADCS-002",
+          "level": "error",
+          "message": {
+            "text": "1 published template(s) grant low-privileged users Any-Purpose or Certificate Request Agent EKUs without approval (ESC2/ESC3)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 8.4,
+            "cwe": "CWE-269"
+          }
+        },
+        {
+          "ruleId": "TIRAD-ADCS-006",
+          "level": "error",
+          "message": {
+            "text": "1 template/DC mapping configuration(s) lack strong SID certificate binding (ESC9/ESC10, CWE-290)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 8.4,
+            "cwe": "CWE-290"
+          }
+        },
+        {
+          "ruleId": "TIRAD-ADCS-007",
+          "level": "error",
+          "message": {
+            "text": "1 Enterprise CA(s) do not enforce IF_ENFORCEENCRYPTICERTREQUEST on ICPR RPC interfaces (ESC11, CWE-319)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 8.1,
+            "cwe": "CWE-319"
+          }
+        },
+        {
+          "ruleId": "TIRAD-ADCS-010",
+          "level": "warning",
+          "message": {
+            "text": "1 CA(s) use legacy SHA-1 / <2048-bit keys or lack CA audit logging (AuditFilter)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "Medium",
+            "status": "Fail",
+            "cvss": 5.8,
+            "cwe": "CWE-327"
+          }
+        },
+        {
+          "ruleId": "TIRAD-ENTRA-001",
+          "level": "error",
+          "message": {
+            "text": "Seamless SSO on 'corp.onmicrosoft.com' has AZUREADSSOACC Kerberos key age of 145 day(s) or Password Hash Sync without mandatory MFA, raising Silver Ticket / credential replay risk (CWE-324)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corp.onmicrosoft.com"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 8.0,
+            "cwe": "CWE-324"
+          }
+        },
+        {
+          "ruleId": "TIRAD-ENTRA-003",
+          "level": "error",
+          "message": {
+            "text": "Tenant 'corp.onmicrosoft.com' permits legacy authentication (True) or lacks enforced phishing-resistant MFA for privileged roles (False) (CWE-306/CWE-287)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corp.onmicrosoft.com"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 7.8,
+            "cwe": "CWE-306"
+          }
+        },
+        {
+          "ruleId": "TIRAD-LIFE-001",
+          "level": "error",
+          "message": {
+            "text": "1 enabled account(s) in 'corp.example.local' remain active despite terminated/offboarded HR status (CWE-284)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 8.0,
+            "cwe": "CWE-284"
+          }
+        },
+        {
+          "ruleId": "TIRAD-LIFE-002",
+          "level": "warning",
+          "message": {
+            "text": "1 enabled user/non-gMSA account(s) in 'corp.example.local' use PasswordNeverExpires or stale passwords > 365 days (CWE-262)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "Medium",
+            "status": "Fail",
+            "cvss": 5.9,
+            "cwe": "CWE-262"
+          }
+        },
+        {
+          "ruleId": "TIRAD-LIFE-003",
+          "level": "error",
+          "message": {
+            "text": "Detected 1 orphaned adminCount=1 account(s) retaining AdminSDHolder ACLs and 0 unmanaged/stale non-gMSA service account(s) in 'corp.example.local' (CWE-269)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 7.5,
+            "cwe": "CWE-269"
+          }
+        },
+        {
+          "ruleId": "TIRNET-WIN-001",
+          "level": "error",
+          "message": {
+            "text": "Host 'WS040.corp.example.local' exposes memory credential extraction risks: LSASS RunAsPPL disabled; Credential Guard disabled (CWE-522)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "WS040.corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 7.8,
+            "cwe": "CWE-522"
+          }
+        },
+        {
+          "ruleId": "TIRNET-WIN-003",
+          "level": "error",
+          "message": {
+            "text": "Host 'WS040.corp.example.local' has local lateral-movement / execution gaps: Windows LAPS not enabled (CWE-284)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "WS040.corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 7.4,
+            "cwe": "CWE-284"
+          }
+        },
+        {
+          "ruleId": "TIRNET-SEG-001",
+          "level": "error",
+          "message": {
+            "text": "1 untrusted/workstation zone(s) have direct reachability to Tier-0/DC administrative ports (CWE-284)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network-segmentation"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "Critical",
+            "status": "Fail",
+            "cvss": 9.0,
+            "cwe": "CWE-284"
+          }
+        },
+        {
+          "ruleId": "TIRNET-SEG-002",
+          "level": "error",
+          "message": {
+            "text": "Detected 1 endpoint(s) with peer-to-peer lateral movement ports (SMB/RDP/WinRM/RPC) exposed without micro-segmentation (CWE-284)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "east-west-lateral-mesh"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 8.0,
+            "cwe": "CWE-284"
+          }
+        },
+        {
+          "ruleId": "TIRNET-DNS-001",
+          "level": "warning",
+          "message": {
+            "text": "DNS server/zone 'DC01.corp.example.local' lacks DNSSEC signing (False) or validation (None), increasing spoofing risk (CWE-345)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "DC01.corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "Medium",
+            "status": "Fail",
+            "cvss": 5.9,
+            "cwe": "CWE-345"
+          }
+        },
+        {
+          "ruleId": "TIRNET-DNS-003",
+          "level": "error",
+          "message": {
+            "text": "Environment 'DC01.corp.example.local' has legacy broadcast resolution enabled (LLMNR, NBT-NS) or non-Tier-0 DnsAdmins membership (CWE-290)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "DC01.corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 8.0,
+            "cwe": "CWE-290"
+          }
+        },
+        {
+          "ruleId": "TIRNET-DNS-004",
+          "level": "note",
+          "message": {
+            "text": "DNS server 'DC01.corp.example.local' lacks Response Rate Limiting (rrl_enabled=False) or analytical query logging (CWE-778)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "DC01.corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "Low",
+            "status": "Fail",
+            "cvss": 4.3,
+            "cwe": "CWE-778"
+          }
+        },
+        {
+          "ruleId": "TIRNET-RMGMT-001",
+          "level": "error",
+          "message": {
+            "text": "WinRM on 'APP01.corp.example.local' exposes credential theft / relay risks: Wildcard TrustedHosts ('*'); Channel Binding (CBT) not hardened (CWE-287)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "APP01.corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 7.8,
+            "cwe": "CWE-287"
+          }
+        },
+        {
+          "ruleId": "TIRNET-RMGMT-002",
+          "level": "error",
+          "message": {
+            "text": "Remote management on 'APP01.corp.example.local' lacks containment: DCOM RPC_C_AUTHN_LEVEL_PKT_INTEGRITY (KB5004442) not enforced (CWE-269)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "APP01.corp.example.local"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "High",
+            "status": "Fail",
+            "cvss": 7.5,
+            "cwe": "CWE-269"
+          }
+        },
+        {
+          "ruleId": "TIRNET-DB-001",
+          "level": "error",
+          "message": {
+            "text": "Database 'mssql://APP01.corp.example.local:1433' exhibits critical security gaps: TLS transport encryption not enforced; Dangerous OS execution feature enabled (xp_cmdshell / CLR) (CWE-287/CWE-319)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mssql://APP01.corp.example.local:1433"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "Critical",
+            "status": "Fail",
+            "cvss": 9.0,
+            "cwe": "CWE-287"
+          }
+        },
+        {
+          "ruleId": "TIRNET-DB-003",
+          "level": "warning",
+          "message": {
+            "text": "Database 'mssql://APP01.corp.example.local:1433' lacks comprehensive audit logging (None) or Transparent Data Encryption (False) (CWE-311/CWE-778)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mssql://APP01.corp.example.local:1433"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "Medium",
+            "status": "Fail",
+            "cvss": 5.5,
+            "cwe": "CWE-311"
+          }
+        },
+        {
+          "ruleId": "TIRNET-DB-002",
+          "level": "error",
+          "message": {
+            "text": "Broker/cache 'redis://CACHE01.corp.example.local:6379' allows unauthenticated or cleartext access: Unauthenticated or default-credential access permitted; Transport encryption (TLS) or SASL disabled (CWE-306)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "redis://CACHE01.corp.example.local:6379"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "engagement_id": "ENG-SAMPLE-INFRA01",
+            "severity": "Critical",
+            "status": "Fail",
+            "cvss": 7.5,
+            "cwe": "CWE-306"
+          }
+        }
+      ]
+    }
+  ]
+}

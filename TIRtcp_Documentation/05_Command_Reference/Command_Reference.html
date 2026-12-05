@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIRtcp v1.0.0 — Command Reference Guide</title>
+<style>
+:root { --navy:#0f2942; --teal:#0284c7; --bg:#f8fafc; --card:#ffffff; --border:#e2e8f0; --text:#1e293b; --muted:#475569; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); line-height: 1.58; }
+.layout { display: grid; grid-template-columns: 290px 1fr; min-height: 100vh; }
+aside.sidebar { background: var(--navy); color: #e2e8f0; padding: 20px 16px; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid #1e3a5f; }
+aside h2 { margin: 0 0 4px 0; font-size: 18px; color: #38bdf8; }
+.ver-pill { display:inline-block; background:#0284c7; color:#fff; font-size:11px; padding:2px 8px; border-radius:999px; margin-bottom:14px; font-weight:600; }
+.search-box { width:100%; padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0b1c2e; color:#fff; margin-bottom:14px; font-size:13px; }
+nav.toc a { display:block; color:#cbd5e1; text-decoration:none; padding:5px 8px; border-radius:5px; font-size:13px; margin-bottom:2px; }
+nav.toc a:hover { background:#1e3a5f; color:#fff; }
+.ext-links { margin-top: 18px; padding-top: 12px; border-top: 1px solid #1e3a5f; font-size: 12px; }
+.ext-links a { color: #7dd3fc; display:block; margin: 4px 0; text-decoration: none; }
+main { padding: 30px 42px; max-width: 1100px; }
+section.chapter { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 26px 30px; margin-bottom: 24px; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
+h1 { color: var(--navy); border-bottom: 3px solid var(--teal); padding-bottom: 8px; margin-top: 0; font-size: 24px; }
+h2 { color: var(--navy); margin-top: 24px; border-bottom: 1px solid var(--border); padding-bottom: 5px; font-size: 19px; }
+h3 { color: #0369a1; margin-top: 18px; font-size: 16px; }
+h4 { color: #334155; margin-top: 14px; font-size: 14.5px; }
+.tbl-wrap { overflow-x: auto; margin: 12px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #0f2942; color: #fff; text-align: left; padding: 8px 10px; }
+td { padding: 7px 10px; border: 1px solid var(--border); vertical-align: top; }
+tr:nth-child(even) td { background: #f8fafc; }
+.code-wrap { margin: 12px 0; border-radius: 8px; overflow: hidden; border: 1px solid #1e293b; background: #0f172a; }
+.code-bar { display:flex; justify-content:space-between; align-items:center; background:#1e293b; color:#94a3b8; font-size:11px; padding:4px 12px; font-family: Consolas, monospace; }
+.copy-btn { background:#0284c7; color:#fff; border:none; border-radius:4px; padding:2px 9px; font-size:11px; cursor:pointer; }
+.copy-btn:hover { background:#0369a1; }
+pre { margin:0; padding:12px 14px; color:#e2e8f0; font-family: 'Cascadia Code', Consolas, monospace; font-size: 12.2px; overflow-x:auto; white-space: pre-wrap; word-break: break-word; }
+code { background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 90%; border: 1px solid #e2e8f0; }
+pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+.callout { background: #eff6ff; border-left: 4px solid var(--teal); padding: 11px 14px; border-radius: 4px; margin: 12px 0; font-size: 13.5px; }
+figure.shot { margin: 14px 0; padding: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; text-align: center; page-break-inside: avoid; }
+figure.shot img { max-width: 100%; height: auto; border-radius: 4px; border: 1px solid #cbd5e1; }
+figure.shot figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); font-style: italic; }
+details.faq { border: 1px solid var(--border); border-radius: 7px; padding: 10px 14px; margin: 10px 0; background: #f8fafc; }
+details.faq summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+.b-pass { background:#dcfce7; color:#166534; } .b-fail { background:#fee2e2; color:#991b1b; }
+.b-warn { background:#fef3c7; color:#92400e; } .b-info { background:#dbeafe; color:#1e40af; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } aside.sidebar { position: static; height: auto; } }
+@media print { aside.sidebar, .copy-btn { display: none !important; } .layout { display: block; } main { padding: 0; max-width: 100%; } section.chapter { border: none; box-shadow: none; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>TIRtcp Docs</h2>
+    <div class="ver-pill">Version 1.0.0 (Engine 4.5.0)</div>
+    <input class="search-box" type="search" placeholder="Search commands, errors, modules..." oninput="filterDocs(this.value)">
+    <nav class="toc"><a href="#cmd">Command Catalog</a></nav>
+    <div class="ext-links"><strong>Related Guides</strong><a href="../01_User_Manual/TIRtcp_User_Manual.html">User Manual</a></div>
+  </aside>
+  <main>
+    <section class="chapter">
+      <h1>TIRtcp v1.0.0 — Command Reference Guide</h1>
+      <p><strong>All CLI Flags, Valid Combinations &amp; Real Error Fixes</strong> &bull; Offline-First Operational Documentation &bull; Revision 1.0.0</p>
+    </section>
+    <section class="chapter" id="cmd"><h1 id="tirtcp-v1-0-0-complete-command-execution-reference">TIRtcp v1.0.0 — Complete Command Execution Reference</h1>
+<p><strong>Executable Options:</strong> Either <code>.\dist\TIRtcp_win64\tirtcp.exe</code> (standalone Windows binary) OR <code>.\.venv\Scripts\python.exe -m analyzer.tirtcp</code> (Python source execution).</p>
+<hr>
+<h2 id="1-anatomy-of-a-standard-tirtcp-command-section-7-walkthrough">1. Anatomy of a Standard TIRtcp Command (Section 7 Walkthrough)</h2>
+<p><strong>Example Command (Tested on Windows 10/11 PowerShell):</strong></p>
+<div class="code-wrap"><div class="code-bar"><span>powershell</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code>python -m analyzer.tirtcp --target .\app\Client.exe --compliance bfsi --sbom --pdf --output .\reports\eng01</code></pre></div>
+<p><strong>Parameter-by-Parameter Explanation:</strong></p>
+<ul><li><code>python</code> — Executes the active Python interpreter (<code>.venv\Scripts\python.exe</code> when activated).</li><li><code>-m</code> — Tells Python to execute an installed library module rather than a script path.</li><li><code>analyzer.tirtcp</code> — Core TIRtcp assessment orchestrator module (<code>tirtcp.exe</code> wraps this directly).</li><li><code>--target</code> — <strong>(Mandatory unless running standalone maintenance flags)</strong> Path to a binary (<code>.exe</code>/<code>.dll</code>/<code>.asar</code>/<code>.apk</code>), application install directory, or target scope file (<code>scope.txt</code>).</li><li><code>--compliance</code> — Selects compliance framework mapping: <code>general</code> (default: CWE, ASVS, MASVS, DPDP, CERT-In) or <code>bfsi</code> (adds PCI DSS v4.0.1 and RBI Digital Payment Security Controls).</li><li><code>--sbom</code> — Exports a CycloneDX 1.5 JSON Software Bill of Materials (<code>*_sbom.cdx.json</code>) alongside findings.</li><li><code>--pdf</code> — Generates a print-ready PDF report alongside HTML/JSON/SARIF (uses WeasyPrint).</li><li><code>--output</code> — Sets output folder path (default: <code>.\reports</code>).</li></ul>
+<hr>
+<h2 id="2-complete-parameter-catalog">2. Complete Parameter Catalog</h2>
+<h3 id="a-core-scope-guardrails">A. Core &amp; Scope Guardrails</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Flag</th><th>Values / Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>--target</code></td><td>Path</td><td><em>Mandatory for scans</em></td><td>Target thick-client file/directory or scope file (<code>scope.txt</code>).</td></tr><tr><td><code>--compliance</code></td><td><code>general</code> \</td><td><code>bfsi</code></td><td><code>general</code></td></tr><tr><td><code>--engagement-id</code></td><td>String</td><td>Auto / None</td><td>Audit reference ID shown in HTML/PDF headers, SARIF, and DB runs.</td></tr><tr><td><code>--operator</code></td><td>String</td><td>None</td><td>Assessor identifier recorded in authorization logs.</td></tr><tr><td><code>--authorized</code></td><td>Switch</td><td><code>False</code></td><td>Unlocks Phase 4 active/runtime modules (<code>--memory-dump</code>, <code>--runtime-hooks</code>, <code>--launch-target</code>).</td></tr><tr><td><code>--scope-file</code></td><td>Path</td><td>None</td><td>Allowlist of approved hostnames, wildcards, or CIDRs for TLS/HTTP probing.</td></tr><tr><td><code>--no-active-probe</code></td><td>Switch</td><td><code>False</code></td><td>Guarantees strictly offline run with zero outbound TCP/TLS sockets.</td></tr><tr><td><code>--live-host</code></td><td>Switch</td><td><code>False</code></td><td>Evaluates live filesystem ACLs directly on <code>--target</code> (<code>icacls</code>/SDDL).</td></tr><tr><td><code>--stage-timeout</code></td><td>Integer (sec)</td><td><code>120</code></td><td>Maximum execution timeout per parallel Phase 1 analyzer stage.</td></tr><tr><td><code>--output</code></td><td>Directory Path</td><td><code>./reports</code></td><td>Destination folder for generated HTML, PDF, JSON, SARIF, CSV, and <code>tirnet_tirad/</code>.</td></tr></tbody></table></div>
+<h3 id="b-thick-client-artifacts-evidence-inputs-phases-0-4">B. Thick-Client Artifacts &amp; Evidence Inputs (Phases 0–4)</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Flag</th><th>Required With</th><th>Purpose</th></tr></thead><tbody><tr><td><code>--evidence &lt;host_evidence.json&gt;</code></td><td>None</td><td>Consumes offline Windows ACL/registry/firewall snapshot from <code>tirtcp-collector.exe</code>.</td></tr><tr><td><code>--pcap &lt;capture.pcapng&gt;</code></td><td>None</td><td>Inspects wire protocols (HTTP, MSSQL TDS, PG, MQTT, HTTP/2/gRPC) and TLS SNI/ciphers.</td></tr><tr><td><code>--procmon-csv &lt;trace.csv&gt;</code></td><td>None</td><td>Correlates static IAT against Process Monitor CSV to prove DLL search-order hijacking.</td></tr><tr><td><code>--state-diff &lt;state_diff.json&gt;</code></td><td>None</td><td>Audits pre/post install filesystem &amp; registry persistence diffs (<code>scripts\dynamic_capture.ps1</code>).</td></tr><tr><td><code>--memory-dump &lt;post_logout.dmp&gt;</code></td><td><strong><code>--authorized</code></strong></td><td>Scans diagnostic process dump for retained session tokens/canaries.</td></tr><tr><td><code>--canary-markers &lt;m1&gt; &lt;m2&gt;</code></td><td><code>--memory-dump</code></td><td>QA synthetic secret markers used during logout memory zeroization checks.</td></tr><tr><td><code>--runtime-hooks &lt;runtime_hooks.json&gt;</code></td><td><strong><code>--authorized</code></strong></td><td>Audits Frida runtime trace from <code>scripts\frida_hook_harness.py</code>.</td></tr><tr><td><code>--docker-inspect &lt;json&gt;</code> / <code>--image-tar &lt;tar&gt;</code></td><td>None</td><td>Audits Docker container runtime config &amp; image tar layers.</td></tr><tr><td><code>--companion-apk &lt;app.apk&gt;</code></td><td>None</td><td>Audits companion Android mobile APK &amp; native <code>.so</code> hardening.</td></tr><tr><td><code>--qr-samples &lt;file&gt;</code></td><td>None</td><td>Evaluates Shannon entropy and predictability of pairing tokens.</td></tr><tr><td><code>--semgrep-rules &lt;path&gt;</code> / <code>--mitm-log &lt;file&gt;</code> / <code>--browser-audit-json &lt;file&gt;</code></td><td>None</td><td>Consumes decompiled SAST rules, MITM HTTP captures, or Playwright session audits.</td></tr></tbody></table></div>
+<h3 id="c-gating-coverage-baseline-retest-ci-cd">C. Gating, Coverage, Baseline Retest &amp; CI/CD</h3>
+<ul><li><code>--fail-on {none,low,medium,high,critical}</code> — Exit code <code>2</code> if any Fail/Retention finding reaches threshold.</li><li><code>--policy-gate &lt;name&gt;</code> — Fail-closed Policy-as-Code gate (<code>baseline_audit</code>, <code>strict_production</code>, <code>bfsi_regulated</code>) from <code>config\tirnet_policy_gate.yaml</code>.</li><li><code>--confirmed-only</code>, <code>--min-coverage &lt;0-100&gt;</code>, <code>--signoff-gaps</code> — Controls client deliverable readiness and 6-surface attack inventory checks.</li><li><code>--baseline-report &lt;json&gt;</code> / <code>--retest-baseline &lt;json&gt;</code> / <code>--tirnet-previous-json &lt;json&gt;</code> — Retest delta comparison &amp; M25 closure proof.</li></ul>
+<h3 id="d-tirnet-tirad-enterprise-governance-product-security-m1-m50">D. TIRnet, TIRad, Enterprise Governance &amp; Product Security (<code>M1</code>–<code>M50</code>)</h3>
+<ul><li><code>--assessment-mode {unauth,auth,active-validate}</code> <em>(default <code>unauth</code>)</em></li><li><code>--tirnet-profile</code>, <code>--tirnet-subnet</code>, <code>--tirnet-allowlist</code>, <code>--tirnet-workers</code>, <code>--tirnet-timeout</code>, <code>--tirnet-resume</code></li><li><code>--tirnet-snapshot-json &lt;file&gt;</code>, <code>--tirad-offline-bundle &lt;file|dir&gt;</code>, <code>--tirad-sysvol-dir &lt;dir&gt;</code>, <code>--tirad-dc &lt;host&gt;</code>, <code>--tirad-domain &lt;dns&gt;</code></li><li><code>--entra-snapshot-json &lt;file&gt;</code> (<code>M26</code>), <code>--segmentation-json &lt;file&gt;</code> (<code>M30</code>)</li><li><code>--evidence-max-age-days &lt;N&gt;</code> (<code>M21</code>), <code>--evidence-repo &lt;dir&gt;</code> &amp; <code>--export-evidence-zip</code> (<code>M22</code>)</li><li><code>--tirnet-triage-json &lt;file&gt;</code> &amp; <code>--strict-suppression</code> (<code>M23</code>), <code>--risk-config &lt;yaml&gt;</code> &amp; <code>--compensating-controls &lt;list&gt;</code> (<code>M24</code>)</li><li><code>--client-id &lt;tenant&gt;</code> (<code>M34</code>), <code>--threat-intel-json &lt;file&gt;</code> (<code>M40</code>), <code>--worker-result &lt;file&gt;</code> (<code>M39</code>), <code>--ticket-export {jira,servicenow,github}</code> (<code>M41</code>)</li><li><code>--seal-evidence</code>, <code>--seal-key &lt;secret&gt;</code>, <code>--verify-seal &lt;dir&gt;</code> (<code>M20</code>/<code>M48</code>)</li><li><code>--history-db &lt;sqlite.db&gt;</code>, <code>--serve-ui</code>, <code>--ui-port &lt;port&gt;</code>, <code>--ui-token &lt;token&gt;</code> (<code>M15</code>/<code>M17</code>/<code>M42</code>)</li><li><code>--webhook-url &lt;url&gt;</code>, <code>--webhook-min-severity {critical,high,medium,low}</code> (<code>M16</code>)</li><li><code>--ai-triage</code>, <code>--ollama-url &lt;url&gt;</code>, <code>--ollama-model &lt;name&gt;</code> (<code>M14</code>/<code>M49</code>)</li><li><code>--backup-db &lt;db&gt;</code> + <code>--backup-dir &lt;dir&gt;</code>, <code>--restore-db &lt;bak&gt;</code> + <code>--history-db &lt;db&gt;</code> (<code>M43</code>)</li><li><code>--self-security-check</code>, <code>--platform-sbom &lt;out.json&gt;</code> (<code>M44</code>)</li></ul>
+<hr>
+<h2 id="3-valid-command-combinations">3. Valid Command Combinations</h2>
+<h3 id="basic-execution-offline-thick-client">Basic Execution — Offline Thick Client</h3>
+<div class="code-wrap"><div class="code-bar"><span>powershell</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code>.\dist\TIRtcp_win64\tirtcp.exe --target .\app\Client.exe --no-active-probe --engagement-id ENG-001 --output .\reports\basic</code></pre></div>
+<h3 id="advanced-execution-full-offline-infrastructure-governance-sealing">Advanced Execution — Full Offline Infrastructure + Governance + Sealing</h3>
+<div class="code-wrap"><div class="code-bar"><span>powershell</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code>.\dist\TIRtcp_win64\tirtcp.exe `
+  --target .\scope.txt `
+  --tirnet-profile airgapped_offline `
+  --tirnet-snapshot-json .\sample_net_snapshot.json `
+  --tirad-offline-bundle .\sample_ad_snapshot.json `
+  --entra-snapshot-json .\sample_entra_snapshot.json `
+  --segmentation-json .\sample_segmentation_snapshot.json `
+  --threat-intel-json .\config\threat_intel_sample.json `
+  --history-db .\data\tir_history.db `
+  --client-id CLIENT-ACME `
+  --seal-evidence --export-evidence-zip --ticket-export jira `
+  --output .\reports\infra_full</code></pre></div>
+<hr>
+<h2 id="4-real-tested-incorrect-commands-exact-errors-corrections">4. Real Tested Incorrect Commands, Exact Errors &amp; Corrections</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Mistake</th><th>Tested Incorrect Command</th><th>Actual Observed Error / Exit Code</th><th>Corrected Command</th></tr></thead><tbody><tr><td><strong>Missing Target File</strong></td><td><code>tirtcp.exe --target .\does_not_exist.exe</code></td><td><code>[!] Input Error: Target path does not exist</code> (<strong>Exit 1</strong>)</td><td>Verify file path exists with <code>Test-Path</code>, then pass valid <code>--target</code>.</td></tr><tr><td><strong>Seal Check on Wrong Parent Folder</strong></td><td><code>tirtcp.exe --verify-seal .\reports\infra_run</code></td><td><code>{&quot;error&quot;: &quot;SEAL_MANIFEST.json not found in ...\infra_run&quot;}</code> (<strong>Exit 2</strong>)</td><td>Point <code>--verify-seal</code> to the <code>tirnet_tirad</code> subfolder: <code>tirtcp.exe --verify-seal .\reports\infra_run\tirnet_tirad</code></td></tr><tr><td><strong>Runtime Memory Scan Without Auth Flag</strong></td><td><code>tirtcp.exe --target .\app.exe --memory-dump .\post.dmp</code></td><td><code>Runtime Auth Gate : LOCKED (Offline/Static Only)</code> — memory scan gated</td><td>Add explicit written approval switch: <code>--authorized --memory-dump .\post.dmp</code></td></tr><tr><td><strong>Using Bash <code>&amp;&amp;</code> in Windows PowerShell 5.1</strong></td><td><code>tirtcp.exe --self-security-check &amp;&amp; tirtcp.exe --help</code></td><td>PowerShell parser error (<code>Token &#x27;&amp;&amp;&#x27; is not a valid statement separator</code>)</td><td>Use PowerShell semicolon <code>;</code>: <code>tirtcp.exe --self-security-check; tirtcp.exe --help</code></td></tr><tr><td><strong>Running <code>--restore-db</code> Without Target <code>--history-db</code></strong></td><td><code>tirtcp.exe --restore-db .\backups\bak.db</code></td><td>Refuses overwrite without explicit <code>--history-db</code> destination path</td><td>Pass both flags: <code>tirtcp.exe --restore-db .\backups\bak.db --history-db .\data\tir_history.db</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="5-standard-output-directory-layout">5. Standard Output Directory Layout</h2>
+<div class="code-wrap"><div class="code-bar"><span>text</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code>&lt;output&gt;/
+├── tirtcp_&lt;target&gt;.html              # Interactive thick-client report
+├── tirtcp_&lt;target&gt;.pdf               # Thick-client PDF report (with --pdf)
+├── tirtcp_&lt;target&gt;.json              # Full JSON findings
+├── tirtcp_&lt;target&gt;.sarif             # SARIF v2.1.0 CI integration feed
+├── tirtcp_&lt;target&gt;_sbom.cdx.json     # CycloneDX 1.5 dependency SBOM (with --sbom)
+└── tirnet_tirad/                     # Generated when TIRnet/TIRad/M21-M50 flags run
+    ├── tirnet_tirad_executive.html &amp; .pdf
+    ├── tirnet_tirad_technical.html &amp; .pdf   # Includes embedded AD Attack-Path SVG
+    ├── tirnet_tirad_report.json &amp; .csv
+    ├── attack_paths.json                    # Tier-0 attack paths &amp; chokepoints
+    ├── validation_summary.json              # M21 multi-method validation &amp; staleness
+    ├── evidence_intelligence_bundle.json/.zip
+    ├── false_positive_governance.json       # M23 suppressions &amp; auto-reopens
+    ├── advanced_risk_summary.json           # M24 7-factor contextual risk scores
+    ├── remediation_verification.json        # M25 baseline retest diff &amp; closure proof
+    ├── tickets_&lt;jira|servicenow|github&gt;.json
+    └── SEAL_MANIFEST.json                   # M20/M48 SHA-256/HMAC integrity seal</code></pre></div></section>
+  </main>
+</div>
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-wrap').querySelector('pre code');
+  if (!pre) return;
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    const old = btn.innerText; btn.innerText = 'Copied!';
+    setTimeout(() => btn.innerText = old, 1400);
+  }).catch(() => {});
+}
+function filterDocs(q) {
+  q = (q || '').trim().toLowerCase();
+  document.querySelectorAll('section.chapter, details.faq').forEach(el => {
+    el.style.display = (!q || el.innerText.toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

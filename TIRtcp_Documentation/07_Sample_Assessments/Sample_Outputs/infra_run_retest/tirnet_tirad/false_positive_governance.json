@@ -1,0 +1,18 @@
+{
+  "duplicates": {
+    "input_count": 26,
+    "output_count": 26,
+    "exact_duplicates_detected": 0,
+    "semantic_duplicates_detected": 0
+  },
+  "governance": {
+    "total_reviewed": 26,
+    "suppressed_false_positive": 0,
+    "accepted_risk": 0,
+    "rejected_invalid_suppression": 0,
+    "expired_suppressions": 0,
+    "reopened_count": 0,
+    "reopened_findings": [],
+    "suppression_records": []
+  }
+}

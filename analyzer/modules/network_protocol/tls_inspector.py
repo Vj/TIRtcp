@@ -154,8 +154,8 @@ def _inspect_endpoint_native(host: str, port: int, timeout: float = 6.0) -> Dict
                     try:
                         exp_ts = ssl.cert_time_to_seconds(not_after_str)
                         result["cert_days_remaining"] = int((exp_ts - time.time()) / 86400)
-                    except Exception:
-                        pass
+                    except (ValueError, TypeError):
+                        result["cert_days_remaining"] = None
     except ssl.SSLCertVerificationError as cert_err:
         result["tls_supported"] = True
         result["cert_valid"] = False
@@ -204,8 +204,8 @@ def _run_testssl_if_available(host: str, port: int) -> Optional[Dict[str, Any]]:
         )
         if proc.stdout.strip():
             return json.loads(proc.stdout)
-    except Exception:
-        pass
+    except (OSError, ValueError):
+        return None
     return None
 
 

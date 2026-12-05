@@ -68,8 +68,8 @@ class TirnetCheckpointManager:
                 loaded = json.loads(self.path.read_text(encoding="utf-8-sig", errors="replace"))
                 if isinstance(loaded, dict):
                     self.state.update(loaded)
-            except Exception:
-                pass
+            except (OSError, ValueError):
+                self.state = {"completed_hosts": [], "updated_utc": ""}
 
     def completed_set(self) -> set[str]:
         return set(str(h) for h in (self.state.get("completed_hosts") or []))

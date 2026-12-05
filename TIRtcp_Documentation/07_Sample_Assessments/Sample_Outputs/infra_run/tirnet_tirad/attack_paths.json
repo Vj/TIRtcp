@@ -1,0 +1,37 @@
+{
+  "total_edges": 1,
+  "tier0_path_count": 1,
+  "confirmed_tier0_path_count": 1,
+  "potential_tier0_path_count": 0,
+  "blast_radius": {
+    "entry_principals_reaching_tier0": 1,
+    "tier0_targets_exposed": 1,
+    "shortest_hop_count": 1
+  },
+  "chokepoints": [
+    {
+      "source": "Domain Users",
+      "relation": "ADCS:ESC1(WebClientEnrollment)",
+      "target": "Tier-0: Domain Admins",
+      "paths_broken_if_remediated": 1
+    }
+  ],
+  "paths": [
+    {
+      "entry_principal": "Domain Users",
+      "tier0_target": "Tier-0: Domain Admins",
+      "hop_count": 1,
+      "path_confidence": "confirmed",
+      "hops": [
+        {
+          "source": "Domain Users",
+          "relation": "ADCS:ESC1(WebClientEnrollment)",
+          "target": "Tier-0: Domain Admins",
+          "confidence": "confirmed",
+          "evidence_ref": "TIRAD-ADCS-001 (EV-44ce29c7a774,EV-e50fdbb0adaa)"
+        }
+      ],
+      "path_summary": "Domain Users -> [ADCS:ESC1(WebClientEnrollment)] Tier-0: Domain Admins"
+    }
+  ]
+}

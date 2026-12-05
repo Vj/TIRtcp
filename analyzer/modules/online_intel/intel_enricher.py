@@ -78,8 +78,8 @@ class VulnerabilityIntelClient:
                 data = json.loads(cfile.read_text(encoding="utf-8"))
                 data["source"] = "local_cache"
                 return data
-            except Exception:
-                pass
+            except (OSError, ValueError):
+                data = {}
 
         if self.mode != "online":
             return {"cve_id": cid, "source": "offline_unavailable", "requires_internet": True}
@@ -127,8 +127,8 @@ class VulnerabilityIntelClient:
                 data = json.loads(cfile.read_text(encoding="utf-8"))
                 data["source"] = "local_cache"
                 return data
-            except Exception:
-                pass
+            except (OSError, ValueError):
+                data = {}
 
         if self.mode != "online":
             return {"package": package_name, "version": version, "vulns": [], "source": "offline_skipped"}

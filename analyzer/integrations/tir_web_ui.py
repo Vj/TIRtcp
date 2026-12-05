@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from analyzer import __version__
 from analyzer.core.enterprise_manager import (
     TokenPrincipal,
     authenticate_principal,
@@ -46,7 +47,7 @@ WORKBENCH_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>TIRtcp / TIRnet / TIRad — Local Security Workbench (v4.2.0)</title>
+<title>TIRtcp / TIRnet / TIRad — Local Security Workbench (v1.0.0)</title>
 <style>
   body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#f1f5f9;color:#0f172a;font-size:13px;}
   header{background:#0f172a;color:#f8fafc;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;}
@@ -69,7 +70,7 @@ WORKBENCH_HTML = """<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>TIRtcp v4.0.0 — Local Infrastructure &amp; AD Security Workbench</h1>
+  <h1>TIRtcp v1.0.0 — Local Infrastructure &amp; AD Security Workbench</h1>
   <span style="font-size:12px;color:#94a3b8;">Loopback-Only Offline Console (127.0.0.1)</span>
 </header>
 <main>
@@ -340,7 +341,7 @@ def create_workbench_server(
                 return
 
             if raw_path in ("/api/health", "/api/v1/health"):
-                self._send_json(200, {"status": "ok", "version": "4.4.0", "api_version": "v1", "db_path": str(db_file)})
+                self._send_json(200, {"status": "ok", "version": __version__, "api_version": "v1", "db_path": str(db_file)})
                 return
 
             principal = self._extract_principal(query)
@@ -535,7 +536,7 @@ def serve_workbench(
 ) -> None:
     srv = create_workbench_server(db_path=db_path, host="127.0.0.1", port=port, api_token=api_token)
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
-    print(f"[+] TIRtcp v4.0.0 Local Web Workbench running at {url} (Press Ctrl+C to stop)")
+    print(f"[+] TIRtcp v{__version__} Local Web Workbench running at {url} (Press Ctrl+C to stop)")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

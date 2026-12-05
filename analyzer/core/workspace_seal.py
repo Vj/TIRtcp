@@ -19,6 +19,23 @@ def _canonical_digest_bytes(files_map: Dict[str, str], engagement_id: str, seale
     return canonical.encode("utf-8")
 
 
+def _checkpoint_sqlite_wal(base: Path) -> None:
+    """Flush and truncate SQLite WAL journals before sealing so no transient -wal/-shm files are hashed."""
+    import sqlite3
+
+    for db_p in base.rglob("*.db"):
+        if db_p.is_file():
+            conn = sqlite3.connect(str(db_p))
+            try:
+                conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+                conn.execute("PRAGMA journal_mode=DELETE;")
+                conn.commit()
+            except sqlite3.Error:
+                pass
+            finally:
+                conn.close()
+
+
 def seal_output_directory(
     out_dir: Path,
     engagement_id: str,
@@ -27,11 +44,12 @@ def seal_output_directory(
     """Create a tamper-evident SHA-256 (+ optional HMAC-SHA256) SEAL_MANIFEST.json for an engagement directory."""
     base = Path(out_dir)
     base.mkdir(parents=True, exist_ok=True)
+    _checkpoint_sqlite_wal(base)
 
     files_map: Dict[str, str] = {}
     for fpath in sorted(p for p in base.rglob("*") if p.is_file()):
         rel = fpath.relative_to(base).as_posix()
-        if rel == SEAL_FILENAME:
+        if rel == SEAL_FILENAME or rel.endswith(("-wal", "-shm")):
             continue
         files_map[rel] = hashlib.sha256(fpath.read_bytes()).hexdigest().lower()
 
@@ -98,7 +116,9 @@ def verify_sealed_directory(
     current_files = {
         p.relative_to(base).as_posix(): p
         for p in base.rglob("*")
-        if p.is_file() and p.relative_to(base).as_posix() != SEAL_FILENAME
+        if p.is_file()
+        and p.relative_to(base).as_posix() != SEAL_FILENAME
+        and not p.name.endswith(("-wal", "-shm"))
     }
 
     base_resolved = base.resolve()

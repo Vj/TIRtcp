@@ -169,6 +169,6 @@ def load_findings_from_json(path: Path) -> List[Dict[str, Any]]:
             return list(data.get("findings") or [])
         if isinstance(data, list):
             return data
-    except Exception:
-        pass
+    except (OSError, ValueError):
+        return []
     return []

@@ -1,0 +1,15 @@
+$ c:\Users\ADMIN\Documents\TIRtcp\dist\TIRtcp_win64\tirtcp.exe --self-security-check
+
+{
+  "checked_utc": "2026-12-05T05:24:05.157997+00:00",
+  "passed": true,
+  "files_scanned": 139,
+  "syntax_errors": [],
+  "unsafe_code_findings": [],
+  "config_secret_leaks": [],
+  "redos_slow_rules": []
+}
+
+WARNING: WinPcap is now deprecated (not maintained). Please use Npcap instead
+
+[ExitCode: 0]

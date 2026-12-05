@@ -184,8 +184,8 @@ def collect_and_audit_docker_runtime(
                 top_out = subprocess.check_output(["docker", "top", cname, "-eo", "user"], text=True, timeout=6)
                 users = [u.strip() for u in top_out.splitlines()[1:] if u.strip()]
                 top_map[cname] = sorted(set(users))
-            except Exception:
-                pass
+            except (OSError, ValueError):
+                top_map[cname] = []
         return audit_docker_container_inspect(records, top_processes=top_map)
     except Exception as exc:
         return [

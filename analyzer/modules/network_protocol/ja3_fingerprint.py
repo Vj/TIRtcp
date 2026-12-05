@@ -99,8 +99,8 @@ def _load_blocklist(path: Path = DEFAULT_BLOCKLIST_PATH) -> Dict[str, str]:
     try:
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        pass
+    except (OSError, ValueError):
+        return {}
     return {}
 
 

@@ -159,8 +159,8 @@ def run_tirnet_assessment(
     if not svc_records and enable_live_service_probes and assets:
         try:
             svc_records = probe_discovered_services_live(assets, timeout=timeout)
-        except Exception:
-            pass
+        except (OSError, ValueError):
+            svc_records = []
     if svc_records:
         all_findings.extend(audit_internal_service_posture(svc_records))
 

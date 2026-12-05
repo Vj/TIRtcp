@@ -69,8 +69,8 @@ class CheckpointedOrchestrator:
                 loaded = json.loads(checkpoint_path.read_text(encoding="utf-8"))
                 if isinstance(loaded, dict) and "completed_stages" in loaded:
                     self.state = loaded
-            except Exception:
-                pass
+            except (OSError, ValueError) as exc:
+                self.state["errors"].append({"stage_id": "checkpoint_load", "error": f"{type(exc).__name__}: {exc}"})
 
     def _save(self) -> None:
         self.checkpoint_path.parent.mkdir(parents=True, exist_ok=True)

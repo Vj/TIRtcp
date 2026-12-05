@@ -1,0 +1,56 @@
+{
+  "domain": "corp.example.local",
+  "domain_functional_level": "Windows2016Domain",
+  "adcs": {
+    "strong_certificate_binding_enforcement": 1,
+    "certificate_templates": [
+      {
+        "name": "WebClientEnrollment",
+        "schema_version": 2,
+        "enrollee_supplies_subject": true,
+        "enrollment_principals": [
+          "Domain Users"
+        ],
+        "eku_client_auth": true
+      }
+    ],
+    "certificate_authorities": [
+      {
+        "name": "CORP-CA01",
+        "enforce_encrypt_icert_request": false,
+        "audit_filter_enabled": false
+      }
+    ]
+  },
+  "users": [
+    {
+      "sam_account_name": "j.leaver",
+      "enabled": true,
+      "offboarded": true,
+      "password_never_expires": true
+    },
+    {
+      "sam_account_name": "svc_sql_legacy",
+      "enabled": true,
+      "admin_count": 1,
+      "in_privileged_group": false,
+      "spn": [
+        "MSSQLSvc/APP01.corp.example.local:1433"
+      ]
+    }
+  ],
+  "acls": [
+    {
+      "source": "Domain Users",
+      "target": "CN=Helpdesk_Admins,OU=Groups,DC=corp,DC=example,DC=local",
+      "right": "GenericWrite",
+      "confirmed": true
+    },
+    {
+      "source": "Helpdesk_Admins",
+      "target": "CN=Domain Admins,CN=Users,DC=corp,DC=example,DC=local",
+      "right": "WriteDacl",
+      "confirmed": true
+    }
+  ]
+}

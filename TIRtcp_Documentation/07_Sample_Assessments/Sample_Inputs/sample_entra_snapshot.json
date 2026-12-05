@@ -1,0 +1,18 @@
+{
+  "tenant_domain": "corp.onmicrosoft.com",
+  "seamless_sso": {
+    "enabled": true,
+    "kerberos_key_age_days": 145,
+    "password_hash_sync_without_mfa": false
+  },
+  "ad_connect": {
+    "sync_account": "MSOL_9a8b7c",
+    "has_domain_admin": false,
+    "server_tier0_hardened": true
+  },
+  "conditional_access": {
+    "legacy_auth_allowed": true,
+    "privileged_mfa_enforced": true,
+    "enabled_policy_count": 4
+  }
+}

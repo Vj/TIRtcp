@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TIRtcp Security Assessment — unsigned_client_stub.exe</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header { background: #1e293b; padding: 20px 24px; border-radius: 8px; border-left: 4px solid #38bdf8; margin-bottom: 20px; }
+  h1 { margin: 0 0 8px 0; font-size: 22px; color: #f8fafc; }
+  .sub { font-size: 13px; color: #94a3b8; }
+  .disclaimer { margin-top: 12px; padding: 10px 12px; background: #0f172a; border-radius: 6px; font-size: 12px; color: #cbd5e1; }
+  .badge-obs { background: #0e7490; color: #cffafe; }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 24px; }
+  .kpi { background: #1e293b; padding: 14px; border-radius: 8px; text-align: center; }
+  .kpi .num { font-size: 24px; font-weight: 700; color: #f8fafc; }
+  .kpi .lbl { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+  .card { background: #1e293b; border-radius: 8px; padding: 18px 20px; margin-bottom: 14px; border: 1px solid #334155; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .check-id { font-family: monospace; background: #334155; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-right: 8px; }
+  .title { font-weight: 600; font-size: 16px; color: #f8fafc; }
+  .badges { display: flex; gap: 6px; flex-shrink: 0; }
+  .badge { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .badge-fail { background: #991b1b; color: #fecaca; }
+  .badge-pass { background: #166534; color: #bbf7d0; }
+  .badge-warn { background: #92400e; color: #fde68a; }
+  .badge-gap { background: #374151; color: #d1d5db; }
+  .badge-manual { background: #1e40af; color: #bfdbfe; }
+  .badge-sev, .badge-conf { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; }
+  .meta { font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
+  pre { background: #0f172a; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; color: #38bdf8; }
+  .playbook { background: #0f172a; border-left: 3px solid #3b82f6; padding: 10px 14px; margin: 10px 0; border-radius: 4px; font-size: 13px; }
+  .tags { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { background: #0f172a; border: 1px solid #334155; padding: 3px 8px; border-radius: 4px; font-size: 11px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>TIRtcp Thick-Client Security Assessment: unsigned_client_stub.exe</h1>
+    <div class="sub">
+      Profile: <strong>BFSI</strong> |
+      Mode: <strong>OFFLINE / STATIC MODE ONLY (Engagement: ENG-SAMPLE-TC01)</strong> |
+      Generated: 2026-12-05T05:24:14.408515+00:00 |
+      Compliance Map Verified: 2026-11-25
+    </div>
+    <div class="disclaimer">Regulatory Notice: TIRtcp findings support technical security gap analysis against referenced frameworks and do not constitute formal regulatory certification.</div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="num">2</div><div class="lbl">Fail</div></div>
+    <div class="kpi"><div class="num">4</div><div class="lbl">Verified Pass</div></div>
+    <div class="kpi"><div class="num">0</div><div class="lbl">Retention Evidence</div></div>
+    <div class="kpi"><div class="num">0</div><div class="lbl">Manual Required</div></div>
+    <div class="kpi"><div class="num">4</div><div class="lbl">Tooling Gap</div></div>
+    <div class="kpi"><div class="num">2</div><div class="lbl">Observations</div></div>
+  </div>
+
+  <div class="filters" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
+    <button class="fbtn active" style="background:#1e293b;color:#f8fafc;border:1px solid #38bdf8;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('ALL', this)">All Findings</button>
+    <button class="fbtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('Fail', this)">Failures</button>
+    <button class="fbtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('Evidence of Retention', this)">Retention</button>
+    <button class="fbtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('Manual Required', this)">Manual Required</button>
+    <button class="fbtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('Observation', this)">Observations</button>
+    <button class="fbtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('Tooling Gap', this)">Tooling Gaps</button>
+    <button class="fbtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('Verified Pass', this)">Verified Pass</button>
+  </div>
+  <script>
+    function filterCards(status, btn) {
+      document.querySelectorAll('.fbtn').forEach(b => b.style.borderColor = '#334155');
+      btn.style.borderColor = '#38bdf8';
+      document.querySelectorAll('.card').forEach(c => {
+        c.style.display = (status === 'ALL' || c.dataset.status === status) ? 'block' : 'none';
+      });
+    }
+  </script>
+  <div style='background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:18px;'><h3 style='margin:0 0 8px 0;color:#0f172a;'>Immediate Remediation Priorities (Top 1 Critical/High)</h3><table style='width:100%;border-collapse:collapse;font-size:13px;'><thead><tr style='text-align:left;border-bottom:1px solid #cbd5e1;'><th>Severity</th><th>Check ID</th><th>Finding</th></tr></thead><tbody><tr><td><strong>High</strong></td><td><code>TCP-HOST-002</code></td><td>Runtime DLL Search-Order Hijack Candidate (version.dll)</td></tr></tbody></table></div>
+
+  
+                <div class="card" data-status="Tooling Gap" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-INTEL-001</span>
+                            <span class="title">PE Profile Parse Error</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-gap">Tooling Gap</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: Low</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\unsigned_client_stub.exe</code> | <strong>Category:</strong> Binary Intelligence</div>
+                    <p>Could not profile binary: &#x27;Invalid NT Headers signature.&#x27;</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;error&quot;: &quot;&#x27;Invalid NT Headers signature.&#x27;&quot;
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="Medium">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-INTEL-010</span>
+                            <span class="title">Hard-Coded Cleartext Endpoints (http/ws/ftp/ldap)</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">Medium</span>
+                            <span class="badge badge-conf">Conf: Medium</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\unsigned_client_stub.exe</code> | <strong>Category:</strong> String &amp; Endpoint Intelligence</div>
+                    <p>1 cleartext URL(s) are embedded in the target. If the client actually uses them, credentials/data cross the network unencrypted and can be modified in transit.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;total_hits&quot;: 1,
+  &quot;files&quot;: [
+    &quot;unsigned_client_stub.exe&quot;
+  ],
+  &quot;samples&quot;: [
+    &quot;http://127.0.0.1:8080&quot;
+  ]
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Use TLS 1.2+ for every endpoint and remove plaintext fallbacks.</p>
+                    
+                <div class="playbook">
+                    <strong>Manual Verification Playbook (Wireshark / mitmproxy):</strong>
+                    <span>Confirm the endpoint is really contacted in plaintext</span>
+                    <ol><li>Run the client with capture enabled (pktmon/Wireshark)</li><li>Exercise login, sync and update flows</li><li>Feed the PCAP to TIRtcp --pcap</li></ol>
+                </div>
+                
+                    <div class="tags"></div>
+                </div>
+                
+                <div class="card" data-status="Observation" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-NET-001</span>
+                            <span class="title">Primary Executable Lacks Explicit WinVerifyTrust / CertGetCertificateChain APIs</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-obs">Observation</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: Medium</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\unsigned_client_stub.exe</code> | <strong>Category:</strong> Cryptography &amp; Anti-Tamper</div>
+                    <p>Primary executable does not import WinVerifyTrust or CertGetCertificateChain directly; verify whether plugin DLL integrity and TLS certificate pinning are enforced via a managed runtime.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;trust_apis_detected&quot;: []
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"><span class="tag">CWE 4.16 · CWE-319 / CWE-326 <em>(direct)</em></span><span class="tag">OWASP_ASVS 4.0.3 · V9.1.1 <em>(supports)</em></span><span class="tag">OWASP_DESKTOP 1.0 · DA7 <em>(supports)</em></span><span class="tag">PCI_DSS 4.0.1 · Req 4.2.1 <em>(supports)</em></span><span class="tag">RBI_DPSC 2021 · Chap-II / Sec-9 <em>(supports)</em></span><span class="tag">DPDP 2025 · Sec-8(5) <em>(supports)</em></span></div>
+                </div>
+                
+                <div class="card" data-status="Tooling Gap" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-BIN-002</span>
+                            <span class="title">Authenticode Verifier Unavailable</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-gap">Tooling Gap</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\unsigned_client_stub.exe</code> | <strong>Category:</strong> Binary &amp; Supply Chain Integrity</div>
+                    <p>Found 1 signable binary/library file(s), but neither &#x27;signtool.exe&#x27;, &#x27;osslsigncode&#x27;, nor macOS &#x27;codesign&#x27; was found on PATH.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;signable_files_count&quot;: 1
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Install Windows SDK (signtool.exe) or osslsigncode to verify code signatures.</p>
+                    
+                    <div class="tags"><span class="tag">CWE 4.16 · CWE-345 / CWE-494 <em>(direct)</em></span><span class="tag">OWASP_MASVS 2.1.0 · MASVS-RESILIENCE-1 <em>(supports)</em></span><span class="tag">RBI_DPSC 2021 · Chap-IV / Sec-24 <em>(supports)</em></span><span class="tag">PCI_DSS 4.0.1 · Req 6.3.2 <em>(supports)</em></span></div>
+                </div>
+                
+                <div class="card" data-status="Verified Pass" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-SEC-001</span>
+                            <span class="title">No Embedded Database Strings or Hardcoded Secrets Detected</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-pass">Verified Pass</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: Medium</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\unsigned_client_stub.exe</code> | <strong>Category:</strong> Secrets &amp; Configuration</div>
+                    <p>Scanned 1 file(s); no plaintext DB connection strings or hardcoded secrets matched.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;files_scanned&quot;: 1
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"><span class="tag">CWE 4.16 · CWE-798 / CWE-259 <em>(direct)</em></span><span class="tag">OWASP_ASVS 4.0.3 · V2.10.4 <em>(supports)</em></span><span class="tag">OWASP_DESKTOP 1.0 · DA3 <em>(supports)</em></span><span class="tag">PCI_DSS 4.0.1 · Req 8.6.2 <em>(supports)</em></span><span class="tag">DPDP 2025 · Sec-8(5) <em>(supports)</em></span></div>
+                </div>
+                
+                <div class="card" data-status="Verified Pass" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-SEC-002</span>
+                            <span class="title">No Shipped PDB Symbols or PII/Token Log Leaks Detected</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-pass">Verified Pass</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: Medium</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\unsigned_client_stub.exe</code> | <strong>Category:</strong> Data Exposure &amp; Logging</div>
+                    <p>Scanned 1 file(s); no PDB debug artifacts or PII/token log leaks matched.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;files_scanned&quot;: 1
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"><span class="tag">CWE 4.16 · CWE-532 / CWE-215 <em>(direct)</em></span><span class="tag">OWASP_ASVS 4.0.3 · V7.1.1 <em>(supports)</em></span><span class="tag">DPDP 2025 · Sec-8(5) <em>(supports)</em></span><span class="tag">PCI_DSS 4.0.1 · Req 3.3.1 <em>(supports)</em></span><span class="tag">CERT_IN 2022-04-28 · Dir-iv <em>(informational_support)</em></span></div>
+                </div>
+                
+                <div class="card" data-status="Verified Pass" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-SCA-001</span>
+                            <span class="title">No Vulnerable Dependencies or Outdated Native Libraries Detected</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-pass">Verified Pass</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\unsigned_client_stub.exe</code> | <strong>Category:</strong> Supply Chain &amp; Dependencies</div>
+                    <p>Completed hybrid dependency check (managed_scanner=True, native_binaries_fingerprinted=1) with zero flagged issues.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;managed_scanner_ran&quot;: true,
+  &quot;native_binaries_scanned&quot;: 1
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"><span class="tag">CWE 4.16 · CWE-1104 <em>(direct)</em></span><span class="tag">OWASP_ASVS 4.0.3 · V14.2.1 <em>(supports)</em></span><span class="tag">OWASP_DESKTOP 1.0 · DA9 <em>(supports)</em></span><span class="tag">PCI_DSS 4.0.1 · Req 6.3.1 <em>(supports)</em></span></div>
+                </div>
+                
+                <div class="card" data-status="Tooling Gap" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-HOST-001</span>
+                            <span class="title">Filesystem ACL Audit Skipped (No Host Evidence and Not --live-host)</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-gap">Tooling Gap</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\unsigned_client_stub.exe</code> | <strong>Category:</strong> Host &amp; Filesystem ACLs</div>
+                    <p>ACLs of an offline copy do not reflect the assessed host. Provide --evidence from the collector or run with --live-host on the target.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;evidence_supplied&quot;: false,
+  &quot;live_host&quot;: false
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"></div>
+                </div>
+                
+                <div class="card" data-status="Verified Pass" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-NET-001</span>
+                            <span class="title">No Cleartext Credentials, Direct DB Traffic, or Legacy TLS Handshakes in Capture</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-pass">Verified Pass</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: Medium</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\cleartext_http.pcap</code> | <strong>Category:</strong> Network &amp; Transport</div>
+                    <p>Analyzed 1 payload packet(s) (0.0% TLS records) with zero cleartext credential, direct DB, or HTTP updater signatures matched.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;packets_analyzed&quot;: 1,
+  &quot;tls_record_packets&quot;: 0,
+  &quot;tls_coverage_percent&quot;: 0.0,
+  &quot;parser_backend&quot;: &quot;scapy&quot;
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"><span class="tag">CWE 4.16 · CWE-319 / CWE-326 <em>(direct)</em></span><span class="tag">OWASP_ASVS 4.0.3 · V9.1.1 <em>(supports)</em></span><span class="tag">OWASP_DESKTOP 1.0 · DA7 <em>(supports)</em></span><span class="tag">PCI_DSS 4.0.1 · Req 4.2.1 <em>(supports)</em></span><span class="tag">RBI_DPSC 2021 · Chap-II / Sec-9 <em>(supports)</em></span><span class="tag">DPDP 2025 · Sec-8(5) <em>(supports)</em></span></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="High">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-HOST-002</span>
+                            <span class="title">Runtime DLL Search-Order Hijack Candidate (version.dll)</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">High</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>C:\Users\Public\AppData\Local\Temp\version.dll</code> | <strong>Category:</strong> Host &amp; Runtime Loading</div>
+                    <p>Process &#x27;SampleApp.exe&#x27; attempted to load missing DLL &#x27;C:\Users\Public\AppData\Local\Temp\version.dll&#x27; inside a writable directory (Located inside standard user-writable directory tree).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;process_name&quot;: &quot;SampleApp.exe&quot;,
+  &quot;missing_dll_path&quot;: &quot;C:\\Users\\Public\\AppData\\Local\\Temp\\version.dll&quot;,
+  &quot;directory&quot;: &quot;C:\\Users\\Public\\AppData\\Local\\Temp&quot;,
+  &quot;operation&quot;: &quot;CreateFile&quot;,
+  &quot;writability_basis&quot;: &quot;Located inside standard user-writable directory tree&quot;
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Use explicit absolute paths for LoadLibrary/LoadLibraryEx with LOAD_LIBRARY_SEARCH_SYSTEM32, and lock down directory ACLs.</p>
+                    
+                    <div class="tags"><span class="tag">CWE 4.16 · CWE-426 / CWE-427 <em>(direct)</em></span><span class="tag">OWASP_MASVS 2.1.0 · MASVS-PLATFORM-1 <em>(supports)</em></span></div>
+                </div>
+                
+                <div class="card" data-status="Tooling Gap" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-MGD-001</span>
+                            <span class="title">Headless Decompilers Unavailable (ilspycmd / jadx)</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-gap">Tooling Gap</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\unsigned_client_stub.exe</code> | <strong>Category:</strong> Decompiled Source Analysis</div>
+                    <p>Neither &#x27;ilspycmd&#x27; (.NET) nor &#x27;jadx&#x27; (Java) was found on PATH; skipped source-level decompilation.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;ilspycmd&quot;: false,
+  &quot;jadx&quot;: false,
+  &quot;semgrep&quot;: false
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Install ilspycmd (`dotnet tool install -g ilspycmd`) and/or jadx for automated decompilation.</p>
+                    
+                    <div class="tags"></div>
+                </div>
+                
+                <div class="card" data-status="Observation" data-severity="Low">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-COV-001</span>
+                            <span class="title">Assessment Coverage Matrix (What Was And Was Not Tested)</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-obs">Observation</span>
+                            <span class="badge badge-sev">Low</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\unsigned_client_stub.exe</code> | <strong>Category:</strong> Orchestrator Telemetry</div>
+                    <p>5 module(s) ran, 6 limited/skipped. A short findings list on a thin input is NOT evidence of a secure application.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;matrix&quot;: [
+    {
+      &quot;module&quot;: &quot;PE profile / Authenticode (offline) / capabilities&quot;,
+      &quot;state&quot;: &quot;RAN&quot;,
+      &quot;detail&quot;: &quot;1 PE file(s)&quot;,
+      &quot;to_unlock&quot;: &quot;&quot;
+    },
+    {
+      &quot;module&quot;: &quot;String &amp; endpoint intelligence&quot;,
+      &quot;state&quot;: &quot;RAN&quot;,
+      &quot;detail&quot;: &quot;1 file(s) inventoried&quot;,
+      &quot;to_unlock&quot;: &quot;&quot;
+    },
+    {
+      &quot;module&quot;: &quot;.NET intelligence&quot;,
+      &quot;state&quot;: &quot;N/A (no managed assemblies found)&quot;,
+      &quot;detail&quot;: &quot;&quot;,
+      &quot;to_unlock&quot;: &quot;&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Binary hardening / signature chain / secrets / SCA&quot;,
+      &quot;state&quot;: &quot;RAN&quot;,
+      &quot;detail&quot;: &quot;static&quot;,
+      &quot;to_unlock&quot;: &quot;&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Config, log, DB-file, sibling-DLL and updater-folder analysis&quot;,
+      &quot;state&quot;: &quot;LIMITED&quot;,
+      &quot;detail&quot;: &quot;Target is a single file; config files, logs, local databases, plug-in DLLs and updater folders were not available.&quot;,
+      &quot;to_unlock&quot;: &quot;Point --target at the full installation directory (and the per-user data dirs: %APPDATA%, %LOCALAPPDATA%, %PROGRAMDATA%).&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Electron / ASAR audit&quot;,
+      &quot;state&quot;: &quot;N/A&quot;,
+      &quot;detail&quot;: &quot;no Electron markers&quot;,
+      &quot;to_unlock&quot;: &quot;&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Filesystem ACL / IPC / COM / services / URI handlers&quot;,
+      &quot;state&quot;: &quot;SKIPPED&quot;,
+      &quot;detail&quot;: &quot;No host evidence.&quot;,
+      &quot;to_unlock&quot;: &quot;Run collector/collect_host.py on the test machine and pass --evidence host_evidence.json&quot;
+    },
+    {
+      &quot;module&quot;: &quot;DLL search-order hijack (Procmon)&quot;,
+      &quot;state&quot;: &quot;RAN&quot;,
+      &quot;detail&quot;: &quot;&quot;,
+      &quot;to_unlock&quot;: &quot;Capture with scripts/dynamic_capture.ps1 (or Procmon) and pass --procmon-csv&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Wire protocol / cleartext / TLS version in traffic&quot;,
+      &quot;state&quot;: &quot;RAN&quot;,
+      &quot;detail&quot;: &quot;&quot;,
+      &quot;to_unlock&quot;: &quot;Capture while using the client (pktmon/Wireshark) and pass --pcap&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Active TLS inspection of endpoints&quot;,
+      &quot;state&quot;: &quot;SKIPPED (no-active-probe)&quot;,
+      &quot;detail&quot;: &quot;&quot;,
+      &quot;to_unlock&quot;: &quot;Provide --scope-file listing hosts you are authorised to test&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Post-logout memory retention&quot;,
+      &quot;state&quot;: &quot;SKIPPED&quot;,
+      &quot;detail&quot;: &quot;&quot;,
+      &quot;to_unlock&quot;: &quot;Take a dump after logout, supply --memory-dump --canary-markers --authorized&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Dynamic behaviour (runtime API hooks, registry/file diffs, updater integrity, pinning, tamper tests)&quot;,
+      &quot;state&quot;: &quot;NOT AUTOMATED YET&quot;,
+      &quot;detail&quot;: &quot;No static tool can observe runtime behaviour.&quot;,
+      &quot;to_unlock&quot;: &quot;Use scripts/dynamic_capture.ps1 + the manual playbooks attached to Observation findings&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Dynamic behaviour (Frida runtime API hooks)&quot;,
+      &quot;state&quot;: &quot;SKIPPED&quot;,
+      &quot;detail&quot;: &quot;No runtime hook trace.&quot;,
+      &quot;to_unlock&quot;: &quot;Run scripts/frida_hook_harness.py --authorized and pass --runtime-hooks runtime_hooks.json&quot;
+    }
+  ]
+}</pre>
+                    </details>
+                    
+                    
+                <div class="playbook">
+                    <strong>Manual Verification Playbook (TIRtcp):</strong>
+                    <span>Raise coverage</span>
+                    <ol><li>Config, log, DB-file, sibling-DLL and updater-folder analysis: Point --target at the full installation directory (and the per-user data dirs: %APPDATA%, %LOCALAPPDATA%, %PROGRAMDATA%).</li><li>Filesystem ACL / IPC / COM / services / URI handlers: Run collector/collect_host.py on the test machine and pass --evidence host_evidence.json</li><li>Active TLS inspection of endpoints: Provide --scope-file listing hosts you are authorised to test</li><li>Post-logout memory retention: Take a dump after logout, supply --memory-dump --canary-markers --authorized</li><li>Dynamic behaviour (runtime API hooks, registry/file diffs, updater integrity, pinning, tamper tests): Use scripts/dynamic_capture.ps1 + the manual playbooks attached to Observation findings</li><li>Dynamic behaviour (Frida runtime API hooks): Run scripts/frida_hook_harness.py --authorized and pass --runtime-hooks runtime_hooks.json</li></ol>
+                </div>
+                
+                    <div class="tags"></div>
+                </div>
+                
+</div>
+</body>
+</html>

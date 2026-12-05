@@ -72,8 +72,8 @@ def discover_live_localhost_urls() -> List[str]:
                     continue
                 if host_part in ("127.0.0.1", "0.0.0.0", "[::1]", "[::]"):
                     urls.append(f"http://127.0.0.1:{port}")
-    except Exception:
-        pass
+    except (OSError, ValueError):
+        return sorted(set(urls))
     return sorted(set(urls))
 
 

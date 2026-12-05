@@ -1,0 +1,7 @@
+$ c:\Users\ADMIN\Documents\TIRtcp\dist\TIRtcp_win64\tirtcp.exe --target c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\does_not_exist.exe
+
+
+WARNING: WinPcap is now deprecated (not maintained). Please use Npcap instead
+[!] Input Error: Target path does not exist: c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\does_not_exist.exe
+
+[ExitCode: 1]

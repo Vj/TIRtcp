@@ -1,32 +1,29 @@
 <#
 .SYNOPSIS
-    Build standalone single-file Windows executables for TIRtcp and collect_host.py via PyInstaller.
+    Build consolidated standalone Windows executables for TIRtcp v1.0.0 and tirtcp-collector via PyInstaller specs.
 #>
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $RepoRoot
 
+$pyExe = ".\.venv\Scripts\python.exe"
+if (-not (Test-Path $pyExe)) { $pyExe = "python" }
+
 $ReleaseDir = Join-Path $RepoRoot "dist\TIRtcp_win64"
 Remove-Item -Recurse -Force $ReleaseDir -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path $ReleaseDir -Force | Out-Null
 
-Write-Host "[1/3] Building standalone collect_host.exe..." -ForegroundColor Cyan
-pyinstaller --onefile --clean --name collect_host --distpath $ReleaseDir .\collector\collect_host.py
+Write-Host "[1/4] Building standalone tirtcp-collector.exe (via tirtcp-collector.spec)..." -ForegroundColor Cyan
+& $pyExe -m PyInstaller --noconfirm --clean --distpath $ReleaseDir tirtcp-collector.spec
 
-Write-Host "[2/3] Building standalone tirtcp.exe (bundling config/)..." -ForegroundColor Cyan
-pyinstaller --onefile --clean --name tirtcp  --collect-submodules analyzer.modules.tirnet --collect-submodules analyzer.modules.tirad --hidden-import analyzer.reporting.tirnet_tirad_report --hidden-import analyzer.core.credential_vault --hidden-import analyzer.core.tir_database --hidden-import analyzer.core.policy_gate --hidden-import analyzer.core.workspace_seal --hidden-import analyzer.integrations.siem_exporter --hidden-import analyzer.integrations.tir_web_ui --hidden-import analyzer.modules.network_protocol.local_http_posture `
-  --add-data "config;config" `
-  --hidden-import "yaml" `
-  --hidden-import "pefile" `
-  --hidden-import "asn1crypto" `
-  --hidden-import "dnfile" `
-  --distpath $ReleaseDir `
-  .\analyzer\tirtcp.py
+Write-Host "[2/4] Building standalone tirtcp.exe (via tirtcp.spec)..." -ForegroundColor Cyan
+& $pyExe -m PyInstaller --noconfirm --clean --distpath $ReleaseDir tirtcp.spec
 
+Write-Host "[3/4] Copying configuration baselines..." -ForegroundColor Cyan
 Copy-Item -Recurse -Force .\config (Join-Path $ReleaseDir "config")
 
-Write-Host "[3/3] Generating SHA256SUMS.txt..." -ForegroundColor Cyan
+Write-Host "[4/4] Generating SHA256SUMS.txt..." -ForegroundColor Cyan
 Get-ChildItem -Path $ReleaseDir -File | ForEach-Object {
     $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLower()
     "$hash  $($_.Name)"

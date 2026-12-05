@@ -1,0 +1,19 @@
+{
+  "cross_zone_paths": [
+    {
+      "source_zone": "workstation",
+      "dest_zone": "tier0",
+      "allowed_ports": [
+        445,
+        3389
+      ]
+    },
+    {
+      "source_zone": "app",
+      "dest_zone": "tier0",
+      "allowed_ports": [
+        636
+      ]
+    }
+  ]
+}

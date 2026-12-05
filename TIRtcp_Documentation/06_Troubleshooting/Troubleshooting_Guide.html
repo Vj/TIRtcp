@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIRtcp v1.0.0 — Troubleshooting &amp; Error Resolution</title>
+<style>
+:root { --navy:#0f2942; --teal:#0284c7; --bg:#f8fafc; --card:#ffffff; --border:#e2e8f0; --text:#1e293b; --muted:#475569; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); line-height: 1.58; }
+.layout { display: grid; grid-template-columns: 290px 1fr; min-height: 100vh; }
+aside.sidebar { background: var(--navy); color: #e2e8f0; padding: 20px 16px; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid #1e3a5f; }
+aside h2 { margin: 0 0 4px 0; font-size: 18px; color: #38bdf8; }
+.ver-pill { display:inline-block; background:#0284c7; color:#fff; font-size:11px; padding:2px 8px; border-radius:999px; margin-bottom:14px; font-weight:600; }
+.search-box { width:100%; padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0b1c2e; color:#fff; margin-bottom:14px; font-size:13px; }
+nav.toc a { display:block; color:#cbd5e1; text-decoration:none; padding:5px 8px; border-radius:5px; font-size:13px; margin-bottom:2px; }
+nav.toc a:hover { background:#1e3a5f; color:#fff; }
+.ext-links { margin-top: 18px; padding-top: 12px; border-top: 1px solid #1e3a5f; font-size: 12px; }
+.ext-links a { color: #7dd3fc; display:block; margin: 4px 0; text-decoration: none; }
+main { padding: 30px 42px; max-width: 1100px; }
+section.chapter { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 26px 30px; margin-bottom: 24px; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
+h1 { color: var(--navy); border-bottom: 3px solid var(--teal); padding-bottom: 8px; margin-top: 0; font-size: 24px; }
+h2 { color: var(--navy); margin-top: 24px; border-bottom: 1px solid var(--border); padding-bottom: 5px; font-size: 19px; }
+h3 { color: #0369a1; margin-top: 18px; font-size: 16px; }
+h4 { color: #334155; margin-top: 14px; font-size: 14.5px; }
+.tbl-wrap { overflow-x: auto; margin: 12px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #0f2942; color: #fff; text-align: left; padding: 8px 10px; }
+td { padding: 7px 10px; border: 1px solid var(--border); vertical-align: top; }
+tr:nth-child(even) td { background: #f8fafc; }
+.code-wrap { margin: 12px 0; border-radius: 8px; overflow: hidden; border: 1px solid #1e293b; background: #0f172a; }
+.code-bar { display:flex; justify-content:space-between; align-items:center; background:#1e293b; color:#94a3b8; font-size:11px; padding:4px 12px; font-family: Consolas, monospace; }
+.copy-btn { background:#0284c7; color:#fff; border:none; border-radius:4px; padding:2px 9px; font-size:11px; cursor:pointer; }
+.copy-btn:hover { background:#0369a1; }
+pre { margin:0; padding:12px 14px; color:#e2e8f0; font-family: 'Cascadia Code', Consolas, monospace; font-size: 12.2px; overflow-x:auto; white-space: pre-wrap; word-break: break-word; }
+code { background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 90%; border: 1px solid #e2e8f0; }
+pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+.callout { background: #eff6ff; border-left: 4px solid var(--teal); padding: 11px 14px; border-radius: 4px; margin: 12px 0; font-size: 13.5px; }
+figure.shot { margin: 14px 0; padding: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; text-align: center; page-break-inside: avoid; }
+figure.shot img { max-width: 100%; height: auto; border-radius: 4px; border: 1px solid #cbd5e1; }
+figure.shot figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); font-style: italic; }
+details.faq { border: 1px solid var(--border); border-radius: 7px; padding: 10px 14px; margin: 10px 0; background: #f8fafc; }
+details.faq summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+.b-pass { background:#dcfce7; color:#166534; } .b-fail { background:#fee2e2; color:#991b1b; }
+.b-warn { background:#fef3c7; color:#92400e; } .b-info { background:#dbeafe; color:#1e40af; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } aside.sidebar { position: static; height: auto; } }
+@media print { aside.sidebar, .copy-btn { display: none !important; } .layout { display: block; } main { padding: 0; max-width: 100%; } section.chapter { border: none; box-shadow: none; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>TIRtcp Docs</h2>
+    <div class="ver-pill">Version 1.0.0 (Engine 4.5.0)</div>
+    <input class="search-box" type="search" placeholder="Search commands, errors, modules..." oninput="filterDocs(this.value)">
+    <nav class="toc"><a href="#tr">Error Solutions</a><a href="#shot">Captured Error Log</a></nav>
+    <div class="ext-links"><strong>Related Guides</strong><a href="../01_User_Manual/TIRtcp_User_Manual.html">User Manual</a></div>
+  </aside>
+  <main>
+    <section class="chapter">
+      <h1>TIRtcp v1.0.0 — Troubleshooting &amp; Error Resolution</h1>
+      <p><strong>Verified Solutions for Real Setup, Execution, DB &amp; API Errors</strong> &bull; Offline-First Operational Documentation &bull; Revision 1.0.0</p>
+    </section>
+    <section class="chapter" id="tr"><h1 id="tirtcp-v1-0-0-troubleshooting-error-resolution-guide">TIRtcp v1.0.0 — Troubleshooting &amp; Error Resolution Guide</h1>
+<p>This guide documents real operational errors encountered during Windows setup, assessment execution, database operations, sealing, and reporting, along with exact diagnostics and verified fixes.</p>
+<hr>
+<h3 id="error-01-python-or-pip-is-not-recognized-as-an-internal-or-external-command">Error 01 — <code>python</code> or <code>pip</code> is not recognized as an internal or external command</h3>
+<ol><li><strong>Error Message:</strong> <code>python : The term &#x27;python&#x27; is not recognized as the name of a cmdlet...</code></li><li><strong>Possible Reason:</strong> Python 3.10+ is not installed or &quot;Add Python to PATH&quot; was unchecked during setup; OR you have the portable <code>dist\TIRtcp_win64\tirtcp.exe</code> bundle which does not require Python.</li><li><strong>Identify Cause:</strong> Run <code>where.exe python</code> or <code>Get-Command py -ErrorAction SilentlyContinue</code>.</li><li><strong>Resolution:</strong> Either use <code>.\dist\TIRtcp_win64\tirtcp.exe</code> directly, or install Python 3.11+ (64-bit) checking <strong>Add python.exe to PATH</strong>, then restart PowerShell.</li><li><strong>Corrected Command:</strong> <code>.\dist\TIRtcp_win64\tirtcp.exe --help</code></li><li><strong>Verify Resolved:</strong> Prints 290 lines of CLI help options with exit code <code>0</code>.</li></ol>
+<h3 id="error-02-virtual-environment-activation-blocked-pssecurityexception">Error 02 — Virtual Environment Activation Blocked (<code>PSSecurityException</code>)</h3>
+<ol><li><strong>Error Message:</strong> <code>Activate.ps1 cannot be loaded because running scripts is disabled on this system.</code></li><li><strong>Possible Reason:</strong> Windows PowerShell default <code>Restricted</code> execution policy blocks <code>.ps1</code> scripts.</li><li><strong>Identify Cause:</strong> Run <code>Get-ExecutionPolicy</code>.</li><li><strong>Resolution:</strong> Set process-scoped bypass for the current window (does not weaken machine-wide security):</li><li><strong>Corrected Command:</strong> <code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; .\.venv\Scripts\Activate.ps1</code></li><li><strong>Verify Resolved:</strong> Prompt prefix changes to <code>(.venv)</code>.</li></ol>
+<h3 id="error-03-missing-dependencies-editable-install-version-mismatch">Error 03 — Missing Dependencies / Editable Install Version Mismatch</h3>
+<ol><li><strong>Error Message:</strong> <code>ModuleNotFoundError: No module named &#x27;pefile&#x27;</code> or <code>ImportError: cannot import name &#x27;__version__&#x27; from &#x27;analyzer&#x27;</code></li><li><strong>Possible Reason:</strong> Commands were run from system Python instead of <code>.venv</code>, or an older editable installation was not refreshed for <code>v1.0.0</code>.</li><li><strong>Identify Cause:</strong> Run <code>.\.venv\Scripts\python.exe -m pip check</code> and <code>pip show tirtcp</code>.</li><li><strong>Resolution:</strong> Activate <code>.venv</code>, reinstall <code>requirements.txt</code>, and refresh local metadata.</li><li><strong>Corrected Command:</strong> <code>.\.venv\Scripts\python.exe -m pip install -r requirements.txt; .\.venv\Scripts\python.exe -m pip install --no-deps -e .</code></li><li><strong>Verify Resolved:</strong> <code>pip show tirtcp</code> displays <code>Version: 1.0.0</code> and <code>pip check</code> prints <code>No broken requirements found.</code></li></ol>
+<h3 id="error-04-input-error-target-path-does-not-exist">Error 04 — <code>[!] Input Error: Target path does not exist</code></h3>
+<ol><li><strong>Error Message:</strong> <code>[!] Input Error: Target path does not exist: ...\file.exe</code> (<code>[ExitCode: 1]</code>)</li><li><strong>Possible Reason:</strong> Typo in <code>--target</code> path, missing quotes around paths containing spaces, or relative path run from wrong working directory.</li><li><strong>Identify Cause:</strong> Run <code>Test-Path &quot;&lt;your-path&gt;&quot;</code> in PowerShell.</li><li><strong>Resolution:</strong> Quote all paths with spaces and verify location with <code>Get-Location</code>.</li><li><strong>Corrected Command:</strong> <code>.\dist\TIRtcp_win64\tirtcp.exe --target &quot;C:\Program Files\MyApp\Client.exe&quot;</code></li><li><strong>Verify Resolved:</strong> Scanner initializes Phase 0 with <code>Target Inventory : 1+ file(s) indexed</code>.</li></ol>
+<h3 id="error-05-seal-manifest-json-not-found-during-verify-seal">Error 05 — <code>SEAL_MANIFEST.json not found</code> During <code>--verify-seal</code></h3>
+<ol><li><strong>Error Message:</strong> <code>{&quot;error&quot;: &quot;SEAL_MANIFEST.json not found in ...\infra_run&quot;}</code> (<code>[ExitCode: 2]</code>)</li><li><strong>Possible Reason:</strong> <code>--verify-seal</code> was pointed at <code>--output</code> root (<code>infra_run</code>) instead of the generated <code>tirnet_tirad</code> subfolder, OR <code>--seal-evidence</code> was forgotten during the scan.</li><li><strong>Identify Cause:</strong> Check <code>Get-ChildItem -Recurse -Filter SEAL_MANIFEST.json .\infra_run</code>.</li><li><strong>Resolution:</strong> Point <code>--verify-seal</code> directly to the directory containing <code>SEAL_MANIFEST.json</code> (<code>&lt;output&gt;\tirnet_tirad</code>).</li><li><strong>Corrected Command:</strong> <code>.\dist\TIRtcp_win64\tirtcp.exe --verify-seal .\reports\infra_run\tirnet_tirad</code></li><li><strong>Verify Resolved:</strong> Output displays <code>&quot;verified&quot;: true, &quot;manifest_hash_ok&quot;: true</code> (<code>ExitCode: 0</code>).</li></ol>
+<h3 id="error-06-unicodedecodeerror-or-garbled-dashes-in-redirected-windows-console-output">Error 06 — <code>UnicodeDecodeError</code> or Garbled Dashes in Redirected Windows Console Output</h3>
+<ol><li><strong>Error Message:</strong> <code>UnicodeDecodeError: &#x27;utf-8&#x27; codec can&#x27;t decode byte 0x96</code> or <code>?</code> boxes in logs.</li><li><strong>Possible Reason:</strong> Windows PowerShell defaults child pipes to legacy <code>cp1252</code> rather than UTF-8.</li><li><strong>Identify Cause:</strong> Check <code>[Console]::OutputEncoding</code>.</li><li><strong>Resolution:</strong> Export <code>$env:PYTHONIOENCODING = &quot;utf-8&quot;</code> before running TIRtcp.</li><li><strong>Corrected Command:</strong> <code>$env:PYTHONIOENCODING = &quot;utf-8&quot;; .\dist\TIRtcp_win64\tirtcp.exe --help</code></li><li><strong>Verify Resolved:</strong> Clean UTF-8 typography across help text and JSON outputs.</li></ol>
+<h3 id="error-07-policy-gate-failure-policy-gate-strict-production-failed-exit-2">Error 07 — Policy Gate Failure (<code>[!] Policy gate &#x27;strict_production&#x27; failed -&gt; exit 2</code>)</h3>
+<ol><li><strong>Error Message:</strong> <code>[!] Policy gate &#x27;strict_production&#x27; failed -&gt; exit 2</code></li><li><strong>Possible Reason:</strong> This is an <strong>intentional fail-closed security control (<code>M19</code>/<code>M47</code>)</strong>: findings in the run breached <code>strict_production</code> Critical/High thresholds defined in <code>config\tirnet_policy_gate.yaml</code>. Reports WERE still written before exiting with <code>2</code>.</li><li><strong>Identify Cause:</strong> Inspect generated <code>tirnet_tirad_executive.html</code> to view blocking Critical/High findings.</li><li><strong>Resolution:</strong> Remediate blocking findings (or for baseline discovery labs, use <code>--policy-gate baseline_audit</code> during initial baselining).</li><li><strong>Corrected Command:</strong> <code>.\dist\TIRtcp_win64\tirtcp.exe --target .\scope.txt --tirnet-snapshot-json .\net.json --policy-gate baseline_audit</code></li><li><strong>Verify Resolved:</strong> Gate evaluates cleanly once policy limits are met.</li></ol>
+<h3 id="error-08-permission-denied-reading-live-host-registry-acl-winerror-5-access-denied">Error 08 — Permission Denied Reading Live Host Registry/ACL (<code>WinError 5</code> / Access Denied)</h3>
+<ol><li><strong>Error Message:</strong> <code>Access is denied</code> or incomplete ACL checks during <code>--live-host</code>.</li><li><strong>Possible Reason:</strong> Analyzing <code>Program Files</code> or system services without elevated Administrator privileges, OR running without <code>--live-host</code> on a copied folder.</li><li><strong>Identify Cause:</strong> Check <code>[Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(&quot;Administrator&quot;)</code>.</li><li><strong>Resolution:</strong> Run an elevated Administrator PowerShell session on the assessment VM, OR run <code>tirtcp-collector.exe</code> with local admin on the target host and pass <code>--evidence host_evidence.json</code> offline.</li><li><strong>Verify Resolved:</strong> <code>TCP-HOST-001</code> evaluates DACLs without Access Denied gaps.</li></ol>
+<h3 id="error-09-sqlite-database-is-locked-or-corrupted-recovery-target">Error 09 — SQLite <code>database is locked</code> or Corrupted Recovery Target</h3>
+<ol><li><strong>Error Message:</strong> <code>sqlite3.OperationalError: database is locked</code> or <code>--restore-db</code> hash verification error.</li><li><strong>Possible Reason:</strong> Another Web UI (<code>--serve-ui</code>) instance holds a write lock on pre-WAL SQLite file, or backup file was altered/mismatched with <code>.manifest.json</code>.</li><li><strong>Identify Cause:</strong> Check active <code>tirtcp.exe</code> processes (<code>Get-Process tirtcp*</code>) and verify <code>.manifest.json</code> integrity.</li><li><strong>Resolution:</strong> TIRtcp <code>1.0.0</code> enables <code>WAL</code> + <code>busy_timeout=5000</code>; stop conflicting <code>--serve-ui</code> servers before restoring, then run <code>--restore-db</code> using the intact <code>.db</code> + <code>.manifest.json</code> pair.</li><li><strong>Corrected Command:</strong> <code>.\dist\TIRtcp_win64\tirtcp.exe --restore-db .\backups\sample_tir_history_backup_*.db --history-db .\data\tir_history.db</code></li><li><strong>Verify Resolved:</strong> Output returns <code>&quot;restored&quot;: true</code> cleanly.</li></ol>
+<h3 id="error-10-web-workbench-port-conflict-oserror-winerror-10048-address-already-in-use">Error 10 — Web Workbench Port Conflict (<code>OSError: [WinError 10048] Address already in use</code>)</h3>
+<ol><li><strong>Error Message:</strong> Socket bind error on <code>127.0.0.1:8765</code>.</li><li><strong>Possible Reason:</strong> Another local Web Workbench session or background service is already listening on TCP port <code>8765</code>.</li><li><strong>Identify Cause:</strong> Run <code>Get-NetTCPConnection -LocalPort 8765 -ErrorAction SilentlyContinue</code>.</li><li><strong>Resolution:</strong> Specify an alternate loopback port with <code>--ui-port</code>.</li><li><strong>Corrected Command:</strong> <code>... --serve-ui --ui-port 8790 --ui-token &quot;$env:TIRTCP_UI_TOKEN&quot;</code></li><li><strong>Verify Resolved:</strong> Console logs <code>Serving TIRtcp Web Workbench at http://127.0.0.1:8790</code>.</li></ol>
+<h3 id="error-11-api-http-401-unauthorized-403-forbidden-on-api-v1">Error 11 — API HTTP <code>401 Unauthorized</code> / <code>403 Forbidden</code> on <code>/api/v1/*</code></h3>
+<ol><li><strong>Error Message:</strong> HTTP <code>401 Unauthorized</code> or <code>403 Forbidden</code> querying <code>/api/v1/runs</code>.</li><li><strong>Possible Reason:</strong> Missing <code>Authorization: Bearer &lt;token&gt;</code> header, wrong <code>--ui-token</code>, or RBAC token role (<code>auditor</code>) attempted a write (<code>POST</code>) operation (<code>M35</code>/<code>M42</code>).</li><li><strong>Identify Cause:</strong> Check request headers and principal role permissions (<code>admin</code>/<code>assessor</code>/<code>reviewer</code>/<code>auditor</code>).</li><li><strong>Corrected Command (PowerShell):</strong> <code>Invoke-RestMethod -Uri &quot;http://127.0.0.1:8765/api/v1/runs&quot; -Headers @{Authorization=&quot;Bearer $env:TIRTCP_UI_TOKEN&quot;}</code></li><li><strong>Verify Resolved:</strong> HTTP <code>200 OK</code> JSON response returned.</li></ol>
+<h3 id="error-12-powershell-vs-bash-syntax-confusion-export-paths">Error 12 — PowerShell vs. Bash Syntax Confusion (<code>&amp;&amp;</code>, <code>export</code>, <code>/</code> paths)</h3>
+<ol><li><strong>Error Message:</strong> <code>The term &#x27;export&#x27; is not recognized</code> or <code>Cannot process argument transformation...</code></li><li><strong>Possible Reason:</strong> Linux <code>.sh</code> examples (<code>export VAR=x</code>, <code>source .venv/bin/activate</code>) were pasted into Windows PowerShell.</li><li><strong>Resolution:</strong> Always match terminal type using <code>02_Installation_Guide\Installation_Guide.md</code> (use <code>$env:VAR=&quot;x&quot;</code> and <code>;</code> in PowerShell).</li></ol>
+<h3 id="error-13-pdf-export-skipped-or-weasyprint-pango-warning">Error 13 — PDF Export Skipped or WeasyPrint Pango Warning</h3>
+<ol><li><strong>Error Message:</strong> <code>[!] PDF export requires WeasyPrint</code> or <code>GLib-GIO-WARNING</code> on UWP apps.</li><li><strong>Possible Reason:</strong> In <code>.venv</code> source mode without GTK3 runtime DLLs, WeasyPrint cannot render PDF (benign <code>GLib-GIO-WARNING</code> lines from Windows registry can be safely ignored if PDF succeeds). Using standalone <code>dist\TIRtcp_win64\tirtcp.exe</code> bundles all GTK3 DLLs cleanly!</li><li><strong>Resolution:</strong> Run <code>--pdf</code> via <code>dist\TIRtcp_win64\tirtcp.exe</code>, or omit <code>--pdf</code> and print generated <code>.html</code> report directly from Microsoft Edge (<code>Ctrl+P</code> -&gt; Save as PDF).</li></ol>
+<h3 id="error-14-offline-connectivity-ollama-unreachable-warning">Error 14 — Offline Connectivity / Ollama Unreachable Warning</h3>
+<ol><li><strong>Error Message:</strong> HTTP connection refused to <code>127.0.0.1:11434</code> or NVD API timeout when offline.</li><li><strong>Possible Reason:</strong> <code>--ai-triage</code> enabled without local Ollama daemon running, or live update attempted in an air-gapped enclave.</li><li><strong>Resolution:</strong> TIRtcp automatically falls back to deterministic offline executive triage (<code>M14</code>); pass <code>--tirnet-profile airgapped_offline --no-active-probe</code> and <code>--threat-intel-json config\threat_intel_sample.json</code> for zero-network runs.</li></ol></section><section class="chapter" id="shot"><h2>Real Error Capture Example</h2><figure class="shot"><img src="../09_Screenshots/Fig_07_Failed_Execution_and_PolicyGate_Error.png" alt="Error Examples"><figcaption>Figure 7 — Observed Missing Target (Exit 1) and Strict Policy Gate Failure (Exit 2)</figcaption></figure></section>
+  </main>
+</div>
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-wrap').querySelector('pre code');
+  if (!pre) return;
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    const old = btn.innerText; btn.innerText = 'Copied!';
+    setTimeout(() => btn.innerText = old, 1400);
+  }).catch(() => {});
+}
+function filterDocs(q) {
+  q = (q || '').trim().toLowerCase();
+  document.querySelectorAll('section.chapter, details.faq').forEach(el => {
+    el.style.display = (!q || el.innerText.toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

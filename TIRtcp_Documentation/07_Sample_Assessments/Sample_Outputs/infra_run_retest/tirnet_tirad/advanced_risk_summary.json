@@ -1,0 +1,176 @@
+{
+  "scored_findings_count": 26,
+  "active_fail_count": 19,
+  "max_finding_risk_10": 10.0,
+  "average_fail_risk_10": 8.81,
+  "aggregate_risk_points": 167.32,
+  "overall_risk_band": "Critical",
+  "compensating_controls_applied": [],
+  "top_prioritized_risks": [
+    {
+      "check_id": "TIRAD-ADCS-001",
+      "title": "ADCS ESC1 \u2014 Vulnerable Certificate Template Permits SAN Specification for Authentication",
+      "affected_asset": "corp.example.local",
+      "severity": "Critical",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRAD-ADCS-002",
+      "title": "ADCS ESC2/ESC3 \u2014 Overly Permissive Any-Purpose or Enrollment-Agent Template",
+      "affected_asset": "corp.example.local",
+      "severity": "High",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRAD-ADCS-006",
+      "title": "ADCS ESC9/ESC10 \u2014 Weak Certificate Mapping or Missing Security Extension",
+      "affected_asset": "corp.example.local",
+      "severity": "High",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRAD-ADCS-007",
+      "title": "ADCS ESC11 \u2014 CA RPC Enrollment (ICPR) Allows Unencrypted NTLM Relay",
+      "affected_asset": "corp.example.local",
+      "severity": "High",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRAD-ADCS-010",
+      "title": "ADCS Cryptographic Algorithm or CA Audit Logging Deficiency",
+      "affected_asset": "corp.example.local",
+      "severity": "Medium",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRAD-LIFE-001",
+      "title": "Active Accounts Belonging to Terminated or Offboarded Identities",
+      "affected_asset": "corp.example.local",
+      "severity": "High",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRAD-LIFE-002",
+      "title": "Enabled Accounts with Non-Expiring or Stale Passwords (>365 Days)",
+      "affected_asset": "corp.example.local",
+      "severity": "Medium",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRAD-LIFE-003",
+      "title": "Orphaned AdminCount=1 Accounts or Unmanaged Non-gMSA Service Accounts",
+      "affected_asset": "corp.example.local",
+      "severity": "High",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-DNS-003",
+      "title": "Broadcast Name-Resolution Poisoning Exposure (LLMNR/NBT-NS/mDNS) or DnsAdmins Risk",
+      "affected_asset": "DC01.corp.example.local",
+      "severity": "High",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-RMGMT-001",
+      "title": "Insecure WinRM Delegation, TrustedHosts Wildcard, or Missing CBT",
+      "affected_asset": "APP01.corp.example.local",
+      "severity": "High",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-RMGMT-002",
+      "title": "Unconstrained PowerShell Remoting (No JEA) or Unhardened WMI/DCOM",
+      "affected_asset": "APP01.corp.example.local",
+      "severity": "High",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-DB-001",
+      "title": "MSSQL Database Weak Authentication, OS Execution, or Cleartext Transport",
+      "affected_asset": "mssql://APP01.corp.example.local:1433",
+      "severity": "Critical",
+      "risk_score_10": 8.55,
+      "risk_score_100": 85.5,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-DNS-001",
+      "title": "DNSSEC Zone Signing or Resolver Validation Disabled",
+      "affected_asset": "DC01.corp.example.local",
+      "severity": "Medium",
+      "risk_score_10": 8.32,
+      "risk_score_100": 83.2,
+      "risk_band": "High",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-SEG-002",
+      "title": "Unrestricted East-West Lateral Movement Surface Between Endpoints",
+      "affected_asset": "east-west-lateral-mesh",
+      "severity": "High",
+      "risk_score_10": 7.6,
+      "risk_score_100": 76.0,
+      "risk_band": "High",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-WIN-001",
+      "title": "Weak Windows Credential Protection (LSASS PPL / Credential Guard / WDigest)",
+      "affected_asset": "WS040.corp.example.local",
+      "severity": "High",
+      "risk_score_10": 7.41,
+      "risk_score_100": 74.1,
+      "risk_band": "High",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    }
+  ]
+}

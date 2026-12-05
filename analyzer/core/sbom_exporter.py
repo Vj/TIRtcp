@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 
+from analyzer import __version__
+
 def export_cyclonedx_sbom(report_dict: Dict[str, Any], out_path: Path) -> Path:
     """Build and write a CycloneDX 1.5 JSON SBOM from a serialized ScanReport dictionary."""
     components: List[Dict[str, Any]] = []
@@ -59,7 +61,7 @@ def export_cyclonedx_sbom(report_dict: Dict[str, Any], out_path: Path) -> Path:
         "version": 1,
         "metadata": {
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "tools": [{"vendor": "TIRtcp", "name": "TIRtcp Analyzer", "version": report_dict.get("tool_version", "1.1.0")}],
+            "tools": [{"vendor": "TIRtcp", "name": "TIRtcp Analyzer", "version": report_dict.get("tool_version", __version__)}],
             "component": {
                 "type": "application",
                 "name": report_dict.get("target_name", "TargetApplication"),

@@ -247,8 +247,8 @@ def _read_asar_text_files(asar_path: Path, max_files: int = 2000) -> List[Tuple[
                                 extracted.append((rel, content))
 
             _walk(header_obj, "")
-    except Exception:
-        pass
+    except (OSError, ValueError):
+        return extracted
 
     return extracted
 

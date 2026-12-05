@@ -91,8 +91,8 @@ def unpack_embedded_payloads(target_path: Path) -> Optional[Path]:
                         out_f.parent.mkdir(parents=True, exist_ok=True)
                         out_f.write_bytes(blob)
                         extracted_count += 1
-            except Exception:
-                pass
+            except (OSError, ValueError):
+                continue
 
     if extracted_count == 0:
         shutil.rmtree(stage_dir, ignore_errors=True)

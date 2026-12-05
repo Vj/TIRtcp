@@ -403,8 +403,8 @@ def _audit_dotnet_with_dnfile(
                     s_val = str(getattr(item, "value", item) or "")
                     if len(s_val) >= 8:
                         us_values.append(s_val)
-            except Exception:
-                pass
+            except (ValueError, IndexError, KeyError):
+                us_values = us_values
 
             joined_us = "\n".join(us_values)
             for label, pattern, sev in US_SECRET_PATTERNS:
@@ -493,8 +493,8 @@ def _audit_dotnet_assembly(
                     )
                 )
             return findings
-        except Exception:
-            pass
+        except (OSError, ValueError):
+            return []
 
     return []
 

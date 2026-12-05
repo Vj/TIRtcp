@@ -1,20 +1,22 @@
 # Core Configuration & CLI
-PyYAML>=6.0.1
+PyYAML>=6.0.1,<7.0
 
 # Binary, PE & Authenticode Inspection
 dnfile>=0.15.0
 asn1crypto>=1.5.1
+pefile>=2023.2.7
 
 # Network & PCAP/PCAPNG Analysis
 scapy>=2.5.0
 dpkt>=1.9.8
 
-# Optional Reporting & Runtime Instrumentation
+# Reporting (Optional PDF via WeasyPrint; requires GTK3 runtime on Windows)
 weasyprint>=62.0
-frida>=16.2.0
 
 # Testing & Standalone Release Packaging
 pytest>=8.0.0
 pyinstaller>=6.10.0
-pip install playwright
-playwright install chromium
+
+# Optional Runtime Instrumentation & Browser Audit (install separately when needed):
+#   pip install frida>=16.2.0 playwright>=1.40.0
+#   playwright install chromium

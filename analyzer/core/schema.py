@@ -15,6 +15,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, ClassVar, Dict, List, Optional, Tuple
 
+from analyzer import __version__
+
 
 class FindingStatus(str, Enum):
     FAIL = "Fail"
@@ -90,9 +92,6 @@ class Finding:
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
     grouped_assets: List[str] = field(default_factory=list)
-    timestamp_utc: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
 
     @property
     def fingerprint(self) -> str:
@@ -100,17 +99,6 @@ class Finding:
         norm_asset = re.sub(r"[A-Za-z]:\\|/", "|", self.affected_asset).lower()
         raw = f"{self.check_id}|{self.title}|{norm_asset}".encode("utf-8")
         return hashlib.sha256(raw).hexdigest()[:16]
-
-    def to_dict(self) -> Dict[str, Any]:
-        raw = asdict(self)
-        raw["fingerprint"] = self.fingerprint
-        raw["status"] = self.status.value
-        raw["severity"] = self.severity.value
-        raw["confidence"] = self.confidence.value
-        for c in raw["compliance_support"]:
-            if isinstance(c, dict) and isinstance(c.get("relation"), Enum):
-                c["relation"] = c["relation"].value
-        return raw
 
     def to_dict(self) -> Dict[str, Any]:
         """Serialize finding into a clean dictionary with Enum values resolved."""
@@ -132,24 +120,13 @@ class ScanReport:
     engagement_id: str
     compliance_profile: str  # "general" or "bfsi"
     authorized_runtime: bool
-    tool_version: str = "2.9.0"
+    tool_version: str = __version__
     compliance_last_verified: str = "2026-11-24"
     generated_at_utc: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
     findings: List[Finding] = field(default_factory=list)
-    ROOT_CAUSE_PATTERNS: ClassVar[Dict[str, Tuple[str, ...]]] = {
-        "uac_elevation": ("uac", "elevated execution", "requireadministrator", "highestavailable"),
-        "unsigned_binary": ("not authenticode-signed", "unsigned binary"),
-        "tls_bypass": (
-            "servercertificatevalidationcallback",
-            "ignore-certificate-errors",
-            "x509trustmanager",
-            "servercertificatecustomvalidationcallback",
-        ),
-        "weak_crypto": ("weak cryptographic", "sha-1 digest", "ecb"),
-    }
-    
+
     DISCLAIMER = (
         "Regulatory Notice: TIRtcp findings support technical security gap analysis "
         "against referenced frameworks and do not constitute formal regulatory certification."
@@ -158,7 +135,6 @@ class ScanReport:
     def add_finding(self, finding: Finding) -> None:
         self.findings.append(finding)
 
-    # Add inside ScanReport in analyzer/core/schema.py:
     def compute_risk_score(self) -> Dict[str, Any]:
         """Compute a deterministic 0-100 risk score weighted by actionable Fail / Retention findings."""
         weights = {
@@ -189,42 +165,6 @@ class ScanReport:
             "raw_weighted_points": raw_points,
         }
 
-    # Add inside ScanReport in analyzer/core/schema.py:
-    ROOT_CAUSE_PATTERNS = {
-        "uac_elevation": ("uac", "elevated execution", "requireadministrator", "highestavailable"),
-        "unsigned_binary": ("not authenticode-signed", "unsigned binary"),
-        "tls_bypass": ("servercertificatevalidationcallback", "ignore-certificate-errors", "x509trustmanager"),
-        "weak_crypto": ("weak cryptographic", "sha-1 digest", "ecb"),
-    }
-
-    def correlate_root_causes(self) -> None:
-        """Merge duplicate cross-module findings on the same asset sharing a root cause."""
-        seen_cause: Dict[tuple[str, str], Finding] = {}
-        kept: List[Finding] = []
-
-        for f in self.findings:
-            low_title = f.title.lower()
-            matched_cause = None
-            for cause, tokens in self.ROOT_CAUSE_PATTERNS.items():
-                if any(tok in low_title for tok in tokens):
-                    matched_cause = cause
-                    break
-
-            if not matched_cause:
-                kept.append(f)
-                continue
-
-            key = (f.affected_asset.lower(), matched_cause)
-            if key not in seen_cause:
-                seen_cause[key] = f
-                kept.append(f)
-            else:
-                primary = seen_cause[key]
-                corrob = primary.evidence.setdefault("corroborated_by", [])
-                corrob.append({"check_id": f.check_id, "title": f.title, "status": f.status.value})
-
-        self.findings = kept
-    
     def summary_counts(self) -> Dict[str, int]:
         counts = {status.value: 0 for status in FindingStatus}
         for f in self.findings:

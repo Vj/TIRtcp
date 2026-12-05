@@ -24,8 +24,8 @@ def _load_offline_cache(path: Path = DEFAULT_CACHE_PATH) -> Dict[str, Dict[str, 
     try:
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        pass
+    except (OSError, ValueError):
+        return {}
     return {}
 
 

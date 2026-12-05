@@ -1,0 +1,540 @@
+{
+  "evaluated_utc": "2026-12-05T05:26:02.801973+00:00",
+  "max_evidence_age_days": 30,
+  "total_findings": 16,
+  "confirmed_count": 16,
+  "probable_count": 0,
+  "potential_count": 0,
+  "conflicted_count": 0,
+  "stale_count": 0,
+  "records": [
+    {
+      "check_id": "TIRNET-DISC-001",
+      "affected_asset": "internal-network",
+      "fingerprint": "f068d6896bd8535a",
+      "status": "Observation",
+      "classification": "confirmed",
+      "independent_methods": [
+        "offline_inventory"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:25:52.576828+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "offline_inventory"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-SMB-000",
+      "affected_asset": "DC01.corp.example.local (10.20.0.10:445)",
+      "fingerprint": "3a9b49c4271590e6",
+      "status": "Observation",
+      "classification": "confirmed",
+      "independent_methods": [
+        "module:smb_transport"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:25:58.588751+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "module:smb_transport"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-SMB-000",
+      "affected_asset": "APP01.corp.example.local (10.20.0.25:445)",
+      "fingerprint": "6dc4ca2e4d2befd7",
+      "status": "Observation",
+      "classification": "confirmed",
+      "independent_methods": [
+        "module:smb_transport"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:25:58.588877+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "module:smb_transport"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-SMB-000",
+      "affected_asset": "WS040.corp.example.local (10.20.0.40:445)",
+      "fingerprint": "363782006acbaee1",
+      "status": "Observation",
+      "classification": "confirmed",
+      "independent_methods": [
+        "module:smb_transport"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:25:58.588943+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "module:smb_transport"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-NTLM-002",
+      "affected_asset": "Internal Infrastructure",
+      "fingerprint": "97c70c1e55a0abaf",
+      "status": "Verified Pass",
+      "classification": "confirmed",
+      "independent_methods": [
+        "module:ntlm_relay"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:26:02.740007+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "module:ntlm_relay"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-WIN-001",
+      "affected_asset": "WS040.corp.example.local",
+      "fingerprint": "043de19fce60cea3",
+      "status": "Fail",
+      "classification": "confirmed",
+      "independent_methods": [
+        "win_endpoint_baseline_audit"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:26:02.740131+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "win_endpoint_baseline_audit"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-WIN-003",
+      "affected_asset": "WS040.corp.example.local",
+      "fingerprint": "c583ed09a68e4d52",
+      "status": "Fail",
+      "classification": "confirmed",
+      "independent_methods": [
+        "win_endpoint_baseline_audit"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:26:02.740131+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "win_endpoint_baseline_audit"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-SEG-002",
+      "affected_asset": "east-west-lateral-mesh",
+      "fingerprint": "aa97505eddaf9ce1",
+      "status": "Fail",
+      "classification": "confirmed",
+      "independent_methods": [
+        "east_west_port_segmentation_audit"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:26:02.740305+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "east_west_port_segmentation_audit"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-DNS-001",
+      "affected_asset": "DC01.corp.example.local",
+      "fingerprint": "ccfabbe3ad8c9143",
+      "status": "Fail",
+      "classification": "confirmed",
+      "independent_methods": [
+        "dns_security_posture_audit"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:26:02.740472+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "dns_security_posture_audit"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-DNS-003",
+      "affected_asset": "DC01.corp.example.local",
+      "fingerprint": "2222728019638d6e",
+      "status": "Fail",
+      "classification": "confirmed",
+      "independent_methods": [
+        "name_resolution_poisoning_audit"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:26:02.740472+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "name_resolution_poisoning_audit"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-DNS-004",
+      "affected_asset": "DC01.corp.example.local",
+      "fingerprint": "57b55b6a8c13eb83",
+      "status": "Fail",
+      "classification": "confirmed",
+      "independent_methods": [
+        "dns_security_posture_audit"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:26:02.740472+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "dns_security_posture_audit"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-RMGMT-001",
+      "affected_asset": "APP01.corp.example.local",
+      "fingerprint": "23c6a24c52d831b4",
+      "status": "Fail",
+      "classification": "confirmed",
+      "independent_methods": [
+        "winrm_policy_audit"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:26:02.740651+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "winrm_policy_audit"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-RMGMT-002",
+      "affected_asset": "APP01.corp.example.local",
+      "fingerprint": "f7724655b91159b8",
+      "status": "Fail",
+      "classification": "confirmed",
+      "independent_methods": [
+        "psremoting_dcom_audit"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:26:02.740651+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "psremoting_dcom_audit"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-DB-001",
+      "affected_asset": "mssql://APP01.corp.example.local:1433",
+      "fingerprint": "da230b03aa30e28f",
+      "status": "Fail",
+      "classification": "confirmed",
+      "independent_methods": [
+        "database_posture_audit"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:26:02.740766+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "database_posture_audit"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-DB-003",
+      "affected_asset": "mssql://APP01.corp.example.local:1433",
+      "fingerprint": "887e9bae8dfa085b",
+      "status": "Fail",
+      "classification": "confirmed",
+      "independent_methods": [
+        "database_posture_audit"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:26:02.740766+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "database_posture_audit"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    },
+    {
+      "check_id": "TIRNET-DB-002",
+      "affected_asset": "redis://CACHE01.corp.example.local:6379",
+      "fingerprint": "b2f5e52a30dd89a7",
+      "status": "Fail",
+      "classification": "confirmed",
+      "independent_methods": [
+        "broker_posture_audit"
+      ],
+      "method_count": 1,
+      "conflict_detected": false,
+      "conflicts": [],
+      "is_stale": false,
+      "evidence_age_days": 0.0,
+      "max_evidence_age_days": 30,
+      "evidence_timestamp_utc": "2026-12-05T05:26:02.740766+00:00",
+      "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+      "rationale": "Validated by high-confidence direct detection evidence.",
+      "validation_history": [
+        {
+          "validated_utc": "2026-12-05T05:26:02.801973+00:00",
+          "classification": "confirmed",
+          "method_count": 1,
+          "independent_methods": [
+            "broker_posture_audit"
+          ],
+          "conflict_detected": false,
+          "is_stale": false,
+          "evidence_age_days": 0.0,
+          "rationale": "Validated by high-confidence direct detection evidence."
+        }
+      ]
+    }
+  ]
+}

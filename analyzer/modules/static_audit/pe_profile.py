@@ -159,8 +159,8 @@ def _version_info(pe: "pefile.PE") -> Dict[str, str]:
                     for st in e.StringTable:
                         for k, v in st.entries.items():
                             info[k.decode("utf-8", "ignore")] = v.decode("utf-8", "ignore")
-    except Exception:
-        pass
+    except (AttributeError, ValueError, TypeError):
+        return info
     return info
 
 
@@ -182,8 +182,8 @@ def _pdb_info(pe: "pefile.PE") -> Optional[str]:
             name = getattr(ent, "PdbFileName", None)
             if name:
                 return name.split(b"\x00")[0].decode("utf-8", "ignore")
-    except Exception:
-        pass
+    except (AttributeError, ValueError):
+        return None
     return None
 
 
@@ -223,8 +223,8 @@ def analyze_pe(path: Path) -> Dict[str, Any]:
             pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_TLS"]])
             tls = getattr(pe, "DIRECTORY_ENTRY_TLS", None)
             tls_callbacks = bool(tls and tls.struct.AddressOfCallBacks)
-        except Exception:
-            pass
+        except AttributeError:
+            tls_callbacks = False
         stacks = [label for label, marker in STACK_MARKERS if marker in data]
         if is_dotnet:
             stacks.insert(0, ".NET (managed)")

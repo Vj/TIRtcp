@@ -1,0 +1,726 @@
+{
+  "metadata": {
+    "tool": "TIRtcp",
+    "version": "1.0.0",
+    "target": "unsigned_client_stub.exe",
+    "engagement_id": "ENG-SAMPLE-TC01",
+    "compliance_profile": "bfsi",
+    "compliance_last_verified": "2026-11-25",
+    "authorized_runtime_enabled": false,
+    "generated_at_utc": "2026-12-05T05:24:14.408515+00:00",
+    "disclaimer": "Regulatory Notice: TIRtcp findings support technical security gap analysis against referenced frameworks and do not constitute formal regulatory certification."
+  },
+  "summary": {
+    "Fail": 2,
+    "Verified Pass": 4,
+    "Not Assessed": 0,
+    "Evidence of Retention": 0,
+    "Tooling Gap": 4,
+    "Manual Required": 0,
+    "Observation": 2
+  },
+  "findings": [
+    {
+      "check_id": "TCP-INTEL-001",
+      "title": "PE Profile Parse Error",
+      "category": "Binary Intelligence",
+      "status": "Tooling Gap",
+      "severity": "Info",
+      "confidence": "Low",
+      "affected_asset": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe",
+      "summary": "Could not profile binary: 'Invalid NT Headers signature.'",
+      "evidence": {
+        "error": "'Invalid NT Headers signature.'"
+      },
+      "remediation": "",
+      "compliance_support": [],
+      "manual_playbook": null,
+      "auth_context": {
+        "gated": false,
+        "authorized_flag": false,
+        "engagement_id": null,
+        "operator": null
+      },
+      "timestamp_utc": "2026-12-05T05:24:14.443224+00:00",
+      "grouped_assets": [
+        "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe"
+      ],
+      "fingerprint": "fd612644dff419b9"
+    },
+    {
+      "check_id": "TCP-INTEL-010",
+      "title": "Hard-Coded Cleartext Endpoints (http/ws/ftp/ldap)",
+      "category": "String & Endpoint Intelligence",
+      "status": "Fail",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "affected_asset": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe",
+      "summary": "1 cleartext URL(s) are embedded in the target. If the client actually uses them, credentials/data cross the network unencrypted and can be modified in transit.",
+      "evidence": {
+        "total_hits": 1,
+        "files": [
+          "unsigned_client_stub.exe"
+        ],
+        "samples": [
+          "http://127.0.0.1:8080"
+        ]
+      },
+      "remediation": "Use TLS 1.2+ for every endpoint and remove plaintext fallbacks.",
+      "compliance_support": [],
+      "manual_playbook": {
+        "tool": "Wireshark / mitmproxy",
+        "objective": "Confirm the endpoint is really contacted in plaintext",
+        "steps": [
+          "Run the client with capture enabled (pktmon/Wireshark)",
+          "Exercise login, sync and update flows",
+          "Feed the PCAP to TIRtcp --pcap"
+        ]
+      },
+      "auth_context": {
+        "gated": false,
+        "authorized_flag": false,
+        "engagement_id": null,
+        "operator": null
+      },
+      "timestamp_utc": "2026-12-05T05:24:14.444145+00:00",
+      "grouped_assets": [
+        "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe"
+      ],
+      "fingerprint": "e2b1b7d43598dda4"
+    },
+    {
+      "check_id": "TCP-NET-001",
+      "title": "Primary Executable Lacks Explicit WinVerifyTrust / CertGetCertificateChain APIs",
+      "category": "Cryptography & Anti-Tamper",
+      "status": "Observation",
+      "severity": "Info",
+      "confidence": "Medium",
+      "affected_asset": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe",
+      "summary": "Primary executable does not import WinVerifyTrust or CertGetCertificateChain directly; verify whether plugin DLL integrity and TLS certificate pinning are enforced via a managed runtime.",
+      "evidence": {
+        "trust_apis_detected": []
+      },
+      "remediation": "",
+      "compliance_support": [
+        {
+          "framework": "CWE",
+          "version": "4.16",
+          "control_id": "CWE-319 / CWE-326",
+          "control_title": "Cleartext Transmission of Sensitive Information / Inadequate Encryption Strength",
+          "relation": "direct",
+          "scope": "general"
+        },
+        {
+          "framework": "OWASP_ASVS",
+          "version": "4.0.3",
+          "control_id": "V9.1.1",
+          "control_title": "TLS Used for All Connectivity with Strong Cipher Suites",
+          "relation": "supports",
+          "scope": "general"
+        },
+        {
+          "framework": "OWASP_DESKTOP",
+          "version": "1.0",
+          "control_id": "DA7",
+          "control_title": "Insecure Communication",
+          "relation": "supports",
+          "scope": "general"
+        },
+        {
+          "framework": "PCI_DSS",
+          "version": "4.0.1",
+          "control_id": "Req 4.2.1",
+          "control_title": "Strong Cryptography and Security Protocols Safeguard Sensitive Data During Transmission",
+          "relation": "supports",
+          "scope": "bfsi"
+        },
+        {
+          "framework": "RBI_DPSC",
+          "version": "2021",
+          "control_id": "Chap-II / Sec-9",
+          "control_title": "End-to-End Encrypted Communication Channels",
+          "relation": "supports",
+          "scope": "bfsi"
+        },
+        {
+          "framework": "DPDP",
+          "version": "2025",
+          "control_id": "Sec-8(5)",
+          "control_title": "Reasonable Security Safeguards During Data Transmission",
+          "relation": "supports",
+          "scope": "general"
+        }
+      ],
+      "manual_playbook": null,
+      "auth_context": {
+        "gated": false,
+        "authorized_flag": false,
+        "engagement_id": null,
+        "operator": null
+      },
+      "timestamp_utc": "2026-12-05T05:24:14.470387+00:00",
+      "grouped_assets": [
+        "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe"
+      ],
+      "fingerprint": "01ca4dc17276382c"
+    },
+    {
+      "check_id": "TCP-BIN-002",
+      "title": "Authenticode Verifier Unavailable",
+      "category": "Binary & Supply Chain Integrity",
+      "status": "Tooling Gap",
+      "severity": "Info",
+      "confidence": "High",
+      "affected_asset": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe",
+      "summary": "Found 1 signable binary/library file(s), but neither 'signtool.exe', 'osslsigncode', nor macOS 'codesign' was found on PATH.",
+      "evidence": {
+        "signable_files_count": 1
+      },
+      "remediation": "Install Windows SDK (signtool.exe) or osslsigncode to verify code signatures.",
+      "compliance_support": [
+        {
+          "framework": "CWE",
+          "version": "4.16",
+          "control_id": "CWE-345 / CWE-494",
+          "control_title": "Insufficient Verification of Data Authenticity / Download Without Integrity Check",
+          "relation": "direct",
+          "scope": "general"
+        },
+        {
+          "framework": "OWASP_MASVS",
+          "version": "2.1.0",
+          "control_id": "MASVS-RESILIENCE-1",
+          "control_title": "App Validates Integrity of Code and Runtime Environment",
+          "relation": "supports",
+          "scope": "general"
+        },
+        {
+          "framework": "RBI_DPSC",
+          "version": "2021",
+          "control_id": "Chap-IV / Sec-24",
+          "control_title": "Application Anti-Tampering and Code Integrity Controls",
+          "relation": "supports",
+          "scope": "bfsi"
+        },
+        {
+          "framework": "PCI_DSS",
+          "version": "4.0.1",
+          "control_id": "Req 6.3.2",
+          "control_title": "Maintain Inventory and Integrity of Bespoke and Custom Software",
+          "relation": "supports",
+          "scope": "bfsi"
+        }
+      ],
+      "manual_playbook": null,
+      "auth_context": {
+        "gated": false,
+        "authorized_flag": false,
+        "engagement_id": null,
+        "operator": null
+      },
+      "timestamp_utc": "2026-12-05T05:24:14.516926+00:00",
+      "grouped_assets": [
+        "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe"
+      ],
+      "fingerprint": "9d07c395668b4145"
+    },
+    {
+      "check_id": "TCP-SEC-001",
+      "title": "No Embedded Database Strings or Hardcoded Secrets Detected",
+      "category": "Secrets & Configuration",
+      "status": "Verified Pass",
+      "severity": "Info",
+      "confidence": "Medium",
+      "affected_asset": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe",
+      "summary": "Scanned 1 file(s); no plaintext DB connection strings or hardcoded secrets matched.",
+      "evidence": {
+        "files_scanned": 1
+      },
+      "remediation": "",
+      "compliance_support": [
+        {
+          "framework": "CWE",
+          "version": "4.16",
+          "control_id": "CWE-798 / CWE-259",
+          "control_title": "Use of Hard-coded Credentials",
+          "relation": "direct",
+          "scope": "general"
+        },
+        {
+          "framework": "OWASP_ASVS",
+          "version": "4.0.3",
+          "control_id": "V2.10.4",
+          "control_title": "Passwords, Keys, and Secrets Not Hardcoded in Client Binaries or Configs",
+          "relation": "supports",
+          "scope": "general"
+        },
+        {
+          "framework": "OWASP_DESKTOP",
+          "version": "1.0",
+          "control_id": "DA3",
+          "control_title": "Sensitive Data Exposure",
+          "relation": "supports",
+          "scope": "general"
+        },
+        {
+          "framework": "PCI_DSS",
+          "version": "4.0.1",
+          "control_id": "Req 8.6.2",
+          "control_title": "Application and System Account Passwords Not Hardcoded in Scripts or Files",
+          "relation": "supports",
+          "scope": "bfsi"
+        },
+        {
+          "framework": "DPDP",
+          "version": "2025",
+          "control_id": "Sec-8(5)",
+          "control_title": "Reasonable Security Safeguards to Prevent Personal Data Breach",
+          "relation": "supports",
+          "scope": "general"
+        }
+      ],
+      "manual_playbook": null,
+      "auth_context": {
+        "gated": false,
+        "authorized_flag": false,
+        "engagement_id": null,
+        "operator": null
+      },
+      "timestamp_utc": "2026-12-05T05:24:14.483734+00:00",
+      "grouped_assets": [
+        "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe"
+      ],
+      "fingerprint": "ccea31f7df9526fb"
+    },
+    {
+      "check_id": "TCP-SEC-002",
+      "title": "No Shipped PDB Symbols or PII/Token Log Leaks Detected",
+      "category": "Data Exposure & Logging",
+      "status": "Verified Pass",
+      "severity": "Info",
+      "confidence": "Medium",
+      "affected_asset": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe",
+      "summary": "Scanned 1 file(s); no PDB debug artifacts or PII/token log leaks matched.",
+      "evidence": {
+        "files_scanned": 1
+      },
+      "remediation": "",
+      "compliance_support": [
+        {
+          "framework": "CWE",
+          "version": "4.16",
+          "control_id": "CWE-532 / CWE-215",
+          "control_title": "Insertion of Sensitive Information into Log File / Debug Information Exposure",
+          "relation": "direct",
+          "scope": "general"
+        },
+        {
+          "framework": "OWASP_ASVS",
+          "version": "4.0.3",
+          "control_id": "V7.1.1",
+          "control_title": "Log Content Excludes Sensitive Credentials and Session Tokens",
+          "relation": "supports",
+          "scope": "general"
+        },
+        {
+          "framework": "DPDP",
+          "version": "2025",
+          "control_id": "Sec-8(5)",
+          "control_title": "Reasonable Security Safeguards (Data Minimization and Local PII Protection)",
+          "relation": "supports",
+          "scope": "general"
+        },
+        {
+          "framework": "PCI_DSS",
+          "version": "4.0.1",
+          "control_id": "Req 3.3.1",
+          "control_title": "Sensitive Authentication Data Not Retained After Authorization",
+          "relation": "supports",
+          "scope": "bfsi"
+        },
+        {
+          "framework": "CERT_IN",
+          "version": "2022-04-28",
+          "control_id": "Dir-iv",
+          "control_title": "Audit Log Integrity & Timestamp Readiness (Informational Support for 180-Day Retention)",
+          "relation": "informational_support",
+          "scope": "general"
+        }
+      ],
+      "manual_playbook": null,
+      "auth_context": {
+        "gated": false,
+        "authorized_flag": false,
+        "engagement_id": null,
+        "operator": null
+      },
+      "timestamp_utc": "2026-12-05T05:24:14.483758+00:00",
+      "grouped_assets": [
+        "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe"
+      ],
+      "fingerprint": "6c1498cf8f59b38c"
+    },
+    {
+      "check_id": "TCP-SCA-001",
+      "title": "No Vulnerable Dependencies or Outdated Native Libraries Detected",
+      "category": "Supply Chain & Dependencies",
+      "status": "Verified Pass",
+      "severity": "Info",
+      "confidence": "High",
+      "affected_asset": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe",
+      "summary": "Completed hybrid dependency check (managed_scanner=True, native_binaries_fingerprinted=1) with zero flagged issues.",
+      "evidence": {
+        "managed_scanner_ran": true,
+        "native_binaries_scanned": 1
+      },
+      "remediation": "",
+      "compliance_support": [
+        {
+          "framework": "CWE",
+          "version": "4.16",
+          "control_id": "CWE-1104",
+          "control_title": "Use of Unmaintained Third-Party Components",
+          "relation": "direct",
+          "scope": "general"
+        },
+        {
+          "framework": "OWASP_ASVS",
+          "version": "4.0.3",
+          "control_id": "V14.2.1",
+          "control_title": "All Components Kept Up to Date and Free of Known Vulnerabilities",
+          "relation": "supports",
+          "scope": "general"
+        },
+        {
+          "framework": "OWASP_DESKTOP",
+          "version": "1.0",
+          "control_id": "DA9",
+          "control_title": "Using Components with Known Vulnerabilities",
+          "relation": "supports",
+          "scope": "general"
+        },
+        {
+          "framework": "PCI_DSS",
+          "version": "4.0.1",
+          "control_id": "Req 6.3.1",
+          "control_title": "Known Security Vulnerabilities Identified and Managed",
+          "relation": "supports",
+          "scope": "bfsi"
+        }
+      ],
+      "manual_playbook": null,
+      "auth_context": {
+        "gated": false,
+        "authorized_flag": false,
+        "engagement_id": null,
+        "operator": null
+      },
+      "timestamp_utc": "2026-12-05T05:24:14.702039+00:00",
+      "grouped_assets": [
+        "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe"
+      ],
+      "fingerprint": "fff5767ecff4d312"
+    },
+    {
+      "check_id": "TCP-HOST-001",
+      "title": "Filesystem ACL Audit Skipped (No Host Evidence and Not --live-host)",
+      "category": "Host & Filesystem ACLs",
+      "status": "Tooling Gap",
+      "severity": "Info",
+      "confidence": "High",
+      "affected_asset": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe",
+      "summary": "ACLs of an offline copy do not reflect the assessed host. Provide --evidence from the collector or run with --live-host on the target.",
+      "evidence": {
+        "evidence_supplied": false,
+        "live_host": false
+      },
+      "remediation": "",
+      "compliance_support": [],
+      "manual_playbook": null,
+      "auth_context": {
+        "gated": false,
+        "authorized_flag": false,
+        "engagement_id": null,
+        "operator": null
+      },
+      "timestamp_utc": "2026-12-05T05:24:14.702518+00:00",
+      "grouped_assets": [
+        "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe"
+      ],
+      "fingerprint": "eed6a6b2766a1c72"
+    },
+    {
+      "check_id": "TCP-NET-001",
+      "title": "No Cleartext Credentials, Direct DB Traffic, or Legacy TLS Handshakes in Capture",
+      "category": "Network & Transport",
+      "status": "Verified Pass",
+      "severity": "Info",
+      "confidence": "Medium",
+      "affected_asset": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\cleartext_http.pcap",
+      "summary": "Analyzed 1 payload packet(s) (0.0% TLS records) with zero cleartext credential, direct DB, or HTTP updater signatures matched.",
+      "evidence": {
+        "packets_analyzed": 1,
+        "tls_record_packets": 0,
+        "tls_coverage_percent": 0.0,
+        "parser_backend": "scapy"
+      },
+      "remediation": "",
+      "compliance_support": [
+        {
+          "framework": "CWE",
+          "version": "4.16",
+          "control_id": "CWE-319 / CWE-326",
+          "control_title": "Cleartext Transmission of Sensitive Information / Inadequate Encryption Strength",
+          "relation": "direct",
+          "scope": "general"
+        },
+        {
+          "framework": "OWASP_ASVS",
+          "version": "4.0.3",
+          "control_id": "V9.1.1",
+          "control_title": "TLS Used for All Connectivity with Strong Cipher Suites",
+          "relation": "supports",
+          "scope": "general"
+        },
+        {
+          "framework": "OWASP_DESKTOP",
+          "version": "1.0",
+          "control_id": "DA7",
+          "control_title": "Insecure Communication",
+          "relation": "supports",
+          "scope": "general"
+        },
+        {
+          "framework": "PCI_DSS",
+          "version": "4.0.1",
+          "control_id": "Req 4.2.1",
+          "control_title": "Strong Cryptography and Security Protocols Safeguard Sensitive Data During Transmission",
+          "relation": "supports",
+          "scope": "bfsi"
+        },
+        {
+          "framework": "RBI_DPSC",
+          "version": "2021",
+          "control_id": "Chap-II / Sec-9",
+          "control_title": "End-to-End Encrypted Communication Channels",
+          "relation": "supports",
+          "scope": "bfsi"
+        },
+        {
+          "framework": "DPDP",
+          "version": "2025",
+          "control_id": "Sec-8(5)",
+          "control_title": "Reasonable Security Safeguards During Data Transmission",
+          "relation": "supports",
+          "scope": "general"
+        }
+      ],
+      "manual_playbook": null,
+      "auth_context": {
+        "gated": false,
+        "authorized_flag": false,
+        "engagement_id": null,
+        "operator": null
+      },
+      "timestamp_utc": "2026-12-05T05:24:14.703800+00:00",
+      "grouped_assets": [
+        "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\cleartext_http.pcap"
+      ],
+      "fingerprint": "55e5cc409b7cef57"
+    },
+    {
+      "check_id": "TCP-HOST-002",
+      "title": "Runtime DLL Search-Order Hijack Candidate (version.dll)",
+      "category": "Host & Runtime Loading",
+      "status": "Fail",
+      "severity": "High",
+      "confidence": "High",
+      "affected_asset": "C:\\Users\\Public\\AppData\\Local\\Temp\\version.dll",
+      "summary": "Process 'SampleApp.exe' attempted to load missing DLL 'C:\\Users\\Public\\AppData\\Local\\Temp\\version.dll' inside a writable directory (Located inside standard user-writable directory tree).",
+      "evidence": {
+        "process_name": "SampleApp.exe",
+        "missing_dll_path": "C:\\Users\\Public\\AppData\\Local\\Temp\\version.dll",
+        "directory": "C:\\Users\\Public\\AppData\\Local\\Temp",
+        "operation": "CreateFile",
+        "writability_basis": "Located inside standard user-writable directory tree"
+      },
+      "remediation": "Use explicit absolute paths for LoadLibrary/LoadLibraryEx with LOAD_LIBRARY_SEARCH_SYSTEM32, and lock down directory ACLs.",
+      "compliance_support": [
+        {
+          "framework": "CWE",
+          "version": "4.16",
+          "control_id": "CWE-426 / CWE-427",
+          "control_title": "Untrusted Search Path / Uncontrolled Search Path Element",
+          "relation": "direct",
+          "scope": "general"
+        },
+        {
+          "framework": "OWASP_MASVS",
+          "version": "2.1.0",
+          "control_id": "MASVS-PLATFORM-1",
+          "control_title": "Secure Use of Platform APIs and Dynamic Library Loading",
+          "relation": "supports",
+          "scope": "general"
+        }
+      ],
+      "manual_playbook": null,
+      "auth_context": {
+        "gated": false,
+        "authorized_flag": false,
+        "engagement_id": null,
+        "operator": null
+      },
+      "timestamp_utc": "2026-12-05T05:24:14.727524+00:00",
+      "grouped_assets": [
+        "C:\\Users\\Public\\AppData\\Local\\Temp\\version.dll"
+      ],
+      "fingerprint": "c1599a033f2dda74"
+    },
+    {
+      "check_id": "TCP-MGD-001",
+      "title": "Headless Decompilers Unavailable (ilspycmd / jadx)",
+      "category": "Decompiled Source Analysis",
+      "status": "Tooling Gap",
+      "severity": "Info",
+      "confidence": "High",
+      "affected_asset": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe",
+      "summary": "Neither 'ilspycmd' (.NET) nor 'jadx' (Java) was found on PATH; skipped source-level decompilation.",
+      "evidence": {
+        "ilspycmd": false,
+        "jadx": false,
+        "semgrep": false
+      },
+      "remediation": "Install ilspycmd (`dotnet tool install -g ilspycmd`) and/or jadx for automated decompilation.",
+      "compliance_support": [],
+      "manual_playbook": null,
+      "auth_context": {
+        "gated": false,
+        "authorized_flag": false,
+        "engagement_id": null,
+        "operator": null
+      },
+      "timestamp_utc": "2026-12-05T05:24:14.764294+00:00",
+      "grouped_assets": [
+        "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe"
+      ],
+      "fingerprint": "c49858cbb43b9dc4"
+    },
+    {
+      "check_id": "TCP-COV-001",
+      "title": "Assessment Coverage Matrix (What Was And Was Not Tested)",
+      "category": "Orchestrator Telemetry",
+      "status": "Observation",
+      "severity": "Low",
+      "confidence": "High",
+      "affected_asset": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe",
+      "summary": "5 module(s) ran, 6 limited/skipped. A short findings list on a thin input is NOT evidence of a secure application.",
+      "evidence": {
+        "matrix": [
+          {
+            "module": "PE profile / Authenticode (offline) / capabilities",
+            "state": "RAN",
+            "detail": "1 PE file(s)",
+            "to_unlock": ""
+          },
+          {
+            "module": "String & endpoint intelligence",
+            "state": "RAN",
+            "detail": "1 file(s) inventoried",
+            "to_unlock": ""
+          },
+          {
+            "module": ".NET intelligence",
+            "state": "N/A (no managed assemblies found)",
+            "detail": "",
+            "to_unlock": ""
+          },
+          {
+            "module": "Binary hardening / signature chain / secrets / SCA",
+            "state": "RAN",
+            "detail": "static",
+            "to_unlock": ""
+          },
+          {
+            "module": "Config, log, DB-file, sibling-DLL and updater-folder analysis",
+            "state": "LIMITED",
+            "detail": "Target is a single file; config files, logs, local databases, plug-in DLLs and updater folders were not available.",
+            "to_unlock": "Point --target at the full installation directory (and the per-user data dirs: %APPDATA%, %LOCALAPPDATA%, %PROGRAMDATA%)."
+          },
+          {
+            "module": "Electron / ASAR audit",
+            "state": "N/A",
+            "detail": "no Electron markers",
+            "to_unlock": ""
+          },
+          {
+            "module": "Filesystem ACL / IPC / COM / services / URI handlers",
+            "state": "SKIPPED",
+            "detail": "No host evidence.",
+            "to_unlock": "Run collector/collect_host.py on the test machine and pass --evidence host_evidence.json"
+          },
+          {
+            "module": "DLL search-order hijack (Procmon)",
+            "state": "RAN",
+            "detail": "",
+            "to_unlock": "Capture with scripts/dynamic_capture.ps1 (or Procmon) and pass --procmon-csv"
+          },
+          {
+            "module": "Wire protocol / cleartext / TLS version in traffic",
+            "state": "RAN",
+            "detail": "",
+            "to_unlock": "Capture while using the client (pktmon/Wireshark) and pass --pcap"
+          },
+          {
+            "module": "Active TLS inspection of endpoints",
+            "state": "SKIPPED (no-active-probe)",
+            "detail": "",
+            "to_unlock": "Provide --scope-file listing hosts you are authorised to test"
+          },
+          {
+            "module": "Post-logout memory retention",
+            "state": "SKIPPED",
+            "detail": "",
+            "to_unlock": "Take a dump after logout, supply --memory-dump --canary-markers --authorized"
+          },
+          {
+            "module": "Dynamic behaviour (runtime API hooks, registry/file diffs, updater integrity, pinning, tamper tests)",
+            "state": "NOT AUTOMATED YET",
+            "detail": "No static tool can observe runtime behaviour.",
+            "to_unlock": "Use scripts/dynamic_capture.ps1 + the manual playbooks attached to Observation findings"
+          },
+          {
+            "module": "Dynamic behaviour (Frida runtime API hooks)",
+            "state": "SKIPPED",
+            "detail": "No runtime hook trace.",
+            "to_unlock": "Run scripts/frida_hook_harness.py --authorized and pass --runtime-hooks runtime_hooks.json"
+          }
+        ]
+      },
+      "remediation": "",
+      "compliance_support": [],
+      "manual_playbook": {
+        "tool": "TIRtcp",
+        "objective": "Raise coverage",
+        "steps": [
+          "Config, log, DB-file, sibling-DLL and updater-folder analysis: Point --target at the full installation directory (and the per-user data dirs: %APPDATA%, %LOCALAPPDATA%, %PROGRAMDATA%).",
+          "Filesystem ACL / IPC / COM / services / URI handlers: Run collector/collect_host.py on the test machine and pass --evidence host_evidence.json",
+          "Active TLS inspection of endpoints: Provide --scope-file listing hosts you are authorised to test",
+          "Post-logout memory retention: Take a dump after logout, supply --memory-dump --canary-markers --authorized",
+          "Dynamic behaviour (runtime API hooks, registry/file diffs, updater integrity, pinning, tamper tests): Use scripts/dynamic_capture.ps1 + the manual playbooks attached to Observation findings",
+          "Dynamic behaviour (Frida runtime API hooks): Run scripts/frida_hook_harness.py --authorized and pass --runtime-hooks runtime_hooks.json"
+        ]
+      },
+      "auth_context": {
+        "gated": false,
+        "authorized_flag": false,
+        "engagement_id": null,
+        "operator": null
+      },
+      "timestamp_utc": "2026-12-05T05:24:14.764458+00:00",
+      "grouped_assets": [
+        "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\unsigned_client_stub.exe"
+      ],
+      "fingerprint": "25c4e75682b074e5"
+    }
+  ]
+}

@@ -69,8 +69,8 @@ def _check_windows_icacls(path: Path) -> List[str]:
                 if principal.lower() in clean.lower():
                     if _ace_grants_write(clean):
                         risky_entries.append(clean)
-    except Exception:
-        pass
+    except (OSError, ValueError):
+        return risky_entries
     return risky_entries
 
 

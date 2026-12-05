@@ -1,0 +1,132 @@
+{
+  "scored_findings_count": 16,
+  "active_fail_count": 11,
+  "max_finding_risk_10": 10.0,
+  "average_fail_risk_10": 7.94,
+  "aggregate_risk_points": 87.32,
+  "overall_risk_band": "Critical",
+  "compensating_controls_applied": [],
+  "top_prioritized_risks": [
+    {
+      "check_id": "TIRNET-DNS-003",
+      "title": "Broadcast Name-Resolution Poisoning Exposure (LLMNR/NBT-NS/mDNS) or DnsAdmins Risk",
+      "affected_asset": "DC01.corp.example.local",
+      "severity": "High",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-RMGMT-001",
+      "title": "Insecure WinRM Delegation, TrustedHosts Wildcard, or Missing CBT",
+      "affected_asset": "APP01.corp.example.local",
+      "severity": "High",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-RMGMT-002",
+      "title": "Unconstrained PowerShell Remoting (No JEA) or Unhardened WMI/DCOM",
+      "affected_asset": "APP01.corp.example.local",
+      "severity": "High",
+      "risk_score_10": 10.0,
+      "risk_score_100": 100.0,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-DB-001",
+      "title": "MSSQL Database Weak Authentication, OS Execution, or Cleartext Transport",
+      "affected_asset": "mssql://APP01.corp.example.local:1433",
+      "severity": "Critical",
+      "risk_score_10": 8.55,
+      "risk_score_100": 85.5,
+      "risk_band": "Critical",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-DNS-001",
+      "title": "DNSSEC Zone Signing or Resolver Validation Disabled",
+      "affected_asset": "DC01.corp.example.local",
+      "severity": "Medium",
+      "risk_score_10": 8.32,
+      "risk_score_100": 83.2,
+      "risk_band": "High",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-SEG-002",
+      "title": "Unrestricted East-West Lateral Movement Surface Between Endpoints",
+      "affected_asset": "east-west-lateral-mesh",
+      "severity": "High",
+      "risk_score_10": 7.6,
+      "risk_score_100": 76.0,
+      "risk_band": "High",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-WIN-001",
+      "title": "Weak Windows Credential Protection (LSASS PPL / Credential Guard / WDigest)",
+      "affected_asset": "WS040.corp.example.local",
+      "severity": "High",
+      "risk_score_10": 7.41,
+      "risk_score_100": 74.1,
+      "risk_band": "High",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-DB-002",
+      "title": "Unauthenticated or Unencrypted REDIS Cache/Broker Service",
+      "affected_asset": "redis://CACHE01.corp.example.local:6379",
+      "severity": "Critical",
+      "risk_score_10": 7.12,
+      "risk_score_100": 71.2,
+      "risk_band": "High",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-WIN-003",
+      "title": "Missing LAPS or Application Allowlisting (AppLocker / WDAC)",
+      "affected_asset": "WS040.corp.example.local",
+      "severity": "High",
+      "risk_score_10": 7.03,
+      "risk_score_100": 70.3,
+      "risk_band": "High",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-DNS-004",
+      "title": "DNS Response Rate Limiting (RRL) or Analytical Logging Disabled",
+      "affected_asset": "DC01.corp.example.local",
+      "severity": "Low",
+      "risk_score_10": 6.07,
+      "risk_score_100": 60.7,
+      "risk_band": "Medium",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    },
+    {
+      "check_id": "TIRNET-DB-003",
+      "title": "MSSQL Database Audit Logging or TDE Encryption Gap",
+      "affected_asset": "mssql://APP01.corp.example.local:1433",
+      "severity": "Medium",
+      "risk_score_10": 5.22,
+      "risk_score_100": 52.2,
+      "risk_band": "Medium",
+      "confidence_classification": "confirmed",
+      "compensating_controls": []
+    }
+  ]
+}

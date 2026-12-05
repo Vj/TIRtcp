@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from analyzer import __version__
 from analyzer.core.schema import Finding
 
 CEF_SEVERITY_MAP = {
@@ -81,7 +82,7 @@ def _normalize_finding(item: Any) -> Dict[str, Any]:
 def findings_to_cef_lines(
     findings: List[Any],
     engagement_id: str = "TIRNET-ENG",
-    product_version: str = "4.0.0",
+    product_version: str = __version__,
 ) -> List[str]:
     """Convert TIRnet/TIRad findings into ArcSight/Splunk/Sentinel-compatible CEF v0 events."""
     lines: List[str] = []
@@ -125,7 +126,7 @@ def export_cef_file(
 def findings_to_sarif_dict(
     findings: List[Any],
     engagement_id: str = "TIRNET-ENG",
-    tool_version: str = "4.0.0",
+    tool_version: str = __version__,
 ) -> Dict[str, Any]:
     """Build a SARIF v2.1.0 report for CI/CD security gates (GitHub, Azure DevOps, DefectDojo)."""
     rules_by_id: Dict[str, Dict[str, Any]] = {}
@@ -262,7 +263,7 @@ def dispatch_webhook_alert(
     req = urllib.request.Request(
         webhook_url.strip(),
         data=data,
-        headers={"Content-Type": "application/json", "User-Agent": "TIRtcp-SIEM/4.0.0"},
+        headers={"Content-Type": "application/json", "User-Agent": f"TIRtcp-SIEM/{__version__}"},
         method="POST",
     )
     try:
@@ -276,7 +277,7 @@ def dispatch_webhook_alert(
 def findings_to_leef_lines(
     findings: List[Any],
     engagement_id: str = "TIRNET-ENG",
-    product_version: str = "4.4.0",
+    product_version: str = __version__,
 ) -> List[str]:
     """Convert findings into IBM QRadar LEEF v2.0 events with secret scrubbing."""
     lines: List[str] = []
@@ -329,7 +330,7 @@ def findings_to_ocsf_events(
             "severity_id": ocsf_sev_id.get(sev_low, 1),
             "severity": f["severity"],
             "status": f["status"],
-            "metadata": {"product": {"name": "TIRtcp", "vendor_name": "StaarkenInfoSec", "version": "4.4.0"}},
+            "metadata": {"product": {"name": "TIRtcp", "vendor_name": "StaarkenInfoSec", "version": __version__}},
             "finding_info": {
                 "uid": f["check_id"],
                 "title": _scrub(f["title"]),

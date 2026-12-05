@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TIRtcp Security Assessment — scope_targets.txt</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header { background: #1e293b; padding: 20px 24px; border-radius: 8px; border-left: 4px solid #38bdf8; margin-bottom: 20px; }
+  h1 { margin: 0 0 8px 0; font-size: 22px; color: #f8fafc; }
+  .sub { font-size: 13px; color: #94a3b8; }
+  .disclaimer { margin-top: 12px; padding: 10px 12px; background: #0f172a; border-radius: 6px; font-size: 12px; color: #cbd5e1; }
+  .badge-obs { background: #0e7490; color: #cffafe; }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 24px; }
+  .kpi { background: #1e293b; padding: 14px; border-radius: 8px; text-align: center; }
+  .kpi .num { font-size: 24px; font-weight: 700; color: #f8fafc; }
+  .kpi .lbl { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+  .card { background: #1e293b; border-radius: 8px; padding: 18px 20px; margin-bottom: 14px; border: 1px solid #334155; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .check-id { font-family: monospace; background: #334155; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-right: 8px; }
+  .title { font-weight: 600; font-size: 16px; color: #f8fafc; }
+  .badges { display: flex; gap: 6px; flex-shrink: 0; }
+  .badge { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .badge-fail { background: #991b1b; color: #fecaca; }
+  .badge-pass { background: #166534; color: #bbf7d0; }
+  .badge-warn { background: #92400e; color: #fde68a; }
+  .badge-gap { background: #374151; color: #d1d5db; }
+  .badge-manual { background: #1e40af; color: #bfdbfe; }
+  .badge-sev, .badge-conf { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; }
+  .meta { font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
+  pre { background: #0f172a; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; color: #38bdf8; }
+  .playbook { background: #0f172a; border-left: 3px solid #3b82f6; padding: 10px 14px; margin: 10px 0; border-radius: 4px; font-size: 13px; }
+  .tags { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { background: #0f172a; border: 1px solid #334155; padding: 3px 8px; border-radius: 4px; font-size: 11px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>TIRtcp Thick-Client Security Assessment: scope_targets.txt</h1>
+    <div class="sub">
+      Profile: <strong>GENERAL</strong> |
+      Mode: <strong>OFFLINE / STATIC MODE ONLY (Engagement: ENG-SAMPLE-GATEFAIL)</strong> |
+      Generated: 2026-12-05T05:25:49.543492+00:00 |
+      Compliance Map Verified: 2026-11-25
+    </div>
+    <div class="disclaimer">Regulatory Notice: TIRtcp findings support technical security gap analysis against referenced frameworks and do not constitute formal regulatory certification.</div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="num">11</div><div class="lbl">Fail</div></div>
+    <div class="kpi"><div class="num">4</div><div class="lbl">Verified Pass</div></div>
+    <div class="kpi"><div class="num">0</div><div class="lbl">Retention Evidence</div></div>
+    <div class="kpi"><div class="num">0</div><div class="lbl">Manual Required</div></div>
+    <div class="kpi"><div class="num">2</div><div class="lbl">Tooling Gap</div></div>
+    <div class="kpi"><div class="num">4</div><div class="lbl">Observations</div></div>
+  </div>
+
+  <div class="filters" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
+    <button class="fbtn active" style="background:#1e293b;color:#f8fafc;border:1px solid #38bdf8;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('ALL', this)">All Findings</button>
+    <button class="fbtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('Fail', this)">Failures</button>
+    <button class="fbtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('Evidence of Retention', this)">Retention</button>
+    <button class="fbtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('Manual Required', this)">Manual Required</button>
+    <button class="fbtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('Observation', this)">Observations</button>
+    <button class="fbtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('Tooling Gap', this)">Tooling Gaps</button>
+    <button class="fbtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;" onclick="filterCards('Verified Pass', this)">Verified Pass</button>
+  </div>
+  <script>
+    function filterCards(status, btn) {
+      document.querySelectorAll('.fbtn').forEach(b => b.style.borderColor = '#334155');
+      btn.style.borderColor = '#38bdf8';
+      document.querySelectorAll('.card').forEach(c => {
+        c.style.display = (status === 'ALL' || c.dataset.status === status) ? 'block' : 'none';
+      });
+    }
+  </script>
+  <div style='background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:18px;'><h3 style='margin:0 0 8px 0;color:#0f172a;'>Immediate Remediation Priorities (Top 8 Critical/High)</h3><table style='width:100%;border-collapse:collapse;font-size:13px;'><thead><tr style='text-align:left;border-bottom:1px solid #cbd5e1;'><th>Severity</th><th>Check ID</th><th>Finding</th></tr></thead><tbody><tr><td><strong>High</strong></td><td><code>TIRNET-WIN-001</code></td><td>Weak Windows Credential Protection (LSASS PPL / Credential Guard / WDigest)</td></tr><tr><td><strong>High</strong></td><td><code>TIRNET-WIN-003</code></td><td>Missing LAPS or Application Allowlisting (AppLocker / WDAC)</td></tr><tr><td><strong>High</strong></td><td><code>TIRNET-SEG-002</code></td><td>Unrestricted East-West Lateral Movement Surface Between Endpoints</td></tr><tr><td><strong>High</strong></td><td><code>TIRNET-DNS-003</code></td><td>Broadcast Name-Resolution Poisoning Exposure (LLMNR/NBT-NS/mDNS) or DnsAdmins Risk</td></tr><tr><td><strong>High</strong></td><td><code>TIRNET-RMGMT-001</code></td><td>Insecure WinRM Delegation, TrustedHosts Wildcard, or Missing CBT</td></tr><tr><td><strong>High</strong></td><td><code>TIRNET-RMGMT-002</code></td><td>Unconstrained PowerShell Remoting (No JEA) or Unhardened WMI/DCOM</td></tr><tr><td><strong>Critical</strong></td><td><code>TIRNET-DB-001</code></td><td>MSSQL Database Weak Authentication, OS Execution, or Cleartext Transport</td></tr><tr><td><strong>Critical</strong></td><td><code>TIRNET-DB-002</code></td><td>Unauthenticated or Unencrypted REDIS Cache/Broker Service</td></tr></tbody></table></div>
+
+  
+                <div class="card" data-status="Observation" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-INTEL-010</span>
+                            <span class="title">Hard-Coded Network Endpoints Inventory (Back-End Attack Surface)</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-obs">Observation</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\scope_targets.txt</code> | <strong>Category:</strong> String &amp; Endpoint Intelligence</div>
+                    <p>Hostnames/IPs embedded in the client define the server-side attack surface and the scope for TLS, authN/Z and API testing. Only test hosts covered by your authorization.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;ip_literals&quot;: {
+    &quot;total_hits&quot;: 2,
+    &quot;files&quot;: [
+      &quot;scope_targets.txt&quot;
+    ],
+    &quot;samples&quot;: [
+      &quot;10.20.0.10&quot;,
+      &quot;10.20.0.25&quot;
+    ]
+  }
+}</pre>
+                    </details>
+                    
+                    
+                <div class="playbook">
+                    <strong>Manual Verification Playbook (TIRtcp + Burp/mitmproxy):</strong>
+                    <span>Turn endpoints into test targets</span>
+                    <ol><li>Add in-scope hosts to --scope-file</li><li>Run TIRtcp TLS inspection (scope-gated)</li><li>Proxy the client and test the API for IDOR/authZ gaps</li></ol>
+                </div>
+                
+                    <div class="tags"></div>
+                </div>
+                
+                <div class="card" data-status="Verified Pass" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-SEC-001</span>
+                            <span class="title">No Embedded Database Strings or Hardcoded Secrets Detected</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-pass">Verified Pass</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: Medium</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\scope_targets.txt</code> | <strong>Category:</strong> Secrets &amp; Configuration</div>
+                    <p>Scanned 1 file(s); no plaintext DB connection strings or hardcoded secrets matched.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;files_scanned&quot;: 1
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"><span class="tag">CWE 4.16 · CWE-798 / CWE-259 <em>(direct)</em></span><span class="tag">OWASP_ASVS 4.0.3 · V2.10.4 <em>(supports)</em></span><span class="tag">OWASP_DESKTOP 1.0 · DA3 <em>(supports)</em></span><span class="tag">DPDP 2025 · Sec-8(5) <em>(supports)</em></span></div>
+                </div>
+                
+                <div class="card" data-status="Verified Pass" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-SEC-002</span>
+                            <span class="title">No Shipped PDB Symbols or PII/Token Log Leaks Detected</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-pass">Verified Pass</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: Medium</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\scope_targets.txt</code> | <strong>Category:</strong> Data Exposure &amp; Logging</div>
+                    <p>Scanned 1 file(s); no PDB debug artifacts or PII/token log leaks matched.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;files_scanned&quot;: 1
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"><span class="tag">CWE 4.16 · CWE-532 / CWE-215 <em>(direct)</em></span><span class="tag">OWASP_ASVS 4.0.3 · V7.1.1 <em>(supports)</em></span><span class="tag">DPDP 2025 · Sec-8(5) <em>(supports)</em></span><span class="tag">CERT_IN 2022-04-28 · Dir-iv <em>(informational_support)</em></span></div>
+                </div>
+                
+                <div class="card" data-status="Verified Pass" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-SCA-001</span>
+                            <span class="title">No Vulnerable Dependencies or Outdated Native Libraries Detected</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-pass">Verified Pass</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\scope_targets.txt</code> | <strong>Category:</strong> Supply Chain &amp; Dependencies</div>
+                    <p>Completed hybrid dependency check (managed_scanner=True, native_binaries_fingerprinted=1) with zero flagged issues.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;managed_scanner_ran&quot;: true,
+  &quot;native_binaries_scanned&quot;: 1
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"><span class="tag">CWE 4.16 · CWE-1104 <em>(direct)</em></span><span class="tag">OWASP_ASVS 4.0.3 · V14.2.1 <em>(supports)</em></span><span class="tag">OWASP_DESKTOP 1.0 · DA9 <em>(supports)</em></span></div>
+                </div>
+                
+                <div class="card" data-status="Tooling Gap" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-HOST-001</span>
+                            <span class="title">Filesystem ACL Audit Skipped (No Host Evidence and Not --live-host)</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-gap">Tooling Gap</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\scope_targets.txt</code> | <strong>Category:</strong> Host &amp; Filesystem ACLs</div>
+                    <p>ACLs of an offline copy do not reflect the assessed host. Provide --evidence from the collector or run with --live-host on the target.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;evidence_supplied&quot;: false,
+  &quot;live_host&quot;: false
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"></div>
+                </div>
+                
+                <div class="card" data-status="Tooling Gap" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-MGD-001</span>
+                            <span class="title">Headless Decompilers Unavailable (ilspycmd / jadx)</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-gap">Tooling Gap</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\scope_targets.txt</code> | <strong>Category:</strong> Decompiled Source Analysis</div>
+                    <p>Neither &#x27;ilspycmd&#x27; (.NET) nor &#x27;jadx&#x27; (Java) was found on PATH; skipped source-level decompilation.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;ilspycmd&quot;: false,
+  &quot;jadx&quot;: false,
+  &quot;semgrep&quot;: false
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Install ilspycmd (`dotnet tool install -g ilspycmd`) and/or jadx for automated decompilation.</p>
+                    
+                    <div class="tags"></div>
+                </div>
+                
+                <div class="card" data-status="Observation" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-DISC-001</span>
+                            <span class="title">Internal Network Asset &amp; Service Discovery Inventory</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-obs">Observation</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>internal-network</code> | <strong>Category:</strong> TIRnet Internal Discovery</div>
+                    <p>Discovered 3 reachable host(s) out of 3 target(s), identifying 1 Domain Controller(s) and 12 exposed service port(s).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;total_targets&quot;: 3,
+  &quot;reachable_hosts&quot;: 3,
+  &quot;domain_controllers&quot;: [
+    &quot;DC01.corp.example.local&quot;
+  ],
+  &quot;assets&quot;: [
+    {
+      &quot;ip&quot;: &quot;10.20.0.10&quot;,
+      &quot;hostname&quot;: &quot;DC01.corp.example.local&quot;,
+      &quot;reachable&quot;: true,
+      &quot;open_ports&quot;: [
+        53,
+        88,
+        389,
+        445,
+        636
+      ],
+      &quot;services&quot;: [
+        {
+          &quot;port&quot;: 53,
+          &quot;protocol&quot;: &quot;tcp&quot;,
+          &quot;service&quot;: &quot;dns&quot;,
+          &quot;banner&quot;: &quot;&quot;
+        },
+        {
+          &quot;port&quot;: 88,
+          &quot;protocol&quot;: &quot;tcp&quot;,
+          &quot;service&quot;: &quot;kerberos&quot;,
+          &quot;banner&quot;: &quot;&quot;
+        },
+        {
+          &quot;port&quot;: 389,
+          &quot;protocol&quot;: &quot;tcp&quot;,
+          &quot;service&quot;: &quot;ldap&quot;,
+          &quot;banner&quot;: &quot;&quot;
+        },
+        {
+          &quot;port&quot;: 445,
+          &quot;protocol&quot;: &quot;tcp&quot;,
+          &quot;service&quot;: &quot;smb&quot;,
+          &quot;banner&quot;: &quot;&quot;
+        },
+        {
+          &quot;port&quot;: 636,
+          &quot;protocol&quot;: &quot;tcp&quot;,
+          &quot;service&quot;: &quot;ldaps&quot;,
+          &quot;banner&quot;: &quot;&quot;
+        }
+      ],
+      &quot;os_guess&quot;: &quot;Windows Server&quot;,
+      &quot;role&quot;: &quot;Domain Controller&quot;,
+      &quot;criticality&quot;: &quot;Critical&quot;,
+      &quot;zone&quot;: &quot;tier0&quot;,
+      &quot;discovered_utc&quot;: &quot;2026-12-05T05:25:52.576731+00:00&quot;
+    },
+    {
+      &quot;ip&quot;: &quot;10.20.0.25&quot;,
+      &quot;hostname&quot;: &quot;APP01.corp.example.local&quot;,
+      &quot;reachable&quot;: true,
+      &quot;open_ports&quot;: [
+        135,
+        445,
+        1433,
+        3389,
+        5985
+      ],
+      &quot;services&quot;: [
+        {
+          &quot;port&quot;: 135,
+          &quot;protocol&quot;: &quot;tcp&quot;,
+          &quot;service&quot;: &quot;msrpc&quot;,
+          &quot;banner&quot;: &quot;&quot;
+        },
+        {
+          &quot;port&quot;: 445,
+          &quot;protocol&quot;: &quot;tcp&quot;,
+          &quot;service&quot;: &quot;smb&quot;,
+          &quot;banner&quot;: &quot;&quot;
+        },
+        {
+          &quot;port&quot;: 1433,
+          &quot;protocol&quot;: &quot;tcp&quot;,
+          &quot;service&quot;: &quot;mssql&quot;,
+          &quot;banner&quot;: &quot;&quot;
+        },
+        {
+          &quot;port&quot;: 3389,
+          &quot;protocol&quot;: &quot;tcp&quot;,
+          &quot;service&quot;: &quot;rdp&quot;,
+          &quot;banner&quot;: &quot;&quot;
+        },
+        {
+          &quot;port&quot;: 5985,
+          &quot;protocol&quot;: &quot;tcp&quot;,
+          &quot;service&quot;: &quot;winrm-http&quot;,
+          &quot;banner&quot;: &quot;&quot;
+        }
+      ],
+      &quot;os_guess&quot;: &quot;Windows Server&quot;,
+      &quot;role&quot;: &quot;Database Server (MSSQL)&quot;,
+      &quot;criticality&quot;: &quot;Critical&quot;,
+      &quot;zone&quot;: &quot;app&quot;,
+      &quot;discovered_utc&quot;: &quot;2026-12-05T05:25:52.576774+00:00&quot;
+    },
+    {
+      &quot;ip&quot;: &quot;10.20.0.40&quot;,
+      &quot;hostname&quot;: &quot;WS040.corp.example.local&quot;,
+      &quot;reachable&quot;: true,
+      &quot;open_ports&quot;: [
+        135,
+        445
+      ],
+      &quot;services&quot;: [
+        {
+          &quot;port&quot;: 135,
+          &quot;protocol&quot;: &quot;tcp&quot;,
+          &quot;service&quot;: &quot;msrpc&quot;,
+          &quot;banner&quot;: &quot;&quot;
+        },
+        {
+          &quot;port&quot;: 445,
+          &quot;protocol&quot;: &quot;tcp&quot;,
+          &quot;service&quot;: &quot;smb&quot;,
+          &quot;banner&quot;: &quot;&quot;
+        }
+      ],
+      &quot;os_guess&quot;: &quot;Windows&quot;,
+      &quot;role&quot;: &quot;Windows Host&quot;,
+      &quot;criticality&quot;: &quot;Medium&quot;,
+      &quot;zone&quot;: &quot;workstation&quot;,
+      &quot;discovered_utc&quot;: &quot;2026-12-05T05:25:52.576799+00:00&quot;
+    }
+  ],
+  &quot;detection_method&quot;: &quot;offline_inventory&quot;,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:25:52.576828+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.5.9 Inventory of Information and Other Associated Assets&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;1.1 Establish and Maintain Detailed Enterprise Asset Inventory&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;ID.AM-01&quot;,
+      &quot;ID.AM-02&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;CM-8&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Windows Infrastructure Asset Classification&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;CLOSED&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;offline_inventory&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:25:52.576828+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;offline_inventory&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-f54b265ca9a7&quot;,
+      &quot;sha256&quot;: &quot;f54b265ca9a79f9670a0f4ccfa6f98e288323c48fd2d28182833b2864f86f8e8&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:25:52.576847+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet Internal Discovery&quot;,
+        &quot;collector&quot;: &quot;offline_inventory&quot;,
+        &quot;source_asset&quot;: &quot;internal-network&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 0.0,
+    &quot;score_100&quot;: 0.0,
+    &quot;risk_band&quot;: &quot;Informational&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 0.0,
+      &quot;asset_criticality&quot;: &quot;medium&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.0,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;unknown&quot;,
+      &quot;business_impact_multiplier&quot;: 1.0,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Verify all discovered services and Domain Controllers against the approved enterprise asset inventory.</p>
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.5.9 Inventory of Information and Other Associated Assets</span><span class="tag">CIS_V8: 1.1 Establish and Maintain Detailed Enterprise Asset Inventory</span><span class="tag">NIST_CSF_2: ID.AM-01</span><span class="tag">NIST_CSF_2: ID.AM-02</span><span class="tag">NIST_800_53: CM-8</span><span class="tag">MS_BASELINE: Windows Infrastructure Asset Classification</span></div>
+                </div>
+                
+                <div class="card" data-status="Observation" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-SMB-000</span>
+                            <span class="title">SMB Service Unreachable During Assessment</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-obs">Observation</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>DC01.corp.example.local (10.20.0.10:445) (+2 more)</code> | <strong>Category:</strong> TIRnet SMB Security</div>
+                    <p>TCP/445 SMB service on DC01.corp.example.local (10.20.0.10:445) was unreachable or filtered.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;target_ip&quot;: &quot;10.20.0.10&quot;,
+  &quot;hostname&quot;: &quot;DC01.corp.example.local&quot;,
+  &quot;port&quot;: 445,
+  &quot;service&quot;: &quot;smb&quot;,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:25:58.588751+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.20 Network Security&quot;,
+      &quot;A.8.24 Use of Cryptography&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;4.1 Establish and Maintain a Secure Configuration Process&quot;
+    ],
+    &quot;cis_win_server&quot;: [
+      &quot;2.3.9.2 Microsoft network server: Digitally sign communications (always)&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.DS-02&quot;,
+      &quot;PR.IR-01&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;SC-8&quot;,
+      &quot;IA-3&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Require SMB Signing on Clients and Servers&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;CLOSED&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;module:smb_transport&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:25:58.588751+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;module:smb_transport&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-9750ee7f9beb&quot;,
+      &quot;sha256&quot;: &quot;9750ee7f9beb431c06ca85d29f8afabad3c9a235c830f3159fcf0c2b19df2784&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:25:58.588831+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet SMB Security&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;DC01.corp.example.local (10.20.0.10:445)&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 0.0,
+    &quot;score_100&quot;: 0.0,
+    &quot;risk_band&quot;: &quot;Informational&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 0.0,
+      &quot;asset_criticality&quot;: &quot;medium&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.0,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;unknown&quot;,
+      &quot;business_impact_multiplier&quot;: 1.0,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  },
+  &quot;grouped_asset_count&quot;: 3,
+  &quot;grouped_assets&quot;: [
+    &quot;DC01.corp.example.local (10.20.0.10:445)&quot;,
+    &quot;APP01.corp.example.local (10.20.0.25:445)&quot;,
+    &quot;WS040.corp.example.local (10.20.0.40:445)&quot;
+  ]
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.20 Network Security</span><span class="tag">ISO_27001_2022: A.8.24 Use of Cryptography</span><span class="tag">CIS_V8: 4.1 Establish and Maintain a Secure Configuration Process</span><span class="tag">CIS_WIN_SERVER: 2.3.9.2 Microsoft network server: Digitally sign communications (always)</span><span class="tag">NIST_CSF_2: PR.DS-02</span><span class="tag">NIST_CSF_2: PR.IR-01</span><span class="tag">NIST_800_53: SC-8</span><span class="tag">NIST_800_53: IA-3</span><span class="tag">MS_BASELINE: Require SMB Signing on Clients and Servers</span></div>
+                </div>
+                
+                <div class="card" data-status="Verified Pass" data-severity="Info">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-NTLM-002</span>
+                            <span class="title">No NTLM Relay Exposure Conditions Detected</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-pass">Verified Pass</span>
+                            <span class="badge badge-sev">Info</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>Internal Infrastructure</code> | <strong>Category:</strong> TIRnet NTLM &amp; Relay Posture</div>
+                    <p>Evaluated SMB, LDAP, and NTLM policy records enforce signing/channel binding protections against NTLM relay.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740007+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.5 Secure Authentication&quot;,
+      &quot;A.8.20 Network Security&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;4.1&quot;,
+      &quot;6.2&quot;
+    ],
+    &quot;cis_win_server&quot;: [
+      &quot;2.3.11.7 Network security: LAN Manager authentication level (Send NTLMv2 response only. Refuse LM &amp; NTLM)&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.AA-03&quot;,
+      &quot;PR.IR-01&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;IA-2&quot;,
+      &quot;SC-8&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Enforce NTLMv2 Only, SMB Signing, LDAP Signing, and EPA/CBT&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;CLOSED&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;module:ntlm_relay&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740007+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;module:ntlm_relay&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-b9e75a8cf247&quot;,
+      &quot;sha256&quot;: &quot;b9e75a8cf24731a9d0d43cbbc35303939e467df0e83e154b2f3b3e9b46bf8495&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:26:02.740094+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet NTLM &amp; Relay Posture&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;Internal Infrastructure&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 0.0,
+    &quot;score_100&quot;: 0.0,
+    &quot;risk_band&quot;: &quot;Informational&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 0.0,
+      &quot;asset_criticality&quot;: &quot;medium&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.0,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 1.1,
+      &quot;exploitability_signals&quot;: [
+        &quot;identity_escalation_primitive&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;unknown&quot;,
+      &quot;business_impact_multiplier&quot;: 1.0,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.5 Secure Authentication</span><span class="tag">ISO_27001_2022: A.8.20 Network Security</span><span class="tag">CIS_V8: 4.1</span><span class="tag">CIS_V8: 6.2</span><span class="tag">CIS_WIN_SERVER: 2.3.11.7 Network security: LAN Manager authentication level (Send NTLMv2 response only. Refuse LM &amp; NTLM)</span><span class="tag">NIST_CSF_2: PR.AA-03</span><span class="tag">NIST_CSF_2: PR.IR-01</span><span class="tag">NIST_800_53: IA-2</span><span class="tag">NIST_800_53: SC-8</span><span class="tag">MS_BASELINE: Enforce NTLMv2 Only, SMB Signing, LDAP Signing, and EPA/CBT</span></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="High">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-WIN-001</span>
+                            <span class="title">Weak Windows Credential Protection (LSASS PPL / Credential Guard / WDigest)</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">High</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>WS040.corp.example.local</code> | <strong>Category:</strong> TIRnet Windows Endpoint Baseline</div>
+                    <p>Host &#x27;WS040.corp.example.local&#x27; exposes memory credential extraction risks: LSASS RunAsPPL disabled; Credential Guard disabled (CWE-522).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;hostname&quot;: &quot;WS040.corp.example.local&quot;,
+  &quot;gaps&quot;: [
+    &quot;LSASS RunAsPPL disabled&quot;,
+    &quot;Credential Guard disabled&quot;
+  ],
+  &quot;detection_methods&quot;: [
+    &quot;win_endpoint_baseline_audit&quot;
+  ],
+  &quot;cwe&quot;: &quot;CWE-522&quot;,
+  &quot;cvss&quot;: 7.8,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740131+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.7 Protection Against Malware&quot;,
+      &quot;A.8.9 Configuration Management&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;4.1&quot;,
+      &quot;10.1 Deploy and Maintain Anti-Malware Software&quot;
+    ],
+    &quot;cis_win_server&quot;: [
+      &quot;18.9.47 Windows Defender&quot;,
+      &quot;18.4.1 Credential Guard / LSA Protection&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.PS-01&quot;,
+      &quot;PR.DS-01&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;CM-6&quot;,
+      &quot;SC-28&quot;,
+      &quot;SI-3&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Enable LSASS RunAsPPL, Credential Guard, ASR, BitLocker, LAPS, WDAC, and ScriptBlock Logging&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;win_endpoint_baseline_audit&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740131+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;win_endpoint_baseline_audit&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-15fc70ce0a43&quot;,
+      &quot;sha256&quot;: &quot;15fc70ce0a4397faa6593aecc91fc551bc1c65db12e3b038269533dec4abb55c&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:26:02.740216+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet Windows Endpoint Baseline&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;WS040.corp.example.local&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 7.41,
+    &quot;score_100&quot;: 74.1,
+    &quot;risk_band&quot;: &quot;High&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 7.8,
+      &quot;asset_criticality&quot;: &quot;medium&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.0,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;unknown&quot;,
+      &quot;business_impact_multiplier&quot;: 1.0,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Enable LSA Protection (RunAsPPL=1), Credential Guard, disable WDigest UseLogonCredential, and set CachedLogonsCount &lt;= 2.</p>
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.7 Protection Against Malware</span><span class="tag">ISO_27001_2022: A.8.9 Configuration Management</span><span class="tag">CIS_V8: 4.1</span><span class="tag">CIS_V8: 10.1 Deploy and Maintain Anti-Malware Software</span><span class="tag">CIS_WIN_SERVER: 18.9.47 Windows Defender</span><span class="tag">CIS_WIN_SERVER: 18.4.1 Credential Guard / LSA Protection</span><span class="tag">NIST_CSF_2: PR.PS-01</span><span class="tag">NIST_CSF_2: PR.DS-01</span><span class="tag">NIST_800_53: CM-6</span><span class="tag">NIST_800_53: SC-28</span><span class="tag">NIST_800_53: SI-3</span><span class="tag">MS_BASELINE: Enable LSASS RunAsPPL, Credential Guard, ASR, BitLocker, LAPS, WDAC, and ScriptBlock Logging</span></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="High">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-WIN-003</span>
+                            <span class="title">Missing LAPS or Application Allowlisting (AppLocker / WDAC)</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">High</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>WS040.corp.example.local</code> | <strong>Category:</strong> TIRnet Windows Endpoint Baseline</div>
+                    <p>Host &#x27;WS040.corp.example.local&#x27; has local lateral-movement / execution gaps: Windows LAPS not enabled (CWE-284).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;hostname&quot;: &quot;WS040.corp.example.local&quot;,
+  &quot;gaps&quot;: [
+    &quot;Windows LAPS not enabled&quot;
+  ],
+  &quot;detection_methods&quot;: [
+    &quot;win_endpoint_baseline_audit&quot;
+  ],
+  &quot;cwe&quot;: &quot;CWE-284&quot;,
+  &quot;cvss&quot;: 7.4,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740131+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.7 Protection Against Malware&quot;,
+      &quot;A.8.9 Configuration Management&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;4.1&quot;,
+      &quot;10.1 Deploy and Maintain Anti-Malware Software&quot;
+    ],
+    &quot;cis_win_server&quot;: [
+      &quot;18.9.47 Windows Defender&quot;,
+      &quot;18.4.1 Credential Guard / LSA Protection&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.PS-01&quot;,
+      &quot;PR.DS-01&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;CM-6&quot;,
+      &quot;SC-28&quot;,
+      &quot;SI-3&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Enable LSASS RunAsPPL, Credential Guard, ASR, BitLocker, LAPS, WDAC, and ScriptBlock Logging&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;win_endpoint_baseline_audit&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740131+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;win_endpoint_baseline_audit&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-c3a1c3dd8148&quot;,
+      &quot;sha256&quot;: &quot;c3a1c3dd81483e20294c106092b0e843310114acc037aa5ee6d85a96f50fa9ba&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:26:02.740261+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet Windows Endpoint Baseline&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;WS040.corp.example.local&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 7.03,
+    &quot;score_100&quot;: 70.3,
+    &quot;risk_band&quot;: &quot;High&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 7.4,
+      &quot;asset_criticality&quot;: &quot;medium&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.0,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;unknown&quot;,
+      &quot;business_impact_multiplier&quot;: 1.0,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Deploy Windows LAPS to randomize local Administrator credentials and enforce WDAC or AppLocker allowlists.</p>
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.7 Protection Against Malware</span><span class="tag">ISO_27001_2022: A.8.9 Configuration Management</span><span class="tag">CIS_V8: 4.1</span><span class="tag">CIS_V8: 10.1 Deploy and Maintain Anti-Malware Software</span><span class="tag">CIS_WIN_SERVER: 18.9.47 Windows Defender</span><span class="tag">CIS_WIN_SERVER: 18.4.1 Credential Guard / LSA Protection</span><span class="tag">NIST_CSF_2: PR.PS-01</span><span class="tag">NIST_CSF_2: PR.DS-01</span><span class="tag">NIST_800_53: CM-6</span><span class="tag">NIST_800_53: SC-28</span><span class="tag">NIST_800_53: SI-3</span><span class="tag">MS_BASELINE: Enable LSASS RunAsPPL, Credential Guard, ASR, BitLocker, LAPS, WDAC, and ScriptBlock Logging</span></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="High">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-SEG-002</span>
+                            <span class="title">Unrestricted East-West Lateral Movement Surface Between Endpoints</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">High</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>east-west-lateral-mesh</code> | <strong>Category:</strong> TIRnet Network Segmentation</div>
+                    <p>Detected 1 endpoint(s) with peer-to-peer lateral movement ports (SMB/RDP/WinRM/RPC) exposed without micro-segmentation (CWE-284).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;east_west_unrestricted&quot;: false,
+  &quot;exposed_hosts&quot;: [
+    {
+      &quot;host&quot;: &quot;WS040.corp.example.local&quot;,
+      &quot;zone&quot;: &quot;workstation&quot;,
+      &quot;lateral_ports&quot;: [
+        135,
+        445
+      ]
+    }
+  ],
+  &quot;detection_methods&quot;: [
+    &quot;east_west_port_segmentation_audit&quot;
+  ],
+  &quot;cwe&quot;: &quot;CWE-284&quot;,
+  &quot;cvss&quot;: 8.0,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740305+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.22 Segregation of Networks&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;12.2 Establish and Maintain a Secure Network Architecture&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.IR-01&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;SC-7&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Enforce Tier-0/DC Network Isolation and East-West Micro-Segmentation&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;east_west_port_segmentation_audit&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740305+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;east_west_port_segmentation_audit&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-edf290b8459a&quot;,
+      &quot;sha256&quot;: &quot;edf290b8459a67b20793e49e27799c1fa8527170f4b0d092d7a1b8d01277cc65&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:26:02.740438+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet Network Segmentation&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;east-west-lateral-mesh&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 7.6,
+    &quot;score_100&quot;: 76.0,
+    &quot;risk_band&quot;: &quot;High&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 8.0,
+      &quot;asset_criticality&quot;: &quot;medium&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.0,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;unknown&quot;,
+      &quot;business_impact_multiplier&quot;: 1.0,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Block peer-to-peer SMB (445), RDP (3389), WMI/RPC (135), and WinRM (5985) between workstations using Windows Firewall and VLAN/PVLAN ACLs.</p>
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.22 Segregation of Networks</span><span class="tag">CIS_V8: 12.2 Establish and Maintain a Secure Network Architecture</span><span class="tag">NIST_CSF_2: PR.IR-01</span><span class="tag">NIST_800_53: SC-7</span><span class="tag">MS_BASELINE: Enforce Tier-0/DC Network Isolation and East-West Micro-Segmentation</span></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="Medium">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-DNS-001</span>
+                            <span class="title">DNSSEC Zone Signing or Resolver Validation Disabled</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">Medium</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>DC01.corp.example.local</code> | <strong>Category:</strong> TIRnet Advanced DNS Security</div>
+                    <p>DNS server/zone &#x27;DC01.corp.example.local&#x27; lacks DNSSEC signing (False) or validation (None), increasing spoofing risk (CWE-345).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;hostname&quot;: &quot;DC01.corp.example.local&quot;,
+  &quot;llmnr_enabled&quot;: true,
+  &quot;nbtns_enabled&quot;: true,
+  &quot;dnssec_enabled&quot;: false,
+  &quot;rrl_enabled&quot;: false,
+  &quot;detection_methods&quot;: [
+    &quot;dns_security_posture_audit&quot;
+  ],
+  &quot;cwe&quot;: &quot;CWE-345&quot;,
+  &quot;cvss&quot;: 5.9,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740472+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.20 Network Security&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;4.9 Configure Trusted DNS Servers on Enterprise Assets&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.IR-01&quot;,
+      &quot;DE.CM-01&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;SC-20&quot;,
+      &quot;SC-21&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Enable DNSSEC, Secure-Only Dynamic DNS/ADIDNS, Disable LLMNR/NBT-NS/mDNS&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;dns_security_posture_audit&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740472+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;dns_security_posture_audit&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-c01dacfadd05&quot;,
+      &quot;sha256&quot;: &quot;c01dacfadd051d05e35fb69a86708316d81b2ca2c5a11805cfd3b3069322c9a3&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:26:02.740528+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet Advanced DNS Security&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;DC01.corp.example.local&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 8.32,
+    &quot;score_100&quot;: 83.2,
+    &quot;risk_band&quot;: &quot;High&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 5.9,
+      &quot;asset_criticality&quot;: &quot;critical&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.35,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;production_service&quot;,
+      &quot;business_impact_multiplier&quot;: 1.1,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Enable DNSSEC validation on internal recursive resolvers and sign authoritative internal/external zones.</p>
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.20 Network Security</span><span class="tag">CIS_V8: 4.9 Configure Trusted DNS Servers on Enterprise Assets</span><span class="tag">NIST_CSF_2: PR.IR-01</span><span class="tag">NIST_CSF_2: DE.CM-01</span><span class="tag">NIST_800_53: SC-20</span><span class="tag">NIST_800_53: SC-21</span><span class="tag">MS_BASELINE: Enable DNSSEC, Secure-Only Dynamic DNS/ADIDNS, Disable LLMNR/NBT-NS/mDNS</span></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="High">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-DNS-003</span>
+                            <span class="title">Broadcast Name-Resolution Poisoning Exposure (LLMNR/NBT-NS/mDNS) or DnsAdmins Risk</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">High</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>DC01.corp.example.local</code> | <strong>Category:</strong> TIRnet Advanced DNS Security</div>
+                    <p>Environment &#x27;DC01.corp.example.local&#x27; has legacy broadcast resolution enabled (LLMNR, NBT-NS) or non-Tier-0 DnsAdmins membership (CWE-290).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;hostname&quot;: &quot;DC01.corp.example.local&quot;,
+  &quot;enabled_broadcast_protocols&quot;: [
+    &quot;LLMNR&quot;,
+    &quot;NBT-NS&quot;
+  ],
+  &quot;dnsadmins_non_tier0&quot;: null,
+  &quot;detection_methods&quot;: [
+    &quot;name_resolution_poisoning_audit&quot;
+  ],
+  &quot;cwe&quot;: &quot;CWE-290&quot;,
+  &quot;cvss&quot;: 8.0,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740472+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.20 Network Security&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;4.9 Configure Trusted DNS Servers on Enterprise Assets&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.IR-01&quot;,
+      &quot;DE.CM-01&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;SC-20&quot;,
+      &quot;SC-21&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Enable DNSSEC, Secure-Only Dynamic DNS/ADIDNS, Disable LLMNR/NBT-NS/mDNS&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;name_resolution_poisoning_audit&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740472+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;name_resolution_poisoning_audit&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-daf44ed52f43&quot;,
+      &quot;sha256&quot;: &quot;daf44ed52f43a1918f50998459600243c8a1a2ed6ef2dbbd1d6990856c07b41f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:26:02.740582+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet Advanced DNS Security&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;DC01.corp.example.local&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 10.0,
+    &quot;score_100&quot;: 100.0,
+    &quot;risk_band&quot;: &quot;Critical&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 8.0,
+      &quot;asset_criticality&quot;: &quot;critical&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.35,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;production_service&quot;,
+      &quot;business_impact_multiplier&quot;: 1.1,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Disable LLMNR, NBT-NS, and mDNS via GPO/DHCP, block WPAD abuse, and treat DnsAdmins as a Tier-0 group.</p>
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.20 Network Security</span><span class="tag">CIS_V8: 4.9 Configure Trusted DNS Servers on Enterprise Assets</span><span class="tag">NIST_CSF_2: PR.IR-01</span><span class="tag">NIST_CSF_2: DE.CM-01</span><span class="tag">NIST_800_53: SC-20</span><span class="tag">NIST_800_53: SC-21</span><span class="tag">MS_BASELINE: Enable DNSSEC, Secure-Only Dynamic DNS/ADIDNS, Disable LLMNR/NBT-NS/mDNS</span></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="Low">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-DNS-004</span>
+                            <span class="title">DNS Response Rate Limiting (RRL) or Analytical Logging Disabled</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">Low</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>DC01.corp.example.local</code> | <strong>Category:</strong> TIRnet Advanced DNS Security</div>
+                    <p>DNS server &#x27;DC01.corp.example.local&#x27; lacks Response Rate Limiting (rrl_enabled=False) or analytical query logging (CWE-778).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;hostname&quot;: &quot;DC01.corp.example.local&quot;,
+  &quot;rrl_enabled&quot;: false,
+  &quot;dns_logging_enabled&quot;: null,
+  &quot;detection_methods&quot;: [
+    &quot;dns_security_posture_audit&quot;
+  ],
+  &quot;cwe&quot;: &quot;CWE-778&quot;,
+  &quot;cvss&quot;: 4.3,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740472+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.20 Network Security&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;4.9 Configure Trusted DNS Servers on Enterprise Assets&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.IR-01&quot;,
+      &quot;DE.CM-01&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;SC-20&quot;,
+      &quot;SC-21&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Enable DNSSEC, Secure-Only Dynamic DNS/ADIDNS, Disable LLMNR/NBT-NS/mDNS&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;dns_security_posture_audit&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740472+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;dns_security_posture_audit&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-aa279235bca7&quot;,
+      &quot;sha256&quot;: &quot;aa279235bca738ddd2c53db8917d8e0359eb052a3440b12ea2afab06b894c2df&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:26:02.740625+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet Advanced DNS Security&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;DC01.corp.example.local&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 6.07,
+    &quot;score_100&quot;: 60.7,
+    &quot;risk_band&quot;: &quot;Medium&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 4.3,
+      &quot;asset_criticality&quot;: &quot;critical&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.35,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;production_service&quot;,
+      &quot;business_impact_multiplier&quot;: 1.1,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Enable DNS Response Rate Limiting (Set-DnsServerResponseRateLimiting) and forward DNS Analytical/Audit logs to SIEM.</p>
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.20 Network Security</span><span class="tag">CIS_V8: 4.9 Configure Trusted DNS Servers on Enterprise Assets</span><span class="tag">NIST_CSF_2: PR.IR-01</span><span class="tag">NIST_CSF_2: DE.CM-01</span><span class="tag">NIST_800_53: SC-20</span><span class="tag">NIST_800_53: SC-21</span><span class="tag">MS_BASELINE: Enable DNSSEC, Secure-Only Dynamic DNS/ADIDNS, Disable LLMNR/NBT-NS/mDNS</span></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="High">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-RMGMT-001</span>
+                            <span class="title">Insecure WinRM Delegation, TrustedHosts Wildcard, or Missing CBT</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">High</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>APP01.corp.example.local</code> | <strong>Category:</strong> TIRnet Remote Management Security</div>
+                    <p>WinRM on &#x27;APP01.corp.example.local&#x27; exposes credential theft / relay risks: Wildcard TrustedHosts (&#x27;*&#x27;); Channel Binding (CBT) not hardened (CWE-287).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;hostname&quot;: &quot;APP01.corp.example.local&quot;,
+  &quot;gaps&quot;: [
+    &quot;Wildcard TrustedHosts (&#x27;*&#x27;)&quot;,
+    &quot;Channel Binding (CBT) not hardened&quot;
+  ],
+  &quot;detection_methods&quot;: [
+    &quot;winrm_policy_audit&quot;
+  ],
+  &quot;cwe&quot;: &quot;CWE-287&quot;,
+  &quot;cvss&quot;: 7.8,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740651+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.20 Network Security&quot;,
+      &quot;A.8.5 Secure Authentication&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;4.8 Uninstall or Disable Unnecessary Services&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.AA-03&quot;,
+      &quot;PR.PS-01&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;AC-17&quot;,
+      &quot;CM-7&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Enforce WinRM HTTPS/Kerberos/CBT, JEA Constrained Endpoints, DCOM Integrity, and RDP Credential Guard&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;winrm_policy_audit&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740651+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;winrm_policy_audit&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-eced367060cd&quot;,
+      &quot;sha256&quot;: &quot;eced367060cdac14def8a5b653b81d3333b8e3afbf3f3c83f73e72a3e845a0c1&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:26:02.740694+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet Remote Management Security&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;APP01.corp.example.local&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 10.0,
+    &quot;score_100&quot;: 100.0,
+    &quot;risk_band&quot;: &quot;Critical&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 7.8,
+      &quot;asset_criticality&quot;: &quot;critical&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.35,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;production_service&quot;,
+      &quot;business_impact_multiplier&quot;: 1.1,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Disable CredSSP/Digest on WinRM, clear wildcard TrustedHosts, enforce HTTPS with Kerberos, and require Strict CBT.</p>
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.20 Network Security</span><span class="tag">ISO_27001_2022: A.8.5 Secure Authentication</span><span class="tag">CIS_V8: 4.8 Uninstall or Disable Unnecessary Services</span><span class="tag">NIST_CSF_2: PR.AA-03</span><span class="tag">NIST_CSF_2: PR.PS-01</span><span class="tag">NIST_800_53: AC-17</span><span class="tag">NIST_800_53: CM-7</span><span class="tag">MS_BASELINE: Enforce WinRM HTTPS/Kerberos/CBT, JEA Constrained Endpoints, DCOM Integrity, and RDP Credential Guard</span></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="High">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-RMGMT-002</span>
+                            <span class="title">Unconstrained PowerShell Remoting (No JEA) or Unhardened WMI/DCOM</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">High</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>APP01.corp.example.local</code> | <strong>Category:</strong> TIRnet Remote Management Security</div>
+                    <p>Remote management on &#x27;APP01.corp.example.local&#x27; lacks containment: DCOM RPC_C_AUTHN_LEVEL_PKT_INTEGRITY (KB5004442) not enforced (CWE-269).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;hostname&quot;: &quot;APP01.corp.example.local&quot;,
+  &quot;gaps&quot;: [
+    &quot;DCOM RPC_C_AUTHN_LEVEL_PKT_INTEGRITY (KB5004442) not enforced&quot;
+  ],
+  &quot;detection_methods&quot;: [
+    &quot;psremoting_dcom_audit&quot;
+  ],
+  &quot;cwe&quot;: &quot;CWE-269&quot;,
+  &quot;cvss&quot;: 7.5,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740651+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.20 Network Security&quot;,
+      &quot;A.8.5 Secure Authentication&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;4.8 Uninstall or Disable Unnecessary Services&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.AA-03&quot;,
+      &quot;PR.PS-01&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;AC-17&quot;,
+      &quot;CM-7&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Enforce WinRM HTTPS/Kerberos/CBT, JEA Constrained Endpoints, DCOM Integrity, and RDP Credential Guard&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;psremoting_dcom_audit&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740651+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;psremoting_dcom_audit&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-229871202ecb&quot;,
+      &quot;sha256&quot;: &quot;229871202ecb377372dd442eb20e2687d16a7fa23bc90660ab14f0d197458512&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:26:02.740730+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet Remote Management Security&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;APP01.corp.example.local&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 10.0,
+    &quot;score_100&quot;: 100.0,
+    &quot;risk_band&quot;: &quot;Critical&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 7.5,
+      &quot;asset_criticality&quot;: &quot;critical&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.35,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;production_service&quot;,
+      &quot;business_impact_multiplier&quot;: 1.1,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Enforce Just Enough Administration (JEA) constrained PowerShell endpoints and RequireIntegrityActivationAuthenticationLevel=1 for DCOM.</p>
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.20 Network Security</span><span class="tag">ISO_27001_2022: A.8.5 Secure Authentication</span><span class="tag">CIS_V8: 4.8 Uninstall or Disable Unnecessary Services</span><span class="tag">NIST_CSF_2: PR.AA-03</span><span class="tag">NIST_CSF_2: PR.PS-01</span><span class="tag">NIST_800_53: AC-17</span><span class="tag">NIST_800_53: CM-7</span><span class="tag">MS_BASELINE: Enforce WinRM HTTPS/Kerberos/CBT, JEA Constrained Endpoints, DCOM Integrity, and RDP Credential Guard</span></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="Critical">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-DB-001</span>
+                            <span class="title">MSSQL Database Weak Authentication, OS Execution, or Cleartext Transport</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">Critical</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>mssql://APP01.corp.example.local:1433</code> | <strong>Category:</strong> TIRnet Database &amp; Middleware</div>
+                    <p>Database &#x27;mssql://APP01.corp.example.local:1433&#x27; exhibits critical security gaps: TLS transport encryption not enforced; Dangerous OS execution feature enabled (xp_cmdshell / CLR) (CWE-287/CWE-319).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;engine&quot;: &quot;mssql&quot;,
+  &quot;hostname&quot;: &quot;APP01.corp.example.local&quot;,
+  &quot;gaps&quot;: [
+    &quot;TLS transport encryption not enforced&quot;,
+    &quot;Dangerous OS execution feature enabled (xp_cmdshell / CLR)&quot;
+  ],
+  &quot;detection_methods&quot;: [
+    &quot;database_posture_audit&quot;
+  ],
+  &quot;cwe&quot;: &quot;CWE-287&quot;,
+  &quot;cvss&quot;: 9.0,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740766+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.24 Use of Cryptography&quot;,
+      &quot;A.5.15 Access Control&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;3.10 Encrypt Sensitive Data in Transit&quot;,
+      &quot;3.11 Encrypt Sensitive Data at Rest&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.DS-01&quot;,
+      &quot;PR.DS-02&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;SC-8&quot;,
+      &quot;SC-28&quot;,
+      &quot;AU-2&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Enforce Database TLS &amp; TDE, Disable xp_cmdshell/Trust Auth, Require Broker Auth/SASL&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;database_posture_audit&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740766+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;database_posture_audit&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-4e28447a9962&quot;,
+      &quot;sha256&quot;: &quot;4e28447a99627483c25e2853d4e152fd5f83490d119992fe9b36f0cc95197e7f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:26:02.740824+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet Database &amp; Middleware&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;mssql://APP01.corp.example.local:1433&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 8.55,
+    &quot;score_100&quot;: 85.5,
+    &quot;risk_band&quot;: &quot;Critical&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 9.0,
+      &quot;asset_criticality&quot;: &quot;medium&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.0,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;unknown&quot;,
+      &quot;business_impact_multiplier&quot;: 1.0,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Enforce TLS 1.2+, disable xp_cmdshell/CLR and trust authentication, remove default credentials, and restrict remote superuser logins.</p>
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.24 Use of Cryptography</span><span class="tag">ISO_27001_2022: A.5.15 Access Control</span><span class="tag">CIS_V8: 3.10 Encrypt Sensitive Data in Transit</span><span class="tag">CIS_V8: 3.11 Encrypt Sensitive Data at Rest</span><span class="tag">NIST_CSF_2: PR.DS-01</span><span class="tag">NIST_CSF_2: PR.DS-02</span><span class="tag">NIST_800_53: SC-8</span><span class="tag">NIST_800_53: SC-28</span><span class="tag">NIST_800_53: AU-2</span><span class="tag">MS_BASELINE: Enforce Database TLS &amp; TDE, Disable xp_cmdshell/Trust Auth, Require Broker Auth/SASL</span></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="Medium">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-DB-003</span>
+                            <span class="title">MSSQL Database Audit Logging or TDE Encryption Gap</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">Medium</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>mssql://APP01.corp.example.local:1433</code> | <strong>Category:</strong> TIRnet Database &amp; Middleware</div>
+                    <p>Database &#x27;mssql://APP01.corp.example.local:1433&#x27; lacks comprehensive audit logging (None) or Transparent Data Encryption (False) (CWE-311/CWE-778).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;engine&quot;: &quot;mssql&quot;,
+  &quot;hostname&quot;: &quot;APP01.corp.example.local&quot;,
+  &quot;audit_logging_enabled&quot;: null,
+  &quot;tde_enabled&quot;: false,
+  &quot;detection_methods&quot;: [
+    &quot;database_posture_audit&quot;
+  ],
+  &quot;cwe&quot;: &quot;CWE-311&quot;,
+  &quot;cvss&quot;: 5.5,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740766+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.24 Use of Cryptography&quot;,
+      &quot;A.5.15 Access Control&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;3.10 Encrypt Sensitive Data in Transit&quot;,
+      &quot;3.11 Encrypt Sensitive Data at Rest&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.DS-01&quot;,
+      &quot;PR.DS-02&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;SC-8&quot;,
+      &quot;SC-28&quot;,
+      &quot;AU-2&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Enforce Database TLS &amp; TDE, Disable xp_cmdshell/Trust Auth, Require Broker Auth/SASL&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;database_posture_audit&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740766+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;database_posture_audit&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-1696d227ffdc&quot;,
+      &quot;sha256&quot;: &quot;1696d227ffdcd0f4cad1cb67f467f86075d1adf14c072ccd901670e4c5b7516a&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:26:02.740867+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet Database &amp; Middleware&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;mssql://APP01.corp.example.local:1433&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 5.22,
+    &quot;score_100&quot;: 52.2,
+    &quot;risk_band&quot;: &quot;Medium&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 5.5,
+      &quot;asset_criticality&quot;: &quot;medium&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.0,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;unknown&quot;,
+      &quot;business_impact_multiplier&quot;: 1.0,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Enable database audit logging forwarded to SIEM and enable Transparent Data Encryption (TDE) for data-at-rest protection.</p>
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.24 Use of Cryptography</span><span class="tag">ISO_27001_2022: A.5.15 Access Control</span><span class="tag">CIS_V8: 3.10 Encrypt Sensitive Data in Transit</span><span class="tag">CIS_V8: 3.11 Encrypt Sensitive Data at Rest</span><span class="tag">NIST_CSF_2: PR.DS-01</span><span class="tag">NIST_CSF_2: PR.DS-02</span><span class="tag">NIST_800_53: SC-8</span><span class="tag">NIST_800_53: SC-28</span><span class="tag">NIST_800_53: AU-2</span><span class="tag">MS_BASELINE: Enforce Database TLS &amp; TDE, Disable xp_cmdshell/Trust Auth, Require Broker Auth/SASL</span></div>
+                </div>
+                
+                <div class="card" data-status="Fail" data-severity="Critical">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TIRNET-DB-002</span>
+                            <span class="title">Unauthenticated or Unencrypted REDIS Cache/Broker Service</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-fail">Fail</span>
+                            <span class="badge badge-sev">Critical</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>redis://CACHE01.corp.example.local:6379</code> | <strong>Category:</strong> TIRnet Database &amp; Middleware</div>
+                    <p>Broker/cache &#x27;redis://CACHE01.corp.example.local:6379&#x27; allows unauthenticated or cleartext access: Unauthenticated or default-credential access permitted; Transport encryption (TLS) or SASL disabled (CWE-306).</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;engine&quot;: &quot;redis&quot;,
+  &quot;hostname&quot;: &quot;CACHE01.corp.example.local&quot;,
+  &quot;gaps&quot;: [
+    &quot;Unauthenticated or default-credential access permitted&quot;,
+    &quot;Transport encryption (TLS) or SASL disabled&quot;
+  ],
+  &quot;detection_methods&quot;: [
+    &quot;broker_posture_audit&quot;
+  ],
+  &quot;cwe&quot;: &quot;CWE-306&quot;,
+  &quot;cvss&quot;: 7.5,
+  &quot;timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740766+00:00&quot;,
+  &quot;compliance_frameworks&quot;: {
+    &quot;iso_27001_2022&quot;: [
+      &quot;A.8.24 Use of Cryptography&quot;,
+      &quot;A.5.15 Access Control&quot;
+    ],
+    &quot;cis_v8&quot;: [
+      &quot;3.10 Encrypt Sensitive Data in Transit&quot;,
+      &quot;3.11 Encrypt Sensitive Data at Rest&quot;
+    ],
+    &quot;nist_csf_2&quot;: [
+      &quot;PR.DS-01&quot;,
+      &quot;PR.DS-02&quot;
+    ],
+    &quot;nist_800_53&quot;: [
+      &quot;SC-8&quot;,
+      &quot;SC-28&quot;,
+      &quot;AU-2&quot;
+    ],
+    &quot;ms_baseline&quot;: [
+      &quot;Enforce Database TLS &amp; TDE, Disable xp_cmdshell/Trust Auth, Require Broker Auth/SASL&quot;
+    ]
+  },
+  &quot;duplicate_analysis&quot;: {
+    &quot;is_duplicate&quot;: false,
+    &quot;duplicate_count&quot;: 0,
+    &quot;merged_sources&quot;: []
+  },
+  &quot;lifecycle&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;updated_utc&quot;: &quot;2026-12-05T05:26:02.801833+00:00&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;classification&quot;: &quot;confirmed&quot;,
+    &quot;independent_methods&quot;: [
+      &quot;broker_posture_audit&quot;
+    ],
+    &quot;method_count&quot;: 1,
+    &quot;conflict_detected&quot;: false,
+    &quot;conflicts&quot;: [],
+    &quot;is_stale&quot;: false,
+    &quot;evidence_age_days&quot;: 0.0,
+    &quot;max_evidence_age_days&quot;: 30,
+    &quot;evidence_timestamp_utc&quot;: &quot;2026-12-05T05:26:02.740766+00:00&quot;,
+    &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+    &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;,
+    &quot;validation_history&quot;: [
+      {
+        &quot;validated_utc&quot;: &quot;2026-12-05T05:26:02.801973+00:00&quot;,
+        &quot;classification&quot;: &quot;confirmed&quot;,
+        &quot;method_count&quot;: 1,
+        &quot;independent_methods&quot;: [
+          &quot;broker_posture_audit&quot;
+        ],
+        &quot;conflict_detected&quot;: false,
+        &quot;is_stale&quot;: false,
+        &quot;evidence_age_days&quot;: 0.0,
+        &quot;rationale&quot;: &quot;Validated by high-confidence direct detection evidence.&quot;
+      }
+    ]
+  },
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;evidence_id&quot;: &quot;EV-068de981ee1b&quot;,
+      &quot;sha256&quot;: &quot;068de981ee1b48ddca55de74eda3923aa538a97c5d0d2a35123c9a19cdb4c8a6&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:26:02.740926+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRnet Database &amp; Middleware&quot;,
+        &quot;collector&quot;: &quot;tirtcp_module&quot;,
+        &quot;source_asset&quot;: &quot;redis://CACHE01.corp.example.local:6379&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;
+      }
+    },
+    {
+      &quot;evidence_id&quot;: &quot;EV-83f289a98d2c&quot;,
+      &quot;sha256&quot;: &quot;83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f&quot;,
+      &quot;collected_utc&quot;: &quot;2026-12-05T05:23:56.772297+00:00&quot;,
+      &quot;provenance&quot;: {
+        &quot;engagement_id&quot;: &quot;ENG-SAMPLE-GATEFAIL&quot;,
+        &quot;assessment_mode&quot;: &quot;auth&quot;,
+        &quot;source_module&quot;: &quot;TIRNET&quot;,
+        &quot;collector&quot;: &quot;external_artifact&quot;,
+        &quot;operator&quot;: &quot;tirtcp&quot;,
+        &quot;source_file&quot;: &quot;c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json&quot;,
+        &quot;filename&quot;: &quot;sample_net_snapshot.json&quot;
+      }
+    }
+  ],
+  &quot;advanced_risk&quot;: {
+    &quot;score_10&quot;: 7.12,
+    &quot;score_100&quot;: 71.2,
+    &quot;risk_band&quot;: &quot;High&quot;,
+    &quot;factors&quot;: {
+      &quot;cvss_base&quot;: 7.5,
+      &quot;asset_criticality&quot;: &quot;medium&quot;,
+      &quot;asset_criticality_multiplier&quot;: 1.0,
+      &quot;network_exposure&quot;: &quot;internal&quot;,
+      &quot;network_exposure_multiplier&quot;: 1.0,
+      &quot;exploitability_multiplier&quot;: 0.95,
+      &quot;exploitability_signals&quot;: [
+        &quot;baseline_configuration_exposure&quot;
+      ],
+      &quot;confidence_classification&quot;: &quot;confirmed&quot;,
+      &quot;confidence_weight&quot;: 1.0,
+      &quot;business_impact&quot;: &quot;unknown&quot;,
+      &quot;business_impact_multiplier&quot;: 1.0,
+      &quot;compensating_controls&quot;: [],
+      &quot;compensating_reduction&quot;: 0
+    }
+  }
+}</pre>
+                    </details>
+                    <p><strong>Remediation:</strong> Require strong authentication/ACLs and TLS on REDIS, disable guest remote logins, and bind to isolated backend subnets.</p>
+                    
+                    <div class="tags"><span class="tag">ISO_27001_2022: A.8.24 Use of Cryptography</span><span class="tag">ISO_27001_2022: A.5.15 Access Control</span><span class="tag">CIS_V8: 3.10 Encrypt Sensitive Data in Transit</span><span class="tag">CIS_V8: 3.11 Encrypt Sensitive Data at Rest</span><span class="tag">NIST_CSF_2: PR.DS-01</span><span class="tag">NIST_CSF_2: PR.DS-02</span><span class="tag">NIST_800_53: SC-8</span><span class="tag">NIST_800_53: SC-28</span><span class="tag">NIST_800_53: AU-2</span><span class="tag">MS_BASELINE: Enforce Database TLS &amp; TDE, Disable xp_cmdshell/Trust Auth, Require Broker Auth/SASL</span></div>
+                </div>
+                
+                <div class="card" data-status="Observation" data-severity="Low">
+                    <div class="card-header">
+                        <div>
+                            <span class="check-id">TCP-COV-001</span>
+                            <span class="title">Assessment Coverage Matrix (What Was And Was Not Tested)</span>
+                        </div>
+                        <div class="badges">
+                            <span class="badge badge-obs">Observation</span>
+                            <span class="badge badge-sev">Low</span>
+                            <span class="badge badge-conf">Conf: High</span>
+                        </div>
+                    </div>
+                    <div class="meta"><strong>Asset:</strong> <code>c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\scope_targets.txt</code> | <strong>Category:</strong> Orchestrator Telemetry</div>
+                    <p>2 module(s) ran, 8 limited/skipped. A short findings list on a thin input is NOT evidence of a secure application.</p>
+                    <details>
+                        <summary>Technical Evidence</summary>
+                        <pre>{
+  &quot;matrix&quot;: [
+    {
+      &quot;module&quot;: &quot;PE profile / Authenticode (offline) / capabilities&quot;,
+      &quot;state&quot;: &quot;N/A&quot;,
+      &quot;detail&quot;: &quot;0 PE file(s)&quot;,
+      &quot;to_unlock&quot;: &quot;&quot;
+    },
+    {
+      &quot;module&quot;: &quot;String &amp; endpoint intelligence&quot;,
+      &quot;state&quot;: &quot;RAN&quot;,
+      &quot;detail&quot;: &quot;1 file(s) inventoried&quot;,
+      &quot;to_unlock&quot;: &quot;&quot;
+    },
+    {
+      &quot;module&quot;: &quot;.NET intelligence&quot;,
+      &quot;state&quot;: &quot;N/A (no managed assemblies found)&quot;,
+      &quot;detail&quot;: &quot;&quot;,
+      &quot;to_unlock&quot;: &quot;&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Binary hardening / signature chain / secrets / SCA&quot;,
+      &quot;state&quot;: &quot;RAN&quot;,
+      &quot;detail&quot;: &quot;static&quot;,
+      &quot;to_unlock&quot;: &quot;&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Config, log, DB-file, sibling-DLL and updater-folder analysis&quot;,
+      &quot;state&quot;: &quot;LIMITED&quot;,
+      &quot;detail&quot;: &quot;Target is a single file; config files, logs, local databases, plug-in DLLs and updater folders were not available.&quot;,
+      &quot;to_unlock&quot;: &quot;Point --target at the full installation directory (and the per-user data dirs: %APPDATA%, %LOCALAPPDATA%, %PROGRAMDATA%).&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Electron / ASAR audit&quot;,
+      &quot;state&quot;: &quot;N/A&quot;,
+      &quot;detail&quot;: &quot;no Electron markers&quot;,
+      &quot;to_unlock&quot;: &quot;&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Filesystem ACL / IPC / COM / services / URI handlers&quot;,
+      &quot;state&quot;: &quot;SKIPPED&quot;,
+      &quot;detail&quot;: &quot;No host evidence.&quot;,
+      &quot;to_unlock&quot;: &quot;Run collector/collect_host.py on the test machine and pass --evidence host_evidence.json&quot;
+    },
+    {
+      &quot;module&quot;: &quot;DLL search-order hijack (Procmon)&quot;,
+      &quot;state&quot;: &quot;SKIPPED (static IAT only)&quot;,
+      &quot;detail&quot;: &quot;&quot;,
+      &quot;to_unlock&quot;: &quot;Capture with scripts/dynamic_capture.ps1 (or Procmon) and pass --procmon-csv&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Wire protocol / cleartext / TLS version in traffic&quot;,
+      &quot;state&quot;: &quot;SKIPPED&quot;,
+      &quot;detail&quot;: &quot;&quot;,
+      &quot;to_unlock&quot;: &quot;Capture while using the client (pktmon/Wireshark) and pass --pcap&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Active TLS inspection of endpoints&quot;,
+      &quot;state&quot;: &quot;SKIPPED (no --scope-file: nothing is probed by default)&quot;,
+      &quot;detail&quot;: &quot;&quot;,
+      &quot;to_unlock&quot;: &quot;Provide --scope-file listing hosts you are authorised to test&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Post-logout memory retention&quot;,
+      &quot;state&quot;: &quot;SKIPPED&quot;,
+      &quot;detail&quot;: &quot;&quot;,
+      &quot;to_unlock&quot;: &quot;Take a dump after logout, supply --memory-dump --canary-markers --authorized&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Dynamic behaviour (runtime API hooks, registry/file diffs, updater integrity, pinning, tamper tests)&quot;,
+      &quot;state&quot;: &quot;NOT AUTOMATED YET&quot;,
+      &quot;detail&quot;: &quot;No static tool can observe runtime behaviour.&quot;,
+      &quot;to_unlock&quot;: &quot;Use scripts/dynamic_capture.ps1 + the manual playbooks attached to Observation findings&quot;
+    },
+    {
+      &quot;module&quot;: &quot;Dynamic behaviour (Frida runtime API hooks)&quot;,
+      &quot;state&quot;: &quot;SKIPPED&quot;,
+      &quot;detail&quot;: &quot;No runtime hook trace.&quot;,
+      &quot;to_unlock&quot;: &quot;Run scripts/frida_hook_harness.py --authorized and pass --runtime-hooks runtime_hooks.json&quot;
+    }
+  ]
+}</pre>
+                    </details>
+                    
+                    
+                <div class="playbook">
+                    <strong>Manual Verification Playbook (TIRtcp):</strong>
+                    <span>Raise coverage</span>
+                    <ol><li>Config, log, DB-file, sibling-DLL and updater-folder analysis: Point --target at the full installation directory (and the per-user data dirs: %APPDATA%, %LOCALAPPDATA%, %PROGRAMDATA%).</li><li>Filesystem ACL / IPC / COM / services / URI handlers: Run collector/collect_host.py on the test machine and pass --evidence host_evidence.json</li><li>DLL search-order hijack (Procmon): Capture with scripts/dynamic_capture.ps1 (or Procmon) and pass --procmon-csv</li><li>Wire protocol / cleartext / TLS version in traffic: Capture while using the client (pktmon/Wireshark) and pass --pcap</li><li>Active TLS inspection of endpoints: Provide --scope-file listing hosts you are authorised to test</li><li>Post-logout memory retention: Take a dump after logout, supply --memory-dump --canary-markers --authorized</li><li>Dynamic behaviour (runtime API hooks, registry/file diffs, updater integrity, pinning, tamper tests): Use scripts/dynamic_capture.ps1 + the manual playbooks attached to Observation findings</li><li>Dynamic behaviour (Frida runtime API hooks): Run scripts/frida_hook_harness.py --authorized and pass --runtime-hooks runtime_hooks.json</li></ol>
+                </div>
+                
+                    <div class="tags"></div>
+                </div>
+                
+</div>
+</body>
+</html>

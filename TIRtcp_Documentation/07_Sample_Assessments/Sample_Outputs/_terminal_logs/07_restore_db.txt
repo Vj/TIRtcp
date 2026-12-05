@@ -1,0 +1,14 @@
+$ c:\Users\ADMIN\Documents\TIRtcp\dist\TIRtcp_win64\tirtcp.exe --restore-db c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Outputs\sample_db_backups\sample_tir_history_backup_20261205T052528Z.db --history-db c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Outputs\restored_test.db
+
+{
+  "restored": true,
+  "backup_path": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Outputs\\sample_db_backups\\sample_tir_history_backup_20261205T052528Z.db",
+  "target_db_path": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Outputs\\restored_test.db",
+  "sha256": "cfa404e3b8d0f46dd13926cf23e26dae91bef79c1d66334bf8c1e7eaedbe14c3",
+  "pre_restore_backup": null,
+  "restored_utc": "2026-12-05T05:25:36.647703+00:00"
+}
+
+WARNING: WinPcap is now deprecated (not maintained). Please use Npcap instead
+
+[ExitCode: 0]

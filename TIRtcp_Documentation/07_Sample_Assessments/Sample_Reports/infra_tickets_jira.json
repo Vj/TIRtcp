@@ -1,0 +1,383 @@
+{
+  "generated_utc": "2026-12-05T05:24:46.439410+00:00",
+  "provider": "jira",
+  "client_id": "CLIENT-ACME",
+  "engagement_id": "ENG-SAMPLE-INFRA01",
+  "ticket_count": 17,
+  "tickets": [
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRAD-ADCS-001] ADCS ESC1 \u2014 Vulnerable Certificate Template Permits SAN Specification for Authentication (corp.example.local)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: Critical\nAsset: corp.example.local\nSummary: 1 published certificate template(s) in 'corp.example.local' allow low-privileged enrollment with Enrollee Supplies Subject (SAN) and authentication EKU without manager approval (CWE-295/ESC1).\nRemediation: Disable CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT, require CA Manager Approval, or restrict enrollment ACLs to dedicated Tier-0 groups.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "Highest"
+        },
+        "labels": [
+          "tirtcp",
+          "critical",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRAD-ADCS-002] ADCS ESC2/ESC3 \u2014 Overly Permissive Any-Purpose or Enrollment-Agent Template (corp.example.local)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: corp.example.local\nSummary: 1 published template(s) grant low-privileged users Any-Purpose or Certificate Request Agent EKUs without approval (ESC2/ESC3).\nRemediation: Restrict enrollment on Any-Purpose and Enrollment-Agent templates to authorized administrators and require issuance signatures.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRAD-ADCS-006] ADCS ESC9/ESC10 \u2014 Weak Certificate Mapping or Missing Security Extension (corp.example.local)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: corp.example.local\nSummary: 1 template/DC mapping configuration(s) lack strong SID certificate binding (ESC9/ESC10, CWE-290).\nRemediation: Remove CT_FLAG_NO_SECURITY_EXTENSION from templates and enforce StrongCertificateBindingEnforcement=2 on all Domain Controllers.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRAD-ADCS-007] ADCS ESC11 \u2014 CA RPC Enrollment (ICPR) Allows Unencrypted NTLM Relay (corp.example.local)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: corp.example.local\nSummary: 1 Enterprise CA(s) do not enforce IF_ENFORCEENCRYPTICERTREQUEST on ICPR RPC interfaces (ESC11, CWE-319).\nRemediation: Enable IF_ENFORCEENCRYPTICERTREQUEST via 'certutil -setreg CA\\InterfaceFlags +IF_ENFORCEENCRYPTICERTREQUEST' and restart CertSvc.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRAD-ENTRA-001] Hybrid Seamless SSO (AZUREADSSOACC) Stale Key or Weak MFA Posture (corp.onmicrosoft.com)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: corp.onmicrosoft.com\nSummary: Seamless SSO on 'corp.onmicrosoft.com' has AZUREADSSOACC Kerberos key age of 145 day(s) or Password Hash Sync without mandatory MFA, raising Silver Ticket / credential replay risk (CWE-324).\nRemediation: Rotate the AZUREADSSOACC computer account Kerberos decryption key every 30 days and enforce MFA via Conditional Access.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRAD-ENTRA-003] Entra ID Conditional Access Allows Legacy Auth or Lacks Privileged MFA (corp.onmicrosoft.com)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: corp.onmicrosoft.com\nSummary: Tenant 'corp.onmicrosoft.com' permits legacy authentication (True) or lacks enforced phishing-resistant MFA for privileged roles (False) (CWE-306/CWE-287).\nRemediation: Block legacy authentication protocols via Conditional Access and enforce phishing-resistant MFA for all Entra ID and hybrid administrative roles.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRAD-LIFE-001] Active Accounts Belonging to Terminated or Offboarded Identities (corp.example.local)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: corp.example.local\nSummary: 1 enabled account(s) in 'corp.example.local' remain active despite terminated/offboarded HR status (CWE-284).\nRemediation: Automate immediate account disablement and token revocation upon HR termination/offboarding events.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRAD-LIFE-003] Orphaned AdminCount=1 Accounts or Unmanaged Non-gMSA Service Accounts (corp.example.local)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: corp.example.local\nSummary: Detected 1 orphaned adminCount=1 account(s) retaining AdminSDHolder ACLs and 0 unmanaged/stale non-gMSA service account(s) in 'corp.example.local' (CWE-269).\nRemediation: Reset ACL inheritance and clear adminCount on former privileged accounts; migrate service accounts to gMSAs with assigned owners.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRNET-WIN-001] Weak Windows Credential Protection (LSASS PPL / Credential Guard / WDigest) (WS040.corp.example.local)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: WS040.corp.example.local\nSummary: Host 'WS040.corp.example.local' exposes memory credential extraction risks: LSASS RunAsPPL disabled; Credential Guard disabled (CWE-522).\nRemediation: Enable LSA Protection (RunAsPPL=1), Credential Guard, disable WDigest UseLogonCredential, and set CachedLogonsCount <= 2.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRNET-WIN-003] Missing LAPS or Application Allowlisting (AppLocker / WDAC) (WS040.corp.example.local)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: WS040.corp.example.local\nSummary: Host 'WS040.corp.example.local' has local lateral-movement / execution gaps: Windows LAPS not enabled (CWE-284).\nRemediation: Deploy Windows LAPS to randomize local Administrator credentials and enforce WDAC or AppLocker allowlists.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRNET-SEG-001] Missing Tier-0 / Domain Controller Network Segmentation Boundary (network-segmentation)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: Critical\nAsset: network-segmentation\nSummary: 1 untrusted/workstation zone(s) have direct reachability to Tier-0/DC administrative ports (CWE-284).\nRemediation: Isolate Domain Controllers and Tier-0 servers into a restricted management VLAN allowing administrative ports strictly from Privileged Access Workstations (PAWs).",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "Highest"
+        },
+        "labels": [
+          "tirtcp",
+          "critical",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRNET-SEG-002] Unrestricted East-West Lateral Movement Surface Between Endpoints (east-west-lateral-mesh)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: east-west-lateral-mesh\nSummary: Detected 1 endpoint(s) with peer-to-peer lateral movement ports (SMB/RDP/WinRM/RPC) exposed without micro-segmentation (CWE-284).\nRemediation: Block peer-to-peer SMB (445), RDP (3389), WMI/RPC (135), and WinRM (5985) between workstations using Windows Firewall and VLAN/PVLAN ACLs.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRNET-DNS-003] Broadcast Name-Resolution Poisoning Exposure (LLMNR/NBT-NS/mDNS) or DnsAdmins Risk (DC01.corp.example.local)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: DC01.corp.example.local\nSummary: Environment 'DC01.corp.example.local' has legacy broadcast resolution enabled (LLMNR, NBT-NS) or non-Tier-0 DnsAdmins membership (CWE-290).\nRemediation: Disable LLMNR, NBT-NS, and mDNS via GPO/DHCP, block WPAD abuse, and treat DnsAdmins as a Tier-0 group.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRNET-RMGMT-001] Insecure WinRM Delegation, TrustedHosts Wildcard, or Missing CBT (APP01.corp.example.local)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: APP01.corp.example.local\nSummary: WinRM on 'APP01.corp.example.local' exposes credential theft / relay risks: Wildcard TrustedHosts ('*'); Channel Binding (CBT) not hardened (CWE-287).\nRemediation: Disable CredSSP/Digest on WinRM, clear wildcard TrustedHosts, enforce HTTPS with Kerberos, and require Strict CBT.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRNET-RMGMT-002] Unconstrained PowerShell Remoting (No JEA) or Unhardened WMI/DCOM (APP01.corp.example.local)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: High\nAsset: APP01.corp.example.local\nSummary: Remote management on 'APP01.corp.example.local' lacks containment: DCOM RPC_C_AUTHN_LEVEL_PKT_INTEGRITY (KB5004442) not enforced (CWE-269).\nRemediation: Enforce Just Enough Administration (JEA) constrained PowerShell endpoints and RequireIntegrityActivationAuthenticationLevel=1 for DCOM.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "High"
+        },
+        "labels": [
+          "tirtcp",
+          "high",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRNET-DB-001] MSSQL Database Weak Authentication, OS Execution, or Cleartext Transport (mssql://APP01.corp.example.local:1433)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: Critical\nAsset: mssql://APP01.corp.example.local:1433\nSummary: Database 'mssql://APP01.corp.example.local:1433' exhibits critical security gaps: TLS transport encryption not enforced; Dangerous OS execution feature enabled (xp_cmdshell / CLR) (CWE-287/CWE-319).\nRemediation: Enforce TLS 1.2+, disable xp_cmdshell/CLR and trust authentication, remove default credentials, and restrict remote superuser logins.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "Highest"
+        },
+        "labels": [
+          "tirtcp",
+          "critical",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    },
+    {
+      "provider": "jira",
+      "fields": {
+        "project": {
+          "key": "SEC"
+        },
+        "summary": "[TIRNET-DB-002] Unauthenticated or Unencrypted REDIS Cache/Broker Service (redis://CACHE01.corp.example.local:6379)",
+        "description": "Client: CLIENT-ACME\nEngagement: ENG-SAMPLE-INFRA01\nSeverity: Critical\nAsset: redis://CACHE01.corp.example.local:6379\nSummary: Broker/cache 'redis://CACHE01.corp.example.local:6379' allows unauthenticated or cleartext access: Unauthenticated or default-credential access permitted; Transport encryption (TLS) or SASL disabled (CWE-306).\nRemediation: Require strong authentication/ACLs and TLS on REDIS, disable guest remote logins, and bind to isolated backend subnets.",
+        "issuetype": {
+          "name": "Security Finding"
+        },
+        "priority": {
+          "name": "Highest"
+        },
+        "labels": [
+          "tirtcp",
+          "critical",
+          "CLIENT-ACME",
+          "ENG-SAMPLE-INFRA01"
+        ]
+      }
+    }
+  ]
+}

@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from analyzer import __version__
 from analyzer.core.finding_validator import validate_findings
 from analyzer.core.risk_scoring import score_findings_advanced
 from analyzer.core.schema import Confidence, Finding, FindingStatus, Severity
@@ -134,7 +135,7 @@ def export_platform_sbom(
         "version": 1,
         "metadata": {
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "component": {"type": "application", "name": "TIRtcp", "version": "4.5.0"},
+            "component": {"type": "application", "name": "TIRtcp", "version": __version__},
         },
         "components": components,
     }

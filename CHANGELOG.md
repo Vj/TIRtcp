@@ -1,5 +1,14 @@
 # Changelog - TIRtcp Platform
 
+## [1.0.0] - 2026-12-05
+### Production Consolidation & Official Release Candidate (`v1.0.0-rc1` / `prod-v1.0.0`, Engine Lineage `4.5.0`)
+- **Authoritative Version Unification**: Created `analyzer/__init__.py` (`__version__ = "1.0.0"`, `ENGINE_LINEAGE = "4.5.0"`), unified across `pyproject.toml`, `schema.py`, `siem_exporter.py`, `tir_web_ui.py`, `product_security.py`, and `sbom_exporter.py`.
+- **Orchestrator & Schema Consolidation (`analyzer/tirtcp.py`, `analyzer/core/schema.py`)**: Fixed dead recursive `phase1_stages` block via `_build_extended_phase1_stages()` with `--stage-timeout` and restored all 10 extended Phase 1 module imports; deduplicated `timestamp_utc`, `to_dict`, and `ROOT_CAUSE_PATTERNS` in `schema.py`; consolidated `wire_dissectors.py` into `analyzer/modules/network_protocol/wire_dissectors.py` with compatibility shim.
+- **SQLite Concurrency & Seal Reliability**: Enabled `PRAGMA journal_mode=WAL`, `PRAGMA synchronous=NORMAL`, and `PRAGMA busy_timeout=5000` in `tir_database.py`; added pre-seal WAL checkpoint (`PRAGMA wal_checkpoint(TRUNCATE)`) and transient `-wal`/`-shm` exclusion in `workspace_seal.py`.
+- **Dependency, Spec & Repository Cleanup**: Fixed `requirements.txt` PEP 508 compliance and added `pefile>=2023.2.7` in `pyproject.toml`; updated `scripts/build_release.ps1` to invoke `tirtcp.spec` and `tirtcp-collector.spec`; removed root scratch/personal files and archived historical `verify_v360..v450` scripts into `scripts/archive/`.
+- **Zero Blind Exception Handlers (`scripts/code_hygiene_check.py`)**: Replaced all `24` blind `except Exception: pass` blocks across `analyzer/` with structured debug telemetry logging and tightened `code_hygiene_check.py` to fail on any blind handler.
+- **Release Documentation & Training Suite**: Added `docs/ARCHITECTURE_V1.md`, `docs/MASTER_FEATURE_MATRIX_V1.md`, `docs/CONSOLIDATION_RECORD_V1.md`, `docs/RELEASE_ROLLBACK_V1.md`, `docs/THIRD_PARTY_SBOM.cdx.json`, `scripts/verify_release_acceptance.ps1`, and the complete `TIRtcp_Documentation/` operational manual suite.
+
 ## [4.5.0] - 2026-12-05
 ### Added - Product Security, Reliability & Hardened Existing Capabilities (M43-M50)
 - **M43 SQLite Backup & Restoration** (`analyzer/core/tir_database.py`): Online SQLite `backup_database()` and integrity/SHA-256/HMAC-verified `restore_database()` via `--backup-db` and `--restore-db`.

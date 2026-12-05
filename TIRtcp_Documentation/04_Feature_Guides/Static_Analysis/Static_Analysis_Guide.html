@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIRtcp v1.0.0 — Static Analysis Operational Guide</title>
+<style>
+:root { --navy:#0f2942; --teal:#0284c7; --bg:#f8fafc; --card:#ffffff; --border:#e2e8f0; --text:#1e293b; --muted:#475569; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); line-height: 1.58; }
+.layout { display: grid; grid-template-columns: 290px 1fr; min-height: 100vh; }
+aside.sidebar { background: var(--navy); color: #e2e8f0; padding: 20px 16px; position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid #1e3a5f; }
+aside h2 { margin: 0 0 4px 0; font-size: 18px; color: #38bdf8; }
+.ver-pill { display:inline-block; background:#0284c7; color:#fff; font-size:11px; padding:2px 8px; border-radius:999px; margin-bottom:14px; font-weight:600; }
+.search-box { width:100%; padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#0b1c2e; color:#fff; margin-bottom:14px; font-size:13px; }
+nav.toc a { display:block; color:#cbd5e1; text-decoration:none; padding:5px 8px; border-radius:5px; font-size:13px; margin-bottom:2px; }
+nav.toc a:hover { background:#1e3a5f; color:#fff; }
+.ext-links { margin-top: 18px; padding-top: 12px; border-top: 1px solid #1e3a5f; font-size: 12px; }
+.ext-links a { color: #7dd3fc; display:block; margin: 4px 0; text-decoration: none; }
+main { padding: 30px 42px; max-width: 1100px; }
+section.chapter { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 26px 30px; margin-bottom: 24px; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
+h1 { color: var(--navy); border-bottom: 3px solid var(--teal); padding-bottom: 8px; margin-top: 0; font-size: 24px; }
+h2 { color: var(--navy); margin-top: 24px; border-bottom: 1px solid var(--border); padding-bottom: 5px; font-size: 19px; }
+h3 { color: #0369a1; margin-top: 18px; font-size: 16px; }
+h4 { color: #334155; margin-top: 14px; font-size: 14.5px; }
+.tbl-wrap { overflow-x: auto; margin: 12px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #0f2942; color: #fff; text-align: left; padding: 8px 10px; }
+td { padding: 7px 10px; border: 1px solid var(--border); vertical-align: top; }
+tr:nth-child(even) td { background: #f8fafc; }
+.code-wrap { margin: 12px 0; border-radius: 8px; overflow: hidden; border: 1px solid #1e293b; background: #0f172a; }
+.code-bar { display:flex; justify-content:space-between; align-items:center; background:#1e293b; color:#94a3b8; font-size:11px; padding:4px 12px; font-family: Consolas, monospace; }
+.copy-btn { background:#0284c7; color:#fff; border:none; border-radius:4px; padding:2px 9px; font-size:11px; cursor:pointer; }
+.copy-btn:hover { background:#0369a1; }
+pre { margin:0; padding:12px 14px; color:#e2e8f0; font-family: 'Cascadia Code', Consolas, monospace; font-size: 12.2px; overflow-x:auto; white-space: pre-wrap; word-break: break-word; }
+code { background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 90%; border: 1px solid #e2e8f0; }
+pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+.callout { background: #eff6ff; border-left: 4px solid var(--teal); padding: 11px 14px; border-radius: 4px; margin: 12px 0; font-size: 13.5px; }
+figure.shot { margin: 14px 0; padding: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; text-align: center; page-break-inside: avoid; }
+figure.shot img { max-width: 100%; height: auto; border-radius: 4px; border: 1px solid #cbd5e1; }
+figure.shot figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); font-style: italic; }
+details.faq { border: 1px solid var(--border); border-radius: 7px; padding: 10px 14px; margin: 10px 0; background: #f8fafc; }
+details.faq summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+.b-pass { background:#dcfce7; color:#166534; } .b-fail { background:#fee2e2; color:#991b1b; }
+.b-warn { background:#fef3c7; color:#92400e; } .b-info { background:#dbeafe; color:#1e40af; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } aside.sidebar { position: static; height: auto; } }
+@media print { aside.sidebar, .copy-btn { display: none !important; } .layout { display: block; } main { padding: 0; max-width: 100%; } section.chapter { border: none; box-shadow: none; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>TIRtcp Docs</h2>
+    <div class="ver-pill">Version 1.0.0 (Engine 4.5.0)</div>
+    <input class="search-box" type="search" placeholder="Search commands, errors, modules..." oninput="filterDocs(this.value)">
+    <nav class="toc"><a href="#overview">1. Overview</a><a href="#execution">2. Exact Command</a><a href="#visuals">3. Verified Figures</a></nav>
+    <div class="ext-links"><strong>Related Guides</strong><a href="../../01_User_Manual/TIRtcp_User_Manual.html">Main User Manual</a><a href="../../05_Command_Reference/Command_Reference.html">Command Reference</a></div>
+  </aside>
+  <main>
+    <section class="chapter">
+      <h1>TIRtcp v1.0.0 — Static Analysis Operational Guide</h1>
+      <p><strong>PE Hardening, Authenticode, .NET, Electron ASAR, Qt .rcc, APK, Secrets &amp; Offline SCA (TC-02–TC-07)</strong> &bull; Offline-First Operational Documentation &bull; Revision 1.0.0</p>
+    </section>
+    
+<section class="chapter" id="overview">
+  <h2>1. Feature Overview & Operational Scope</h2>
+  <p>Evaluates Windows PE mitigations (ASLR/DEP/CFG/CET/SafeSEH), offline PKCS#7 signatures, bundled DLL CVEs via config\offline_vulns.json, Electron webPreferences, secrets &amp; PII redaction.</p>
+  <div class="tbl-wrap"><table><thead><tr><th>Operational Attribute</th><th>Specification</th></tr></thead><tbody>
+    <tr><td><strong>When Analysts Should Use It</strong></td><td>During authorized pre-deployment, periodic assessment, or remediation retest phases targeting this security domain.</td></tr>
+    <tr><td><strong>Prerequisites & Dependencies</strong></td><td>Consolidated <code>tirtcp.exe</code> (or Python 3.10+ <code>.venv</code>) and sanitized inputs / scope allowlists matching this domain.</td></tr>
+    <tr><td><strong>Pass / Fail / Warning / Error Badges</strong></td><td><span class="badge b-pass">Verified Pass</span> Compliant &bull; <span class="badge b-fail">Fail</span> Actionable Weakness &bull; <span class="badge b-warn">Manual / Tooling Gap</span> Needs Review/Tool &bull; <span class="badge b-info">Observation</span> Telemetry / Info</td></tr>
+  </tbody></table></div>
+</section>
+<section class="chapter" id="execution">
+  <h2>2. Step-by-Step Execution & Exact Command</h2>
+  <ol>
+    <li>Open Windows PowerShell and set <code>$env:PYTHONIOENCODING = "utf-8"</code>.</li>
+    <li>Confirm all input file paths exist using <code>Test-Path</code>.</li>
+    <li>Run the tested command below:</li>
+  </ol>
+  <div class="code-wrap"><div class="code-bar"><span>powershell</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code>$env:PYTHONIOENCODING = "utf-8"
+.\dist\TIRtcp_win64\tirtcp.exe --target .\TIRtcp_Documentation\07_Sample_Assessments\Sample_Inputs\unsigned_client_stub.exe --compliance bfsi --no-active-probe --sbom --pdf --output .\reports\static01</code></pre></div>
+  <div class="callout"><strong>Expected Result & Output Interpretation:</strong> Fail=2 | Verified Pass=4 (Overall Risk Score: 17/100 Low Risk); generates tirtcp_unsigned_client_stub.html/.pdf/.json/.sarif and _sbom.cdx.json.</div>
+</section>
+<section class="chapter" id="visuals">
+  <h2>3. Verified Screenshots & Troubleshooting Links</h2>
+  <figure class="shot"><img src="../../09_Screenshots/Fig_02_ThickClient_Audit_Execution.png" alt="Static Analysis Operational Guide Fig A"><figcaption>Primary execution / output view (Fig_02_ThickClient_Audit_Execution.png)</figcaption></figure>
+  <figure class="shot"><img src="../../09_Screenshots/Fig_03_ThickClient_HTML_Report.png" alt="Static Analysis Operational Guide Fig B"><figcaption>Corroborating report / validation view (Fig_03_ThickClient_HTML_Report.png)</figcaption></figure>
+  <p>For common errors (missing target paths, seal folder mismatches, policy gate Exit Code 2, or port conflicts), open <a href="../../06_Troubleshooting/Troubleshooting_Guide.html">Troubleshooting Guide</a> or <a href="../../05_Command_Reference/Command_Reference.html">Full Command Reference</a>.</p>
+</section>
+  </main>
+</div>
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-wrap').querySelector('pre code');
+  if (!pre) return;
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    const old = btn.innerText; btn.innerText = 'Copied!';
+    setTimeout(() => btn.innerText = old, 1400);
+  }).catch(() => {});
+}
+function filterDocs(q) {
+  q = (q || '').trim().toLowerCase();
+  document.querySelectorAll('section.chapter, details.faq').forEach(el => {
+    el.style.display = (!q || el.innerText.toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

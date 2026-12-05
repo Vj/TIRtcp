@@ -1,0 +1,9 @@
+$ c:\Users\ADMIN\Documents\TIRtcp\dist\TIRtcp_win64\tirtcp.exe --verify-seal c:\Users\ADMIN\Documents\TIRtcp\TIRtcp_Documentation\07_Sample_Assessments\Sample_Outputs\infra_run
+
+{
+  "error": "SEAL_MANIFEST.json not found in c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Outputs\\infra_run"
+}
+
+WARNING: WinPcap is now deprecated (not maintained). Please use Npcap instead
+
+[ExitCode: 2]

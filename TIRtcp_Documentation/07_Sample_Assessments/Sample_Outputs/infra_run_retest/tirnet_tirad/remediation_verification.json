@@ -1,0 +1,410 @@
+{
+  "verified_utc": "2026-12-05T05:25:05.706143+00:00",
+  "previous_report": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Outputs\\infra_run\\tirnet_tirad\\tirnet_tirad_report.json",
+  "previous_fail_count": 22,
+  "current_fail_count": 19,
+  "verified_closed_count": 0,
+  "unverified_absence_count": 3,
+  "still_open_count": 15,
+  "partially_remediated_count": 4,
+  "reopened_count": 0,
+  "new_fail_count": 0,
+  "resolved_count": 3,
+  "persistent_count": 15,
+  "new_count": 0,
+  "resolved_findings": [
+    "TIRAD-ENTRA-001::corp.onmicrosoft.com",
+    "TIRAD-ENTRA-003::corp.onmicrosoft.com",
+    "TIRNET-SEG-001::network-segmentation"
+  ],
+  "persistent_findings": [
+    "TIRAD-ADCS-001::corp.example.local",
+    "TIRAD-ADCS-002::corp.example.local",
+    "TIRAD-ADCS-006::corp.example.local",
+    "TIRAD-ADCS-007::corp.example.local",
+    "TIRAD-ADCS-010::corp.example.local",
+    "TIRAD-LIFE-001::corp.example.local",
+    "TIRAD-LIFE-002::corp.example.local",
+    "TIRAD-LIFE-003::corp.example.local",
+    "TIRNET-DB-003::mssql://APP01.corp.example.local:1433",
+    "TIRNET-DNS-001::DC01.corp.example.local",
+    "TIRNET-DNS-003::DC01.corp.example.local",
+    "TIRNET-DNS-004::DC01.corp.example.local",
+    "TIRNET-RMGMT-001::APP01.corp.example.local",
+    "TIRNET-RMGMT-002::APP01.corp.example.local",
+    "TIRNET-SEG-002::east-west-lateral-mesh"
+  ],
+  "new_findings": [],
+  "residual_risk": {
+    "baseline_risk_points": 158.0,
+    "residual_risk_points": 179.57,
+    "risk_reduction_pct": -13.7
+  },
+  "verified_closed": [],
+  "unverified_absence": [
+    {
+      "key": "TIRAD-ENTRA-001::corp.onmicrosoft.com",
+      "check_id": "TIRAD-ENTRA-001",
+      "affected_asset": "corp.onmicrosoft.com",
+      "closure_status": "UNVERIFIED_ABSENCE",
+      "reason": "Prior failing check was not present in reassessment output; cannot verify closure."
+    },
+    {
+      "key": "TIRAD-ENTRA-003::corp.onmicrosoft.com",
+      "check_id": "TIRAD-ENTRA-003",
+      "affected_asset": "corp.onmicrosoft.com",
+      "closure_status": "UNVERIFIED_ABSENCE",
+      "reason": "Prior failing check was not present in reassessment output; cannot verify closure."
+    },
+    {
+      "key": "TIRNET-SEG-001::network-segmentation",
+      "check_id": "TIRNET-SEG-001",
+      "affected_asset": "network-segmentation",
+      "closure_status": "UNVERIFIED_ABSENCE",
+      "reason": "Prior failing check was not present in reassessment output; cannot verify closure."
+    }
+  ],
+  "still_open": [
+    {
+      "key": "TIRAD-ADCS-001::corp.example.local",
+      "check_id": "TIRAD-ADCS-001",
+      "affected_asset": "corp.example.local",
+      "before_risk": 9.5,
+      "after_risk": 10.0
+    },
+    {
+      "key": "TIRAD-ADCS-002::corp.example.local",
+      "check_id": "TIRAD-ADCS-002",
+      "affected_asset": "corp.example.local",
+      "before_risk": 7.5,
+      "after_risk": 10.0
+    },
+    {
+      "key": "TIRAD-ADCS-006::corp.example.local",
+      "check_id": "TIRAD-ADCS-006",
+      "affected_asset": "corp.example.local",
+      "before_risk": 7.5,
+      "after_risk": 10.0
+    },
+    {
+      "key": "TIRAD-ADCS-007::corp.example.local",
+      "check_id": "TIRAD-ADCS-007",
+      "affected_asset": "corp.example.local",
+      "before_risk": 7.5,
+      "after_risk": 10.0
+    },
+    {
+      "key": "TIRAD-ADCS-010::corp.example.local",
+      "check_id": "TIRAD-ADCS-010",
+      "affected_asset": "corp.example.local",
+      "before_risk": 5.0,
+      "after_risk": 10.0
+    },
+    {
+      "key": "TIRAD-LIFE-001::corp.example.local",
+      "check_id": "TIRAD-LIFE-001",
+      "affected_asset": "corp.example.local",
+      "before_risk": 7.5,
+      "after_risk": 10.0
+    },
+    {
+      "key": "TIRAD-LIFE-002::corp.example.local",
+      "check_id": "TIRAD-LIFE-002",
+      "affected_asset": "corp.example.local",
+      "before_risk": 5.0,
+      "after_risk": 10.0
+    },
+    {
+      "key": "TIRAD-LIFE-003::corp.example.local",
+      "check_id": "TIRAD-LIFE-003",
+      "affected_asset": "corp.example.local",
+      "before_risk": 7.5,
+      "after_risk": 10.0
+    },
+    {
+      "key": "TIRNET-DB-003::mssql://APP01.corp.example.local:1433",
+      "check_id": "TIRNET-DB-003",
+      "affected_asset": "mssql://APP01.corp.example.local:1433",
+      "before_risk": 5.0,
+      "after_risk": 5.22
+    },
+    {
+      "key": "TIRNET-DNS-001::DC01.corp.example.local",
+      "check_id": "TIRNET-DNS-001",
+      "affected_asset": "DC01.corp.example.local",
+      "before_risk": 5.0,
+      "after_risk": 8.32
+    },
+    {
+      "key": "TIRNET-DNS-003::DC01.corp.example.local",
+      "check_id": "TIRNET-DNS-003",
+      "affected_asset": "DC01.corp.example.local",
+      "before_risk": 7.5,
+      "after_risk": 10.0
+    },
+    {
+      "key": "TIRNET-DNS-004::DC01.corp.example.local",
+      "check_id": "TIRNET-DNS-004",
+      "affected_asset": "DC01.corp.example.local",
+      "before_risk": 2.5,
+      "after_risk": 6.07
+    },
+    {
+      "key": "TIRNET-RMGMT-001::APP01.corp.example.local",
+      "check_id": "TIRNET-RMGMT-001",
+      "affected_asset": "APP01.corp.example.local",
+      "before_risk": 7.5,
+      "after_risk": 10.0
+    },
+    {
+      "key": "TIRNET-RMGMT-002::APP01.corp.example.local",
+      "check_id": "TIRNET-RMGMT-002",
+      "affected_asset": "APP01.corp.example.local",
+      "before_risk": 7.5,
+      "after_risk": 10.0
+    },
+    {
+      "key": "TIRNET-SEG-002::east-west-lateral-mesh",
+      "check_id": "TIRNET-SEG-002",
+      "affected_asset": "east-west-lateral-mesh",
+      "before_risk": 7.5,
+      "after_risk": 7.6
+    }
+  ],
+  "partially_remediated": [
+    {
+      "key": "TIRNET-DB-001::mssql://APP01.corp.example.local:1433",
+      "check_id": "TIRNET-DB-001",
+      "affected_asset": "mssql://APP01.corp.example.local:1433",
+      "reason": "Still Fail, risk reduced from 9.5 to 8.55.",
+      "before_risk": 9.5,
+      "after_risk": 8.55
+    },
+    {
+      "key": "TIRNET-DB-002::redis://CACHE01.corp.example.local:6379",
+      "check_id": "TIRNET-DB-002",
+      "affected_asset": "redis://CACHE01.corp.example.local:6379",
+      "reason": "Still Fail, risk reduced from 9.5 to 7.12.",
+      "before_risk": 9.5,
+      "after_risk": 7.12
+    },
+    {
+      "key": "TIRNET-WIN-001::WS040.corp.example.local",
+      "check_id": "TIRNET-WIN-001",
+      "affected_asset": "WS040.corp.example.local",
+      "reason": "Still Fail, risk reduced from 7.5 to 7.41.",
+      "before_risk": 7.5,
+      "after_risk": 7.41
+    },
+    {
+      "key": "TIRNET-WIN-003::WS040.corp.example.local",
+      "check_id": "TIRNET-WIN-003",
+      "affected_asset": "WS040.corp.example.local",
+      "reason": "Still Fail, risk reduced from 7.5 to 7.03.",
+      "before_risk": 7.5,
+      "after_risk": 7.03
+    }
+  ],
+  "reopened": [],
+  "new_failures": [],
+  "tracking_records": [
+    {
+      "key": "TIRAD-ADCS-001::corp.example.local",
+      "check_id": "TIRAD-ADCS-001",
+      "affected_asset": "corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 9.5,
+      "after_risk": 10.0,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRAD-ADCS-002::corp.example.local",
+      "check_id": "TIRAD-ADCS-002",
+      "affected_asset": "corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 7.5,
+      "after_risk": 10.0,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRAD-ADCS-006::corp.example.local",
+      "check_id": "TIRAD-ADCS-006",
+      "affected_asset": "corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 7.5,
+      "after_risk": 10.0,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRAD-ADCS-007::corp.example.local",
+      "check_id": "TIRAD-ADCS-007",
+      "affected_asset": "corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 7.5,
+      "after_risk": 10.0,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRAD-ADCS-010::corp.example.local",
+      "check_id": "TIRAD-ADCS-010",
+      "affected_asset": "corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 5.0,
+      "after_risk": 10.0,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRAD-ENTRA-001::corp.onmicrosoft.com",
+      "check_id": "TIRAD-ENTRA-001",
+      "affected_asset": "corp.onmicrosoft.com",
+      "remediation_status": "UNVERIFIED_ABSENCE",
+      "before_risk": 7.5,
+      "after_risk": 3.75,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRAD-ENTRA-003::corp.onmicrosoft.com",
+      "check_id": "TIRAD-ENTRA-003",
+      "affected_asset": "corp.onmicrosoft.com",
+      "remediation_status": "UNVERIFIED_ABSENCE",
+      "before_risk": 7.5,
+      "after_risk": 3.75,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRAD-LIFE-001::corp.example.local",
+      "check_id": "TIRAD-LIFE-001",
+      "affected_asset": "corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 7.5,
+      "after_risk": 10.0,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRAD-LIFE-002::corp.example.local",
+      "check_id": "TIRAD-LIFE-002",
+      "affected_asset": "corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 5.0,
+      "after_risk": 10.0,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRAD-LIFE-003::corp.example.local",
+      "check_id": "TIRAD-LIFE-003",
+      "affected_asset": "corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 7.5,
+      "after_risk": 10.0,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRNET-DB-001::mssql://APP01.corp.example.local:1433",
+      "check_id": "TIRNET-DB-001",
+      "affected_asset": "mssql://APP01.corp.example.local:1433",
+      "remediation_status": "PARTIALLY_REMEDIATED",
+      "before_risk": 9.5,
+      "after_risk": 8.55,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRNET-DB-002::redis://CACHE01.corp.example.local:6379",
+      "check_id": "TIRNET-DB-002",
+      "affected_asset": "redis://CACHE01.corp.example.local:6379",
+      "remediation_status": "PARTIALLY_REMEDIATED",
+      "before_risk": 9.5,
+      "after_risk": 7.12,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRNET-DB-003::mssql://APP01.corp.example.local:1433",
+      "check_id": "TIRNET-DB-003",
+      "affected_asset": "mssql://APP01.corp.example.local:1433",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 5.0,
+      "after_risk": 5.22,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRNET-DNS-001::DC01.corp.example.local",
+      "check_id": "TIRNET-DNS-001",
+      "affected_asset": "DC01.corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 5.0,
+      "after_risk": 8.32,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRNET-DNS-003::DC01.corp.example.local",
+      "check_id": "TIRNET-DNS-003",
+      "affected_asset": "DC01.corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 7.5,
+      "after_risk": 10.0,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRNET-DNS-004::DC01.corp.example.local",
+      "check_id": "TIRNET-DNS-004",
+      "affected_asset": "DC01.corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 2.5,
+      "after_risk": 6.07,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRNET-RMGMT-001::APP01.corp.example.local",
+      "check_id": "TIRNET-RMGMT-001",
+      "affected_asset": "APP01.corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 7.5,
+      "after_risk": 10.0,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRNET-RMGMT-002::APP01.corp.example.local",
+      "check_id": "TIRNET-RMGMT-002",
+      "affected_asset": "APP01.corp.example.local",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 7.5,
+      "after_risk": 10.0,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRNET-SEG-001::network-segmentation",
+      "check_id": "TIRNET-SEG-001",
+      "affected_asset": "network-segmentation",
+      "remediation_status": "UNVERIFIED_ABSENCE",
+      "before_risk": 9.5,
+      "after_risk": 4.75,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRNET-SEG-002::east-west-lateral-mesh",
+      "check_id": "TIRNET-SEG-002",
+      "affected_asset": "east-west-lateral-mesh",
+      "remediation_status": "STILL_OPEN",
+      "before_risk": 7.5,
+      "after_risk": 7.6,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRNET-WIN-001::WS040.corp.example.local",
+      "check_id": "TIRNET-WIN-001",
+      "affected_asset": "WS040.corp.example.local",
+      "remediation_status": "PARTIALLY_REMEDIATED",
+      "before_risk": 7.5,
+      "after_risk": 7.41,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    },
+    {
+      "key": "TIRNET-WIN-003::WS040.corp.example.local",
+      "check_id": "TIRNET-WIN-003",
+      "affected_asset": "WS040.corp.example.local",
+      "remediation_status": "PARTIALLY_REMEDIATED",
+      "before_risk": 7.5,
+      "after_risk": 7.03,
+      "verified_utc": "2026-12-05T05:25:05.706143+00:00"
+    }
+  ]
+}

@@ -38,7 +38,13 @@ def check_tree(root: Path) -> int:
             print("  -", s)
         return 1
 
-    print(f"[PASS] AST syntax clean across {root} (blind except-pass count: {len(blind_handlers)}).")
+    if blind_handlers:
+        print(f"[FAIL] Blind except-pass blocks detected ({len(blind_handlers)}):")
+        for b in blind_handlers:
+            print("  -", b)
+        return 1
+
+    print(f"[PASS] AST syntax clean across {root} (blind except-pass count: 0).")
     return 0
 
 

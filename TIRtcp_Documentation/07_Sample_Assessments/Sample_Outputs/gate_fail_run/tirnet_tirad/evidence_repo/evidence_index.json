@@ -1,0 +1,443 @@
+{
+  "schema_version": "1.0",
+  "created_utc": "2026-12-05T05:26:02.804903+00:00",
+  "evidence_items": {
+    "EV-83f289a98d2c": {
+      "evidence_id": "EV-83f289a98d2c",
+      "sha256": "83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f",
+      "media_type": "application/octet-stream",
+      "size_bytes": 1809,
+      "collected_utc": "2026-12-05T05:23:56.772297+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRNET",
+        "collector": "external_artifact",
+        "operator": "tirtcp",
+        "source_file": "c:\\Users\\ADMIN\\Documents\\TIRtcp\\TIRtcp_Documentation\\07_Sample_Assessments\\Sample_Inputs\\sample_net_snapshot.json",
+        "filename": "sample_net_snapshot.json"
+      },
+      "storage_relpath": "objects/83/83f289a98d2cc686bef0c5e1dd00d3799a57f2bdcc733295f415c72ddd72cc8f.bin",
+      "summary": "Source artifact: sample_net_snapshot.json"
+    },
+    "EV-f54b265ca9a7": {
+      "evidence_id": "EV-f54b265ca9a7",
+      "sha256": "f54b265ca9a79f9670a0f4ccfa6f98e288323c48fd2d28182833b2864f86f8e8",
+      "media_type": "application/json",
+      "size_bytes": 2945,
+      "collected_utc": "2026-12-05T05:25:52.576847+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet Internal Discovery",
+        "collector": "offline_inventory",
+        "source_asset": "internal-network",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/f5/f54b265ca9a79f9670a0f4ccfa6f98e288323c48fd2d28182833b2864f86f8e8.json",
+      "summary": "TIRNET-DISC-001 on internal-network"
+    },
+    "EV-9750ee7f9beb": {
+      "evidence_id": "EV-9750ee7f9beb",
+      "sha256": "9750ee7f9beb431c06ca85d29f8afabad3c9a235c830f3159fcf0c2b19df2784",
+      "media_type": "application/json",
+      "size_bytes": 1503,
+      "collected_utc": "2026-12-05T05:25:58.588831+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet SMB Security",
+        "collector": "tirtcp_module",
+        "source_asset": "DC01.corp.example.local (10.20.0.10:445)",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/97/9750ee7f9beb431c06ca85d29f8afabad3c9a235c830f3159fcf0c2b19df2784.json",
+      "summary": "TIRNET-SMB-000 on DC01.corp.example.local (10.20.0.10:445)"
+    },
+    "EV-ece0196945b2": {
+      "evidence_id": "EV-ece0196945b2",
+      "sha256": "ece0196945b201841f2a22eb5e9c57286eaf2541cf0b66585b33450d10872815",
+      "media_type": "application/json",
+      "size_bytes": 1505,
+      "collected_utc": "2026-12-05T05:25:58.588910+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet SMB Security",
+        "collector": "tirtcp_module",
+        "source_asset": "APP01.corp.example.local (10.20.0.25:445)",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/ec/ece0196945b201841f2a22eb5e9c57286eaf2541cf0b66585b33450d10872815.json",
+      "summary": "TIRNET-SMB-000 on APP01.corp.example.local (10.20.0.25:445)"
+    },
+    "EV-6588f292749a": {
+      "evidence_id": "EV-6588f292749a",
+      "sha256": "6588f292749a9e9230c0765b7eb0c4fff68afc133f3e97cc66d296f65c9d9742",
+      "media_type": "application/json",
+      "size_bytes": 1505,
+      "collected_utc": "2026-12-05T05:25:58.588993+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet SMB Security",
+        "collector": "tirtcp_module",
+        "source_asset": "WS040.corp.example.local (10.20.0.40:445)",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/65/6588f292749a9e9230c0765b7eb0c4fff68afc133f3e97cc66d296f65c9d9742.json",
+      "summary": "TIRNET-SMB-000 on WS040.corp.example.local (10.20.0.40:445)"
+    },
+    "EV-b9e75a8cf247": {
+      "evidence_id": "EV-b9e75a8cf247",
+      "sha256": "b9e75a8cf24731a9d0d43cbbc35303939e467df0e83e154b2f3b3e9b46bf8495",
+      "media_type": "application/json",
+      "size_bytes": 1395,
+      "collected_utc": "2026-12-05T05:26:02.740094+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet NTLM & Relay Posture",
+        "collector": "tirtcp_module",
+        "source_asset": "Internal Infrastructure",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/b9/b9e75a8cf24731a9d0d43cbbc35303939e467df0e83e154b2f3b3e9b46bf8495.json",
+      "summary": "TIRNET-NTLM-002 on Internal Infrastructure"
+    },
+    "EV-15fc70ce0a43": {
+      "evidence_id": "EV-15fc70ce0a43",
+      "sha256": "15fc70ce0a4397faa6593aecc91fc551bc1c65db12e3b038269533dec4abb55c",
+      "media_type": "application/json",
+      "size_bytes": 1651,
+      "collected_utc": "2026-12-05T05:26:02.740216+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet Windows Endpoint Baseline",
+        "collector": "tirtcp_module",
+        "source_asset": "WS040.corp.example.local",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/15/15fc70ce0a4397faa6593aecc91fc551bc1c65db12e3b038269533dec4abb55c.json",
+      "summary": "TIRNET-WIN-001 on WS040.corp.example.local"
+    },
+    "EV-c3a1c3dd8148": {
+      "evidence_id": "EV-c3a1c3dd8148",
+      "sha256": "c3a1c3dd81483e20294c106092b0e843310114acc037aa5ee6d85a96f50fa9ba",
+      "media_type": "application/json",
+      "size_bytes": 1624,
+      "collected_utc": "2026-12-05T05:26:02.740261+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet Windows Endpoint Baseline",
+        "collector": "tirtcp_module",
+        "source_asset": "WS040.corp.example.local",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/c3/c3a1c3dd81483e20294c106092b0e843310114acc037aa5ee6d85a96f50fa9ba.json",
+      "summary": "TIRNET-WIN-003 on WS040.corp.example.local"
+    },
+    "EV-edf290b8459a": {
+      "evidence_id": "EV-edf290b8459a",
+      "sha256": "edf290b8459a67b20793e49e27799c1fa8527170f4b0d092d7a1b8d01277cc65",
+      "media_type": "application/json",
+      "size_bytes": 1529,
+      "collected_utc": "2026-12-05T05:26:02.740438+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet Network Segmentation",
+        "collector": "tirtcp_module",
+        "source_asset": "east-west-lateral-mesh",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/ed/edf290b8459a67b20793e49e27799c1fa8527170f4b0d092d7a1b8d01277cc65.json",
+      "summary": "TIRNET-SEG-002 on east-west-lateral-mesh"
+    },
+    "EV-c01dacfadd05": {
+      "evidence_id": "EV-c01dacfadd05",
+      "sha256": "c01dacfadd051d05e35fb69a86708316d81b2ca2c5a11805cfd3b3069322c9a3",
+      "media_type": "application/json",
+      "size_bytes": 1513,
+      "collected_utc": "2026-12-05T05:26:02.740528+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet Advanced DNS Security",
+        "collector": "tirtcp_module",
+        "source_asset": "DC01.corp.example.local",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/c0/c01dacfadd051d05e35fb69a86708316d81b2ca2c5a11805cfd3b3069322c9a3.json",
+      "summary": "TIRNET-DNS-001 on DC01.corp.example.local"
+    },
+    "EV-daf44ed52f43": {
+      "evidence_id": "EV-daf44ed52f43",
+      "sha256": "daf44ed52f43a1918f50998459600243c8a1a2ed6ef2dbbd1d6990856c07b41f",
+      "media_type": "application/json",
+      "size_bytes": 1519,
+      "collected_utc": "2026-12-05T05:26:02.740582+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet Advanced DNS Security",
+        "collector": "tirtcp_module",
+        "source_asset": "DC01.corp.example.local",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/da/daf44ed52f43a1918f50998459600243c8a1a2ed6ef2dbbd1d6990856c07b41f.json",
+      "summary": "TIRNET-DNS-003 on DC01.corp.example.local"
+    },
+    "EV-aa279235bca7": {
+      "evidence_id": "EV-aa279235bca7",
+      "sha256": "aa279235bca738ddd2c53db8917d8e0359eb052a3440b12ea2afab06b894c2df",
+      "media_type": "application/json",
+      "size_bytes": 1475,
+      "collected_utc": "2026-12-05T05:26:02.740625+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet Advanced DNS Security",
+        "collector": "tirtcp_module",
+        "source_asset": "DC01.corp.example.local",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/aa/aa279235bca738ddd2c53db8917d8e0359eb052a3440b12ea2afab06b894c2df.json",
+      "summary": "TIRNET-DNS-004 on DC01.corp.example.local"
+    },
+    "EV-eced367060cd": {
+      "evidence_id": "EV-eced367060cd",
+      "sha256": "eced367060cdac14def8a5b653b81d3333b8e3afbf3f3c83f73e72a3e845a0c1",
+      "media_type": "application/json",
+      "size_bytes": 1533,
+      "collected_utc": "2026-12-05T05:26:02.740694+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet Remote Management Security",
+        "collector": "tirtcp_module",
+        "source_asset": "APP01.corp.example.local",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/ec/eced367060cdac14def8a5b653b81d3333b8e3afbf3f3c83f73e72a3e845a0c1.json",
+      "summary": "TIRNET-RMGMT-001 on APP01.corp.example.local"
+    },
+    "EV-229871202ecb": {
+      "evidence_id": "EV-229871202ecb",
+      "sha256": "229871202ecb377372dd442eb20e2687d16a7fa23bc90660ab14f0d197458512",
+      "media_type": "application/json",
+      "size_bytes": 1539,
+      "collected_utc": "2026-12-05T05:26:02.740730+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet Remote Management Security",
+        "collector": "tirtcp_module",
+        "source_asset": "APP01.corp.example.local",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/22/229871202ecb377372dd442eb20e2687d16a7fa23bc90660ab14f0d197458512.json",
+      "summary": "TIRNET-RMGMT-002 on APP01.corp.example.local"
+    },
+    "EV-4e28447a9962": {
+      "evidence_id": "EV-4e28447a9962",
+      "sha256": "4e28447a99627483c25e2853d4e152fd5f83490d119992fe9b36f0cc95197e7f",
+      "media_type": "application/json",
+      "size_bytes": 1624,
+      "collected_utc": "2026-12-05T05:26:02.740824+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet Database & Middleware",
+        "collector": "tirtcp_module",
+        "source_asset": "mssql://APP01.corp.example.local:1433",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/4e/4e28447a99627483c25e2853d4e152fd5f83490d119992fe9b36f0cc95197e7f.json",
+      "summary": "TIRNET-DB-001 on mssql://APP01.corp.example.local:1433"
+    },
+    "EV-1696d227ffdc": {
+      "evidence_id": "EV-1696d227ffdc",
+      "sha256": "1696d227ffdcd0f4cad1cb67f467f86075d1adf14c072ccd901670e4c5b7516a",
+      "media_type": "application/json",
+      "size_bytes": 1563,
+      "collected_utc": "2026-12-05T05:26:02.740867+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet Database & Middleware",
+        "collector": "tirtcp_module",
+        "source_asset": "mssql://APP01.corp.example.local:1433",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/16/1696d227ffdcd0f4cad1cb67f467f86075d1adf14c072ccd901670e4c5b7516a.json",
+      "summary": "TIRNET-DB-003 on mssql://APP01.corp.example.local:1433"
+    },
+    "EV-068de981ee1b": {
+      "evidence_id": "EV-068de981ee1b",
+      "sha256": "068de981ee1b48ddca55de74eda3923aa538a97c5d0d2a35123c9a19cdb4c8a6",
+      "media_type": "application/json",
+      "size_bytes": 1624,
+      "collected_utc": "2026-12-05T05:26:02.740926+00:00",
+      "provenance": {
+        "engagement_id": "ENG-SAMPLE-GATEFAIL",
+        "assessment_mode": "auth",
+        "source_module": "TIRnet Database & Middleware",
+        "collector": "tirtcp_module",
+        "source_asset": "redis://CACHE01.corp.example.local:6379",
+        "operator": "tirtcp"
+      },
+      "storage_relpath": "objects/06/068de981ee1b48ddca55de74eda3923aa538a97c5d0d2a35123c9a19cdb4c8a6.json",
+      "summary": "TIRNET-DB-002 on redis://CACHE01.corp.example.local:6379"
+    }
+  },
+  "finding_mappings": {
+    "TIRNET-DISC-001::internal-network": {
+      "check_id": "TIRNET-DISC-001",
+      "affected_asset": "internal-network",
+      "fingerprint": "f068d6896bd8535a",
+      "evidence_ids": [
+        "EV-f54b265ca9a7",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-SMB-000::DC01.corp.example.local (10.20.0.10:445)": {
+      "check_id": "TIRNET-SMB-000",
+      "affected_asset": "DC01.corp.example.local (10.20.0.10:445)",
+      "fingerprint": "3a9b49c4271590e6",
+      "evidence_ids": [
+        "EV-9750ee7f9beb",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-SMB-000::APP01.corp.example.local (10.20.0.25:445)": {
+      "check_id": "TIRNET-SMB-000",
+      "affected_asset": "APP01.corp.example.local (10.20.0.25:445)",
+      "fingerprint": "6dc4ca2e4d2befd7",
+      "evidence_ids": [
+        "EV-ece0196945b2",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-SMB-000::WS040.corp.example.local (10.20.0.40:445)": {
+      "check_id": "TIRNET-SMB-000",
+      "affected_asset": "WS040.corp.example.local (10.20.0.40:445)",
+      "fingerprint": "363782006acbaee1",
+      "evidence_ids": [
+        "EV-6588f292749a",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-NTLM-002::Internal Infrastructure": {
+      "check_id": "TIRNET-NTLM-002",
+      "affected_asset": "Internal Infrastructure",
+      "fingerprint": "97c70c1e55a0abaf",
+      "evidence_ids": [
+        "EV-b9e75a8cf247",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-WIN-001::WS040.corp.example.local": {
+      "check_id": "TIRNET-WIN-001",
+      "affected_asset": "WS040.corp.example.local",
+      "fingerprint": "043de19fce60cea3",
+      "evidence_ids": [
+        "EV-15fc70ce0a43",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-WIN-003::WS040.corp.example.local": {
+      "check_id": "TIRNET-WIN-003",
+      "affected_asset": "WS040.corp.example.local",
+      "fingerprint": "c583ed09a68e4d52",
+      "evidence_ids": [
+        "EV-c3a1c3dd8148",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-SEG-002::east-west-lateral-mesh": {
+      "check_id": "TIRNET-SEG-002",
+      "affected_asset": "east-west-lateral-mesh",
+      "fingerprint": "aa97505eddaf9ce1",
+      "evidence_ids": [
+        "EV-edf290b8459a",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-DNS-001::DC01.corp.example.local": {
+      "check_id": "TIRNET-DNS-001",
+      "affected_asset": "DC01.corp.example.local",
+      "fingerprint": "ccfabbe3ad8c9143",
+      "evidence_ids": [
+        "EV-c01dacfadd05",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-DNS-003::DC01.corp.example.local": {
+      "check_id": "TIRNET-DNS-003",
+      "affected_asset": "DC01.corp.example.local",
+      "fingerprint": "2222728019638d6e",
+      "evidence_ids": [
+        "EV-daf44ed52f43",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-DNS-004::DC01.corp.example.local": {
+      "check_id": "TIRNET-DNS-004",
+      "affected_asset": "DC01.corp.example.local",
+      "fingerprint": "57b55b6a8c13eb83",
+      "evidence_ids": [
+        "EV-aa279235bca7",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-RMGMT-001::APP01.corp.example.local": {
+      "check_id": "TIRNET-RMGMT-001",
+      "affected_asset": "APP01.corp.example.local",
+      "fingerprint": "23c6a24c52d831b4",
+      "evidence_ids": [
+        "EV-eced367060cd",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-RMGMT-002::APP01.corp.example.local": {
+      "check_id": "TIRNET-RMGMT-002",
+      "affected_asset": "APP01.corp.example.local",
+      "fingerprint": "f7724655b91159b8",
+      "evidence_ids": [
+        "EV-229871202ecb",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-DB-001::mssql://APP01.corp.example.local:1433": {
+      "check_id": "TIRNET-DB-001",
+      "affected_asset": "mssql://APP01.corp.example.local:1433",
+      "fingerprint": "da230b03aa30e28f",
+      "evidence_ids": [
+        "EV-4e28447a9962",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-DB-003::mssql://APP01.corp.example.local:1433": {
+      "check_id": "TIRNET-DB-003",
+      "affected_asset": "mssql://APP01.corp.example.local:1433",
+      "fingerprint": "887e9bae8dfa085b",
+      "evidence_ids": [
+        "EV-1696d227ffdc",
+        "EV-83f289a98d2c"
+      ]
+    },
+    "TIRNET-DB-002::redis://CACHE01.corp.example.local:6379": {
+      "check_id": "TIRNET-DB-002",
+      "affected_asset": "redis://CACHE01.corp.example.local:6379",
+      "fingerprint": "b2f5e52a30dd89a7",
+      "evidence_ids": [
+        "EV-068de981ee1b",
+        "EV-83f289a98d2c"
+      ]
+    }
+  },
+  "updated_utc": "2026-12-05T05:26:02.838097+00:00"
+}

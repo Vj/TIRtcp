@@ -1,0 +1,46 @@
+{
+  "policy_name": "strict_production",
+  "description": "Strict production infrastructure and Active Directory release gate",
+  "evaluated_utc": "2026-12-05T05:26:09.625055+00:00",
+  "passed": false,
+  "exit_code": 2,
+  "fail_closed_triggered": false,
+  "metrics": {
+    "score": 0,
+    "critical_fail": 2,
+    "high_fail": 6,
+    "tier0_attack_paths": 0,
+    "failed_check_ids": [
+      "TIRNET-DB-001",
+      "TIRNET-DB-002",
+      "TIRNET-DB-003",
+      "TIRNET-DNS-001",
+      "TIRNET-DNS-003",
+      "TIRNET-DNS-004",
+      "TIRNET-RMGMT-001",
+      "TIRNET-RMGMT-002",
+      "TIRNET-SEG-002",
+      "TIRNET-WIN-001",
+      "TIRNET-WIN-003"
+    ]
+  },
+  "thresholds": {
+    "description": "Strict production infrastructure and Active Directory release gate",
+    "min_score": 80,
+    "max_critical": 0,
+    "max_high": 1,
+    "max_tier0_paths": 0,
+    "blocked_check_ids": [
+      "TIRAD-ADCS-001",
+      "TIRAD-ADCS-003",
+      "TIRAD-GPO-002",
+      "TIRAD-ACL-001",
+      "TIRNET-NTLM-002"
+    ]
+  },
+  "violations": [
+    "Security score 0 is below minimum threshold 80",
+    "Critical failure count 2 exceeds allowed maximum 0",
+    "High failure count 6 exceeds allowed maximum 1"
+  ]
+}

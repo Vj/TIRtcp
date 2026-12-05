@@ -1,0 +1,13 @@
+{
+  "total_edges": 0,
+  "tier0_path_count": 0,
+  "confirmed_tier0_path_count": 0,
+  "potential_tier0_path_count": 0,
+  "blast_radius": {
+    "entry_principals_reaching_tier0": 0,
+    "tier0_targets_exposed": 0,
+    "shortest_hop_count": 0
+  },
+  "chokepoints": [],
+  "paths": []
+}

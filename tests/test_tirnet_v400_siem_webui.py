@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from analyzer import __version__
 from analyzer.core.schema import Confidence, Finding, FindingStatus, Severity
 from analyzer.integrations.siem_exporter import (
     dispatch_webhook_alert,
@@ -55,7 +56,7 @@ def test_siem_cef_sarif_and_webhook_threshold_gating() -> None:
     # 1. CEF escaping + secret redaction
     cef = findings_to_cef_lines(findings, engagement_id="ENG-SIEM-1")
     assert len(cef) == 2
-    assert cef[0].startswith("CEF:0|StaarkenInfoSec|TIRtcp-TIRnet|4.0.0|TIRAD-ADCS-001|ADCS ESC1 \\| SAN Supply|10|")
+    assert cef[0].startswith(f"CEF:0|StaarkenInfoSec|TIRtcp-TIRnet|{__version__}|TIRAD-ADCS-001|ADCS ESC1 \\| SAN Supply|10|")
     assert "LeakShouldNotAppear99" not in cef[0]
 
     # 2. SARIF v2.1.0 structure
@@ -151,7 +152,7 @@ def test_local_web_workbench_api_auth_and_siem_downloads(tmp_path: Path) -> None
         req_cef = urllib.request.Request(f"http://127.0.0.1:{port}/api/runs/{run_id}/export/cef", headers=headers)
         with urllib.request.urlopen(req_cef, timeout=3.0) as r:
             cef_txt = r.read().decode("utf-8")
-        assert "CEF:0|StaarkenInfoSec|TIRtcp-TIRnet|4.0.0|" in cef_txt
+        assert f"CEF:0|StaarkenInfoSec|TIRtcp-TIRnet|{__version__}|" in cef_txt
 
         req_sarif = urllib.request.Request(f"http://127.0.0.1:{port}/api/runs/{run_id}/export/sarif", headers=headers)
         with urllib.request.urlopen(req_sarif, timeout=3.0) as r:

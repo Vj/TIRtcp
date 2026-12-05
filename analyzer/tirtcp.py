@@ -55,7 +55,19 @@ from analyzer.modules.host_offline.dll_hijack_parser import parse_procmon_csv
 from analyzer.modules.host_offline.ipc_uri_audit import audit_ipc_and_handlers
 from analyzer.modules.host_offline.state_diff_audit import analyze_state_diff
 from analyzer.modules.host_offline.trust_firewall_audit import audit_trust_and_firewall
+from analyzer.modules.host_offline.windows_posture_audit import audit_windows_security_posture
 from analyzer.modules.host_offline.container_audit import audit_containers, scan_image_layers
+from analyzer.modules.container_audit.docker_runtime_posture import collect_and_audit_docker_runtime
+from analyzer.modules.host_posture.win_firewall_exposure import collect_and_audit_windows_firewall
+from analyzer.modules.mobile_companion.apk_deep_audit import audit_apk_deep
+from analyzer.modules.network.dns_and_anomaly_audit import audit_dns_and_network_anomalies
+from analyzer.modules.network_protocol.local_http_posture import (
+    audit_local_http_posture,
+    discover_process_tcp_ports,
+    load_browser_audit_findings,
+)
+from analyzer.modules.runtime.expanded_dast_analyzer import audit_expanded_dast_telemetry
+from analyzer.modules.static_audit.expanded_sast_audit import audit_expanded_sast
 from analyzer.modules.static_audit.qr_pairing_web_audit import analyze_qr_token_samples, audit_qr_pairing_and_web_surface
 from analyzer.modules.static_audit.companion_mobile_audit import audit_companion_mobile
 from analyzer.modules.network.http_header_audit import audit_http_headers_and_cookies
@@ -308,6 +320,12 @@ def parse_args(baseline_report: Optional[Path] = None) -> argparse.Namespace:
         help="Seconds to wait for a launched target to unpack and bind its local HTTP port (default: 20).",
     )
     parser.add_argument(
+        "--stage-timeout",
+        type=int,
+        default=120,
+        help="Maximum seconds allowed per parallel analysis stage (default: 120).",
+    )
+    parser.add_argument(
         "--local-url",
         action="append",
         default=[],
@@ -470,13 +488,16 @@ def _run_stages_parallel(
                         evidence={"exception_type": type(exc).__name__, "error": str(exc)},
                     )
                 )
-        phase1_stages = [
-        (
-            "Binary exploit mitigations (PE/ELF/Mach-O)",
-            "TCP-BIN-001",
-            str(args.target),
-            lambda: scan_binary_hardening(args.target, mapper, ctx=scan_ctx),
-        ),
+
+
+def _build_extended_phase1_stages(
+    args: argparse.Namespace,
+    mapper: ComplianceMapper,
+    scan_ctx: ScanContext,
+    host_evidence: Optional[Dict[str, Any]],
+) -> List[tuple[str, str, str, Callable[[], List[Finding]]]]:
+    """Build extended Phase 1 static/host/container/mobile stages for parallel execution."""
+    return [
         (
             "Native crypto S-box, weak PRNG & trust-API audit",
             "TCP-BIN-001",
@@ -600,56 +621,6 @@ def _run_stages_parallel(
             if getattr(args, "browser_audit_json", None) else [],
         ),
         (
-            "TIRnet / TIRad integrated assessment, compliance mapping & Executive/Technical reporting",
-            "TIRNET-DISC-001",
-            ",".join(getattr(args, "tirnet_subnet", None) or []) or str(getattr(args, "tirad_domain", None) or getattr(args, "tirad_offline_bundle", None)
-        or getattr(args, "tirad_sysvol_dir", None) or "tirnet_tirad"),
-            lambda: run_integrated_tirnet_tirad(
-                engagement_id=getattr(args, "engagement_id", "TIRNET-ENG"),
-                out_dir=Path(getattr(args, "output", "reports")),
-                assessment_mode=getattr(args, "assessment_mode", "unauth"),
-                target_specs=getattr(args, "tirnet_subnet", None) or [],
-                tirnet_snapshot_json=getattr(args, "tirnet_snapshot_json", None),
-                dc_host=getattr(args, "tirad_dc", None),
-                domain=getattr(args, "tirad_domain", None),
-                tirad_offline_bundle=getattr(args, "tirad_offline_bundle", None),
-            tirad_sysvol_dir=getattr(args, "tirad_sysvol_dir", None),
-                compare_unauth_json=getattr(args, "compare_unauth_json", None),
-                profile_name=getattr(args, "tirnet_profile", None),
-                allowlist_cidrs=getattr(args, "tirnet_allowlist", None) or None,
-                resume_checkpoint=bool(getattr(args, "tirnet_resume", False)),
-                triage_json=getattr(args, "tirnet_triage_json", None),
-                previous_report_json=getattr(args, "tirnet_previous_json", None),
-            enable_ai_triage=bool(getattr(args, "ai_triage", False)),
-            ollama_url=str(getattr(args, "ollama_url", "http://127.0.0.1:11434") or "http://127.0.0.1:11434"),
-            ollama_model=str(getattr(args, "ollama_model", "llama3.1:8b") or "llama3.1:8b"),
-            history_db_path=getattr(args, "history_db", None),
-            webhook_url=getattr(args, "webhook_url", None),
-            webhook_min_severity=str(getattr(args, "webhook_min_severity", "high") or "high"),
-            policy_gate_name=getattr(args, "policy_gate", None),
-            seal_evidence=bool(getattr(args, "seal_evidence", False)),
-            seal_hmac_key=getattr(args, "seal_key", None),
-                evidence_max_age_days=int(getattr(args, "evidence_max_age_days", 30)),
-                evidence_repo_dir=getattr(args, "evidence_repo", None),
-                export_evidence_zip=bool(getattr(args, "export_evidence_zip", False)),
-                risk_config_path=getattr(args, "risk_config", None),
-                compensating_controls=getattr(args, "compensating_controls", None) or None,
-                strict_suppression=bool(getattr(args, "strict_suppression", False)),
-                client_id=str(getattr(args, "client_id", "default") or "default"),
-                operator=str(getattr(args, "operator", None) or "tirtcp"),
-                threat_intel_json=getattr(args, "threat_intel_json", None),
-                worker_result_paths=[Path(p) for p in (getattr(args, "worker_result", None) or [])],
-                ticket_provider=getattr(args, "ticket_export", None),
-                timeout=float(getattr(args, "tirnet_timeout", 2.0)),
-                max_workers=int(getattr(args, "tirnet_workers", 16)),
-            )[1] if (
-                getattr(args, "tirnet_subnet", None)
-                or getattr(args, "tirnet_snapshot_json", None)
-                or getattr(args, "tirad_dc", None)
-                or getattr(args, "tirad_offline_bundle", None)
-            ) else [],
-        ),
-        (
             "Authorized local HTTP security header, CORS & payload posture probe",
             "TCP-WEB-CSP-001",
             getattr(args, "local_probe_url", None) or str(args.target),
@@ -721,7 +692,6 @@ def _run_stages_parallel(
             lambda: scan_offline_vulnerabilities(scan_ctx, mapper),
         ),
     ]
-    _run_stages_parallel(phase1_stages, report, timeout_sec=args.stage_timeout)
 
 def _validate_inputs(args: argparse.Namespace) -> Optional[Dict[str, Any]]:
     """Validate CLI file paths and load optional host_evidence.json before running modules."""
@@ -877,33 +847,10 @@ def main() -> int:
         lambda: scan_binary_hardening(args.target, mapper),
         report,
     )
-    _run_stage(
-        "Digital signature, timestamp & revocation verification",
-        "TCP-BIN-002",
-        str(args.target),
-        lambda: scan_code_signatures(args.target, mapper, ctx=scan_ctx),
+    _run_stages_parallel(
+        _build_extended_phase1_stages(args, mapper, scan_ctx, host_evidence),
         report,
-    )
-    _run_stage(
-        "Hybrid SCA (Syft/Trivy/Grype + native C/C++ DLL fingerprinting)",
-        "TCP-SCA-001",
-        str(args.target),
-        lambda: scan_dependencies_and_native_libs(args.target, mapper),
-        report,
-    )
-    _run_stage(
-        "Offline OSV / CISA KEV / EPSS package vulnerability matching",
-        "TCP-SCA-001",
-        str(args.target),
-        lambda: scan_offline_vulnerabilities(scan_ctx, mapper),
-        report,
-    )
-    _run_stage(
-        "Embedded DB strings, hardcoded secrets, PDB debug & PII log leaks",
-        "TCP-SEC-001",
-        str(args.target),
-        lambda: scan_secrets_db_and_debug(args.target, mapper, ctx=scan_ctx),
-        report,
+        timeout_sec=int(getattr(args, "stage_timeout", 120)),
     )
     if host_evidence is not None or args.live_host:
         _run_stage(
