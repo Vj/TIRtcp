@@ -1,5 +1,32 @@
 # Changelog - TIRtcp Platform
 
+## [4.5.0] - 2026-12-05
+### Added - Product Security, Reliability & Hardened Existing Capabilities (M43-M50)
+- **M43 SQLite Backup & Restoration** (`analyzer/core/tir_database.py`): Online SQLite `backup_database()` and integrity/SHA-256/HMAC-verified `restore_database()` via `--backup-db` and `--restore-db`.
+- **M44–M45 Product Security, SBOM, Signing, Reproducibility & Windows Recovery** (`analyzer/core/product_security.py`, `scripts/deploy_and_recover.ps1`): Self-security assessment (`--self-security-check`), CycloneDX 1.5 dependency SBOM (`--platform-sbom`), signed release manifest generation/verification, deterministic reproducible archive validation, and 250-finding pipeline performance benchmark.
+- **M46 AD Attack-Path Confidence & Evidence** (`analyzer/modules/tirad/attack_path_engine.py`): Per-edge `confidence` & `evidence_ref` metadata, path-level `path_confidence`, and separate `confirmed_tier0_path_count` vs `potential_tier0_path_count`.
+- **M47–M50 Security Hardening**: Fail-closed Policy-as-Code enforcement (`policy_gate.py`), Workspace Seal path-traversal & HMAC-strip protection (`workspace_seal.py`), Ollama prompt-injection filtering (`ollama_triage.py`), Web API rate limiting + CSP + fail-closed `require_auth` (`tir_web_ui.py`), and offline update mandatory-HMAC + anti-downgrade enforcement (`governance_and_profiles.py`).
+
+## [4.4.0] - 2026-12-05
+### Added - Enterprise Capabilities & Integrations (M34-M42)
+- **M34–M36 Multi-Client Management, RBAC & Centralized Asset Inventory** (`analyzer/core/enterprise_manager.py`, SQLite v4): Tenant-isolated client engagements (`--client-id`), multi-principal token RBAC with tenant scoping, and cross-run centralized `asset_inventory`.
+- **M37–M38 Assessment Workflow & Scheduled Assessments** (`analyzer/core/enterprise_workflow.py`): Validated `DRAFT -> SCOPED -> IN_PROGRESS -> EVIDENCE_REVIEW -> APPROVED -> ARCHIVED` workflow state machine with RBAC approvals and recurring schedule registry + Windows `schtasks` preview.
+- **M39 Distributed Assessment Support** (`analyzer/core/distributed_coordinator.py`): Distributed worker registry, target shard planner, and SHA-256 integrity-verified result aggregator (`--worker-result`).
+- **M40 Threat Intelligence Integration** (`analyzer/modules/online_intel/threat_intel_feed.py`, `config/threat_intel_sample.json`): Offline-first CISA KEV, EPSS, IOC, and ATT&CK correlation feeding M24 risk scoring (`--threat-intel-json`).
+- **M41 Expanded SIEM & Ticketing** (`analyzer/integrations/siem_exporter.py`, `analyzer/integrations/ticketing_connector.py`): Added IBM QRadar **LEEF v2.0** and **OCSF** exports plus Jira/ServiceNow/GitHub ticket payload generator & retry dispatcher (`--ticket-export`).
+- **M42 Versioned REST APIs (`/api/v1/*`)** (`analyzer/integrations/tir_web_ui.py`): RBAC & tenant-enforced `/api/v1/` GET/POST routes for runs, clients, assets, workflows, schedules, distributed tasks, and SIEM exports.
+
+## [4.3.0] - 2026-12-05
+### Added - Advanced Assessment Modules (M26-M33)
+- **M26 Entra ID & Hybrid Identity Security** (`analyzer/modules/tirad/entra_hybrid_audit.py`): Seamless SSO (`AZUREADSSOACC`) key age/PHS checks, Entra Connect Tier-0 isolation, Conditional Access & legacy auth posture, and over-privileged Enterprise App/Service Principal checks (`--entra-snapshot-json`).
+- **M27 Advanced ADCS Assessment** (`analyzer/modules/tirad/adcs_advanced_audit.py`): Read-only ESC9/ESC10 weak certificate mapping, ESC11 ICPR RPC encryption, ESC13/ESC14 issuance policy & explicit mapping, ESC15/ESC16 Schema v1 & disabled security extension, and CA crypto/audit hygiene.
+- **M28 Identity Lifecycle Assessment** (`analyzer/modules/tirad/identity_lifecycle_audit.py`): Active offboarded/leaver accounts, non-expiring or stale passwords, orphaned `adminCount=1` & unmanaged non-gMSA service accounts, and standing privilege/access recertification gaps.
+- **M29 Windows Endpoint Security Baseline** (`analyzer/modules/tirnet/windows_endpoint_baseline.py`): LSASS `RunAsPPL`, Credential Guard, WDigest, Defender Tamper Protection, ASR, BitLocker, LAPS, AppLocker/WDAC, ScriptBlock logging, AMSI, and DC Print Spooler checks.
+- **M30 Network Segmentation Assessment** (`analyzer/modules/tirnet/network_segmentation_audit.py`): Tier-0/DC boundary reachability, east-west endpoint lateral-movement mesh exposure, and wildcard firewall ACL checks (`--segmentation-json`).
+- **M31 Advanced DNS Security** (`analyzer/modules/tirnet/dns_security_audit.py`): DNSSEC signing/validation, insecure dynamic updates & ADIDNS wildcard/ACL checks, LLMNR/NBT-NS/mDNS poisoning exposure, DnsAdmins Tier-0 hygiene, and RRL/analytical logging.
+- **M32 Windows Remote Management Security** (`analyzer/modules/tirnet/remote_mgmt_audit.py`): WinRM CredSSP/Digest/TrustedHosts/CBT, PowerShell JEA & DCOM KB5004442 integrity enforcement, RDP Credential Guard/SecurityLayer/shadowing, and Windows OpenSSH hardening.
+- **M33 Database & Middleware Security** (`analyzer/modules/tirnet/db_middleware_audit.py`): Relational DB (MSSQL/PostgreSQL/MySQL/Oracle) TLS/xp_cmdshell/trust auth/TDE/auditing, Redis/RabbitMQ/Kafka auth & SASL/TLS, and IIS/Tomcat/Nginx/JMX middleware exposure checks.
+
 ## [4.2.0] - 2026-12-03
 ### Added - Finding Validation, Evidence Intelligence, False Positive Governance, Advanced Risk Scoring & Remediation Verification (M21-M25)
 - **M21 Finding Validation Engine** (`analyzer/core/finding_validator.py`): Independent detection-method validation, `confirmed`/`probable`/`potential` classification, cross-source & internal conflict detection, configurable stale-evidence detection (`--evidence-max-age-days`), and append-only validation history.

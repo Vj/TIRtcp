@@ -9,6 +9,22 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from analyzer.core.enterprise_manager import (
+    TokenPrincipal,
+    authenticate_principal,
+    authorize_principal,
+    get_run_client_id,
+    list_clients,
+    query_central_assets,
+    register_client,
+)
+from analyzer.core.enterprise_workflow import (
+    create_schedule,
+    list_schedules,
+    list_workflows,
+    transition_workflow,
+)
+from analyzer.core.distributed_coordinator import list_distributed_tasks
 from analyzer.core.tir_database import (
     compare_latest_runs,
     get_historical_trend,
@@ -18,7 +34,13 @@ from analyzer.core.tir_database import (
     get_run_validation_rows,
     init_and_migrate_db,
 )
-from analyzer.integrations.siem_exporter import findings_to_cef_lines, findings_to_sarif_dict
+from analyzer.integrations.api_and_webhooks import SlidingWindowRateLimiter
+from analyzer.integrations.siem_exporter import (
+    findings_to_cef_lines,
+    findings_to_leef_lines,
+    findings_to_ocsf_events,
+    findings_to_sarif_dict,
+)
 
 WORKBENCH_HTML = """<!DOCTYPE html>
 <html lang="en">
@@ -237,14 +259,20 @@ def create_workbench_server(
     host: str = "127.0.0.1",
     port: int = 8765,
     api_token: Optional[str] = None,
+    principals: Optional[List[TokenPrincipal]] = None,
+    rate_limit_per_min: int = 240,
+    require_auth: bool = False,
 ) -> ThreadingHTTPServer:
-    """Create a loopback-only local HTTP workbench & REST API server backed by tirtcp_history.db."""
+    """Create a loopback-only local HTTP workbench & versioned RBAC REST API server backed by tirtcp_history.db."""
     if host not in ("127.0.0.1", "localhost", "::1"):
         raise ValueError(f"Refusing non-loopback bind host '{host}' to protect local assessment data.")
 
     db_file = Path(db_path)
     init_and_migrate_db(db_file)
-    expected_token = (api_token or "").strip()
+    expected_token = (api_token or "").strip() or None
+    if require_auth and not expected_token and not principals:
+        raise ValueError("Fail-closed: require_auth=True requires api_token or principals to be configured.")
+    limiter = SlidingWindowRateLimiter(max_requests=rate_limit_per_min, window_seconds=60.0)
 
     class WorkbenchHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:
@@ -256,6 +284,7 @@ def create_workbench_server(
             self.send_header("Content-Length", str(len(payload)))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Content-Security-Policy", "default-src 'self' 'unsafe-inline'")
             self.send_header("Cache-Control", "no-store")
             if filename:
                 self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
@@ -265,43 +294,120 @@ def create_workbench_server(
         def _send_json(self, code: int, obj: Any) -> None:
             self._send_bytes(code, "application/json; charset=utf-8", json.dumps(obj, indent=2).encode("utf-8"))
 
-        def _authorized(self, query: Dict[str, List[str]]) -> bool:
-            if not expected_token:
-                return True
+        def _check_rate_limit(self) -> bool:
+            client_ip = self.client_address[0] if self.client_address else "local"
+            if not limiter.allow(client_ip):
+                self._send_json(429, {"error": "Rate limit exceeded"})
+                return False
+            return True
+
+        def _read_json_body(self) -> Dict[str, Any]:
+            length = int(self.headers.get("Content-Length") or 0)
+            if length <= 0:
+                return {}
+            raw = self.rfile.read(min(length, 1_048_576))
+            try:
+                loaded = json.loads(raw.decode("utf-8"))
+                return loaded if isinstance(loaded, dict) else {}
+            except ValueError:
+                return {}
+
+        def _extract_principal(self, query: Dict[str, List[str]]) -> Optional[TokenPrincipal]:
             hdr = (self.headers.get("Authorization") or "").strip()
             supplied = hdr[7:].strip() if hdr.lower().startswith("bearer ") else ""
             if not supplied and query.get("token"):
                 supplied = str(query["token"][0]).strip()
-            return bool(supplied) and hmac.compare_digest(supplied, expected_token)
+            return authenticate_principal(supplied, static_admin_token=expected_token, principals=principals)
+
+        def _require(self, principal: Optional[TokenPrincipal], action: str, client_id: Optional[str] = None) -> bool:
+            if principal is None:
+                self._send_json(401, {"error": "Unauthorized: valid Bearer token required"})
+                return False
+            if not authorize_principal(principal, action, client_id=client_id):
+                self._send_json(403, {"error": f"Forbidden: role '{principal.role}' not authorized for '{action}' or tenant scope"})
+                return False
+            return True
 
         def do_GET(self) -> None:
+            if not self._check_rate_limit():
+                return
             parsed = urllib.parse.urlparse(self.path)
-            path = parsed.path.rstrip("/") or "/"
+            raw_path = parsed.path.rstrip("/") or "/"
             query = urllib.parse.parse_qs(parsed.query)
 
-            if path == "/":
+            if raw_path == "/":
                 self._send_bytes(200, "text/html; charset=utf-8", WORKBENCH_HTML.encode("utf-8"))
                 return
 
-            if path == "/api/health":
-                self._send_json(200, {"status": "ok", "version": "4.2.0", "db_path": str(db_file)})
+            if raw_path in ("/api/health", "/api/v1/health"):
+                self._send_json(200, {"status": "ok", "version": "4.4.0", "api_version": "v1", "db_path": str(db_file)})
                 return
 
-            if not self._authorized(query):
+            principal = self._extract_principal(query)
+            if principal is None:
                 self._send_json(401, {"error": "Unauthorized: valid Bearer token required"})
                 return
 
+            # Normalize /api/v1/... -> /api/... for shared routing
+            path = "/api/" + raw_path[len("/api/v1/"):] if raw_path.startswith("/api/v1/") else raw_path
+            req_client = str(query["client_id"][0]).strip() if query.get("client_id") else None
+
             if path == "/api/runs":
-                self._send_json(200, {"runs": get_historical_trend(db_file, limit=100)})
+                if not self._require(principal, "run:read", client_id=req_client):
+                    return
+                if req_client:
+                    runs = get_historical_trend(db_file, limit=100, client_id=req_client)
+                elif principal.client_ids:
+                    runs = []
+                    for cid in principal.client_ids:
+                        runs.extend(get_historical_trend(db_file, limit=100, client_id=cid))
+                else:
+                    runs = get_historical_trend(db_file, limit=100)
+                self._send_json(200, {"runs": runs})
+                return
+
+            if path == "/api/clients":
+                if not self._require(principal, "run:read"):
+                    return
+                self._send_json(200, {"clients": list_clients(db_file, allowed_client_ids=principal.client_ids or None)})
+                return
+
+            if path == "/api/assets":
+                if not self._require(principal, "run:read", client_id=req_client):
+                    return
+                self._send_json(200, {"assets": query_central_assets(db_file, client_id=req_client, allowed_client_ids=principal.client_ids or None)})
+                return
+
+            if path == "/api/workflows":
+                if not self._require(principal, "run:read"):
+                    return
+                self._send_json(200, {"workflows": list_workflows(db_file, allowed_client_ids=principal.client_ids or None)})
+                return
+
+            if path == "/api/schedules":
+                if not self._require(principal, "run:read"):
+                    return
+                self._send_json(200, {"schedules": list_schedules(db_file, allowed_client_ids=principal.client_ids or None)})
+                return
+
+            if path == "/api/distributed/tasks":
+                if not self._require(principal, "run:read"):
+                    return
+                self._send_json(200, {"tasks": list_distributed_tasks(db_file)})
                 return
 
             if path == "/api/lifecycle":
+                if not self._require(principal, "finding:read"):
+                    return
                 self._send_json(200, {"lifecycle": get_prior_finding_lifecycle(db_file)})
                 return
 
             parts = [p for p in path.split("/") if p]
             if len(parts) >= 4 and parts[0] == "api" and parts[1] == "runs" and parts[2].isdigit():
                 run_id = int(parts[2])
+                run_client = get_run_client_id(db_file, run_id)
+                if not self._require(principal, "finding:read", client_id=run_client):
+                    return
                 sub = parts[3]
                 if sub == "findings":
                     eng_id, items = _fetch_run_findings(db_file, run_id)
@@ -329,13 +435,95 @@ def create_workbench_server(
                         body = ("\n".join(findings_to_cef_lines(items, engagement_id=eng_id)) + "\n").encode("utf-8")
                         self._send_bytes(200, "text/plain; charset=utf-8", body, filename=f"{eng_id}_run{run_id}.cef")
                         return
+                    if fmt == "leef":
+                        body = ("\n".join(findings_to_leef_lines(items, engagement_id=eng_id)) + "\n").encode("utf-8")
+                        self._send_bytes(200, "text/plain; charset=utf-8", body, filename=f"{eng_id}_run{run_id}.leef")
+                        return
+                    if fmt == "ocsf":
+                        body = json.dumps({"events": findings_to_ocsf_events(items, engagement_id=eng_id, client_id=run_client or "default")}, indent=2).encode("utf-8")
+                        self._send_bytes(200, "application/json; charset=utf-8", body, filename=f"{eng_id}_run{run_id}.ocsf.json")
+                        return
                     if fmt == "sarif":
                         sarif = findings_to_sarif_dict(items, engagement_id=eng_id)
                         body = json.dumps(sarif, indent=2).encode("utf-8")
                         self._send_bytes(200, "application/sarif+json; charset=utf-8", body, filename=f"{eng_id}_run{run_id}.sarif")
                         return
 
-            self._send_json(404, {"error": f"Endpoint not found: {path}"})
+            self._send_json(404, {"error": f"Endpoint not found: {raw_path}"})
+
+        def do_POST(self) -> None:
+            if not self._check_rate_limit():
+                return
+            parsed = urllib.parse.urlparse(self.path)
+            raw_path = parsed.path.rstrip("/") or "/"
+            query = urllib.parse.parse_qs(parsed.query)
+            principal = self._extract_principal(query)
+            if principal is None:
+                self._send_json(401, {"error": "Unauthorized: valid Bearer token required"})
+                return
+
+            path = "/api/" + raw_path[len("/api/v1/"):] if raw_path.startswith("/api/v1/") else raw_path
+            body = self._read_json_body()
+
+            if path == "/api/clients":
+                if not self._require(principal, "client:manage"):
+                    return
+                cid = str(body.get("client_id") or "").strip()
+                name = str(body.get("name") or cid).strip()
+                if not cid:
+                    self._send_json(400, {"error": "client_id is required"})
+                    return
+                self._send_json(201, register_client(db_file, client_id=cid, name=name, industry=str(body.get("industry") or ""), tier=str(body.get("tier") or "standard")))
+                return
+
+            parts = [p for p in path.split("/") if p]
+            if len(parts) == 4 and parts[0] == "api" and parts[1] == "workflows" and parts[3] == "transition":
+                eng_id = parts[2]
+                target_st = str(body.get("target_state") or "").strip()
+                cid = str(body.get("client_id") or "default").strip()
+                req_perm = "report:approve" if target_st.upper() in ("APPROVED", "ARCHIVED") else "workflow:transition"
+                if not self._require(principal, req_perm, client_id=cid):
+                    return
+                try:
+                    wf = transition_workflow(
+                        db_file,
+                        engagement_id=eng_id,
+                        target_state=target_st,
+                        actor=principal.operator,
+                        role=principal.role,
+                        note=str(body.get("note") or ""),
+                        client_id=cid,
+                    )
+                    self._send_json(200, wf)
+                except (ValueError, PermissionError) as exc:
+                    self._send_json(400, {"error": str(exc)})
+                return
+
+            if path == "/api/schedules":
+                cid = str(body.get("client_id") or "default").strip()
+                if not self._require(principal, "schedule:manage", client_id=cid):
+                    return
+                sid = str(body.get("schedule_id") or "").strip()
+                eng_id = str(body.get("engagement_id") or "").strip()
+                if not sid or not eng_id:
+                    self._send_json(400, {"error": "schedule_id and engagement_id are required"})
+                    return
+                try:
+                    sched = create_schedule(
+                        db_file,
+                        schedule_id=sid,
+                        engagement_id=eng_id,
+                        target_specs=list(body.get("target_specs") or []),
+                        client_id=cid,
+                        profile_name=str(body.get("profile_name") or "unauth_quick"),
+                        cadence=str(body.get("cadence") or "weekly"),
+                    )
+                    self._send_json(201, sched)
+                except ValueError as exc:
+                    self._send_json(400, {"error": str(exc)})
+                return
+
+            self._send_json(404, {"error": f"POST endpoint not found: {raw_path}"})
 
     return ThreadingHTTPServer((host, int(port)), WorkbenchHandler)
 

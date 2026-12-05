@@ -5,14 +5,19 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from analyzer.core.schema import Confidence, Finding, FindingStatus, Severity
+from analyzer.modules.tirnet.db_middleware_audit import audit_database_and_middleware
 from analyzer.modules.tirnet.discovery import discover_internal_assets, expand_target_specs
+from analyzer.modules.tirnet.dns_security_audit import audit_advanced_dns_security
 from analyzer.modules.tirnet.governance_and_profiles import TirnetCheckpointManager, enforce_scope_allowlist
 from analyzer.modules.tirnet.live_service_probes import probe_discovered_services_live
+from analyzer.modules.tirnet.network_segmentation_audit import audit_network_segmentation
 from analyzer.modules.tirnet.ntlm_relay_audit import audit_ntlm_and_relay_exposure
+from analyzer.modules.tirnet.remote_mgmt_audit import audit_remote_management_security
 from analyzer.modules.tirnet.service_posture import audit_internal_service_posture
 from analyzer.modules.tirnet.smb_audit import audit_smb_hosts
 from analyzer.modules.tirnet.tls_internal_audit import audit_internal_tls
 from analyzer.modules.tirnet.vuln_patch_audit import audit_internal_patches_and_eol
+from analyzer.modules.tirnet.windows_endpoint_baseline import audit_windows_endpoint_baseline
 
 
 def run_tirnet_assessment(
@@ -28,6 +33,7 @@ def run_tirnet_assessment(
     ports: Optional[List[int]] = None,
     enable_live_service_probes: bool = True,
     checkpoint_path: Optional[Path] = None,
+    segmentation_json_path: Optional[Path] = None,
 ) -> Tuple[Dict[str, Any], List[Finding]]:
     snap: Dict[str, Any] = {}
     if snapshot_json_path and Path(snapshot_json_path).exists():
@@ -160,6 +166,24 @@ def run_tirnet_assessment(
 
     if snap.get("host_inventories"):
         all_findings.extend(audit_internal_patches_and_eol(snap["host_inventories"]))
+        all_findings.extend(audit_windows_endpoint_baseline(snap["host_inventories"]))
+
+    if snap.get("endpoint_baselines"):
+        all_findings.extend(audit_windows_endpoint_baseline(snap["endpoint_baselines"]))
+
+    seg_data = snap.get("network_segmentation")
+    if segmentation_json_path and Path(segmentation_json_path).exists():
+        seg_raw = json.loads(Path(segmentation_json_path).read_text(encoding="utf-8-sig", errors="replace"))
+        if isinstance(seg_raw, dict):
+            seg_data = seg_raw.get("network_segmentation") if "network_segmentation" in seg_raw else seg_raw
+    all_findings.extend(audit_network_segmentation(assets, seg_data))
+
+    if snap.get("dns_security"):
+        all_findings.extend(audit_advanced_dns_security(snap["dns_security"]))
+    if snap.get("remote_management"):
+        all_findings.extend(audit_remote_management_security(snap["remote_management"]))
+    if snap.get("databases_middleware"):
+        all_findings.extend(audit_database_and_middleware(snap["databases_middleware"]))
 
     if ckpt and effective_specs:
         ckpt.mark_completed(effective_specs)

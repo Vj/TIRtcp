@@ -111,10 +111,20 @@ def compute_remediation_verification(
     return verify_remediation(current_findings=current_findings, previous_report_json=previous_report_json)
 
 
+def _parse_semver(ver: str) -> Tuple[int, ...]:
+    nums = []
+    for part in str(ver or "0").strip().lstrip("vV").split("."):
+        digits = "".join(ch for ch in part if ch.isdigit())
+        nums.append(int(digits or 0))
+    return tuple(nums)
+
+
 def verify_signed_offline_package(
     package_path: Path,
     manifest_path: Path,
     hmac_secret: Optional[str] = None,
+    require_hmac: bool = False,
+    min_version: Optional[str] = None,
 ) -> Tuple[bool, str]:
     pkg = Path(package_path)
     man = Path(manifest_path)
@@ -127,11 +137,21 @@ def verify_signed_offline_package(
         expected_sha = str(manifest.get("sha256") or "").strip().lower()
         if not expected_sha or not hmac.compare_digest(actual_sha, expected_sha):
             return False, f"SHA-256 mismatch (expected {expected_sha[:16]}, got {actual_sha[:16]})"
-        if hmac_secret is not None:
+
+        has_sig = bool(manifest.get("hmac_sha256"))
+        if hmac_secret is not None or require_hmac or has_sig:
+            if hmac_secret is None:
+                return False, "HMAC signature verification key is required"
             expected_sig = str(manifest.get("hmac_sha256") or "").strip().lower()
             actual_sig = hmac.new(hmac_secret.encode("utf-8"), raw, hashlib.sha256).hexdigest().lower()
             if not expected_sig or not hmac.compare_digest(actual_sig, expected_sig):
                 return False, "HMAC-SHA256 package signature verification failed"
+
+        if min_version:
+            pkg_ver = str(manifest.get("version") or "0.0.0")
+            if _parse_semver(pkg_ver) < _parse_semver(min_version):
+                return False, f"Package version '{pkg_ver}' rejected by anti-downgrade policy (min '{min_version}')"
+
         return True, f"Verified offline package '{pkg.name}' (SHA-256={actual_sha[:16]}...)"
     except Exception as exc:
         return False, f"Manifest verification error: {type(exc).__name__}: {exc}"

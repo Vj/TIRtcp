@@ -13,6 +13,11 @@ TIRnet (Internal Network Infrastructure Assessment) and TIRad (Active Directory 
 - analyzer/core/false_positive_manager.py (M23): Exact/semantic duplicate detection, assessor-validated suppressions with expiry, and automatic finding reopening.
 - analyzer/core/risk_scoring.py (M24): 7-factor contextual risk scoring (asset criticality, CVSS, exploitability, exposure, confidence, business impact, compensating controls).
 - analyzer/core/remediation_verifier.py (M25): Before/after reassessment diffing, positive closure verification, residual risk calculation, and SQLite v3 tracking.
+- analyzer/modules/tirad/ (v4.3.0 M26–M28): entra_hybrid_audit.py, adcs_advanced_audit.py (ESC9–ESC16), identity_lifecycle_audit.py.
+- analyzer/modules/tirnet/ (v4.3.0 M29–M33): windows_endpoint_baseline.py, network_segmentation_audit.py, dns_security_audit.py, remote_mgmt_audit.py, db_middleware_audit.py.
+- analyzer/core/ (v4.4.0 M34–M39): enterprise_manager.py, enterprise_workflow.py, distributed_coordinator.py, tir_database.py (v4 schema).
+- analyzer/integrations/ & online_intel/ (v4.4.0 M40–M42): threat_intel_feed.py, ticketing_connector.py, siem_exporter.py (CEF/SARIF/LEEF/OCSF), tir_web_ui.py (/api/v1/* RBAC REST API).
+- analyzer/core/product_security.py & hardened subsystems (v4.5.0 M43–M50): Self-security AST/secret/ReDoS checks, CycloneDX platform SBOM, signed release manifests, reproducible archive hashing, DB backup/restore, attack-path confidence, fail-closed policy gate, Ollama prompt-injection filtering, and API rate limiting.
 
 ## 3. Non-Invasive Design Boundaries
 - Defaults strictly to --assessment-mode unauth (read-only).

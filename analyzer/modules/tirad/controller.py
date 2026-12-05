@@ -7,8 +7,11 @@ from typing import Any, Dict, List, Optional, Tuple
 from analyzer.core.schema import Confidence, Finding, FindingStatus, Severity
 from analyzer.modules.tirad.ad_acl_audit import audit_ad_acls
 from analyzer.modules.tirad.ad_posture_audit import audit_ad_posture
+from analyzer.modules.tirad.adcs_advanced_audit import audit_advanced_adcs_posture
 from analyzer.modules.tirad.adcs_audit import audit_adcs_posture
+from analyzer.modules.tirad.entra_hybrid_audit import audit_entra_hybrid_posture
 from analyzer.modules.tirad.gpo_sysvol_audit import audit_gpo_and_sysvol
+from analyzer.modules.tirad.identity_lifecycle_audit import audit_identity_lifecycle
 from analyzer.modules.tirad.kerberos_audit import audit_kerberos_posture
 from analyzer.modules.tirad.ldap_audit import evaluate_ldap_records, probe_ldap_dc_live
 from analyzer.modules.tirad.live_ad_collector import collect_live_ad_via_adsi
@@ -20,6 +23,7 @@ def run_tirad_assessment(
     assessment_mode: str = "unauth",
     offline_bundle_path: Optional[Path] = None,
     sysvol_dir: Optional[Path] = None,
+    entra_snapshot_path: Optional[Path] = None,
     timeout: float = 2.5,
 ) -> Tuple[Dict[str, Any], List[Finding]]:
     """
@@ -51,6 +55,11 @@ def run_tirad_assessment(
         if live_ad:
             ad_data.update(live_ad)
 
+    if entra_snapshot_path and Path(entra_snapshot_path).exists():
+        entra_raw = json.loads(Path(entra_snapshot_path).read_text(encoding="utf-8-sig", errors="replace"))
+        if isinstance(entra_raw, dict):
+            ad_data["entra_hybrid"] = entra_raw.get("entra_hybrid") if "entra_hybrid" in entra_raw else entra_raw
+
     all_findings: List[Finding] = []
     ldap_records: List[Dict[str, Any]] = list(ad_data.get("ldap") or [])
 
@@ -72,14 +81,17 @@ def run_tirad_assessment(
             evidence={"error": str(exc)},
         ))
 
-    # 2. Kerberos, AD Posture, AD ACLs, ADCS & GPO/SYSVOL
+    # 2. Kerberos, AD Posture, AD ACLs, ADCS (ESC1-ESC16), GPO/SYSVOL, Entra/Hybrid & Identity Lifecycle
     acl_graph: Dict[str, Any] = {}
-    if offline_bundle_path or sysvol_dir or assessment_mode in ("auth", "active-validate"):
+    if offline_bundle_path or sysvol_dir or entra_snapshot_path or assessment_mode in ("auth", "active-validate"):
         for mod_id, mod_cat, fn in (
             ("TIRAD-ERR-KRB", "TIRad Kerberos Security", lambda: audit_kerberos_posture(ad_data)),
             ("TIRAD-ERR-POSTURE", "TIRad Directory Posture", lambda: audit_ad_posture(ad_data)),
             ("TIRAD-ERR-ADCS", "TIRad Certificate Services (ADCS)", lambda: audit_adcs_posture(ad_data)),
+            ("TIRAD-ERR-ADCS-ADV", "TIRad Certificate Services (ADCS)", lambda: audit_advanced_adcs_posture(ad_data)),
             ("TIRAD-ERR-GPO", "TIRad Group Policy & SYSVOL", lambda: audit_gpo_and_sysvol(ad_data, sysvol_dir=sysvol_dir)),
+            ("TIRAD-ERR-ENTRA", "TIRad Entra & Hybrid Identity", lambda: audit_entra_hybrid_posture(ad_data)),
+            ("TIRAD-ERR-LIFE", "TIRad Identity Lifecycle", lambda: audit_identity_lifecycle(ad_data)),
         ):
             try:
                 all_findings.extend(fn())

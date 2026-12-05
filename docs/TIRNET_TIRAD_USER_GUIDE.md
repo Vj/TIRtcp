@@ -31,3 +31,22 @@ Step 2: Analyze offline on the assessment workstation:
 - `--compensating-controls <CTRL>`: Repeatable environment compensating control (e.g. `mfa_enforced`, `network_segmentation`).
 - `--strict-suppression`: Require explicit assessor identity and justification on all M23 suppression entries.
 - `--verify-seal <DIR>`: Standalone verification of `SEAL_MANIFEST.json` (`--seal-key` optional).
+
+## 6. v4.3.0 CLI Options (M26–M33 Advanced Assessment Modules)
+- `--entra-snapshot-json <FILE>`: Offline Entra ID / Hybrid Identity snapshot JSON (M26).
+- `--segmentation-json <FILE>`: Offline Network Segmentation zone matrix & firewall ACL snapshot JSON (M30).
+- Advanced ADCS (M27) and Identity Lifecycle (M28) evaluate automatically from `--tirad-offline-bundle` / live AD data; Windows Endpoint Baseline (M29), Advanced DNS (M31), Remote Management (M32), and Database/Middleware (M33) evaluate automatically from `--tirnet-snapshot-json`.
+
+## 7. v4.4.0 CLI Options (M34–M42 Enterprise Capabilities)
+- `--client-id <ID>`: Tenant/client identifier for multi-client isolation & centralized asset inventory (M34/M36).
+- `--threat-intel-json <FILE>`: Offline Threat Intelligence JSON feed for KEV/EPSS/IOC enrichment (M40).
+- `--worker-result <FILE>`: Repeatable distributed worker finding bundle JSON to verify and aggregate (M39).
+- `--ticket-export <jira|servicenow|github>`: Export qualifying Fail findings as Jira/ServiceNow/GitHub ticket JSON (M41).
+- Versioned `/api/v1/` REST API (`--serve-ui`) exposes `/api/v1/clients`, `/api/v1/assets`, `/api/v1/runs`, `/api/v1/workflows`, `/api/v1/schedules`, `/api/v1/distributed/tasks`, and `/api/v1/runs/<id>/export/<cef|sarif|leef|ocsf>`.
+
+## 8. v4.5.0 Product Security, Backup & Recovery CLI Options (M43–M50)
+- `--backup-db <DB_PATH>` & `--backup-dir <DIR>`: Create an online integrity-verified SQLite backup (`--seal-key` adds HMAC signature).
+- `--restore-db <BACKUP_FILE>` & `--history-db <TARGET_DB>`: Verify SHA-256/HMAC + SQLite integrity before restoring.
+- `--self-security-check`: Run TIRtcp AST/secret/ReDoS self-security assessment.
+- `--platform-sbom <OUT_JSON>`: Export CycloneDX 1.5 dependency SBOM with offline vulnerability check.
+- `scripts/deploy_and_recover.ps1 -Action VerifyInstall|Backup|Recover|SelfCheck`: Windows deployment & recovery helper.

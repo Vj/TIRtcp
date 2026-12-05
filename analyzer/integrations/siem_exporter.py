@@ -271,3 +271,85 @@ def dispatch_webhook_alert(
             return 200 <= int(code) < 300, f"Webhook delivered (HTTP {code}, {payload['alert_count']} alerts)", payload
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         return False, f"Webhook delivery failed ({type(exc).__name__}: {exc})", payload
+
+
+def findings_to_leef_lines(
+    findings: List[Any],
+    engagement_id: str = "TIRNET-ENG",
+    product_version: str = "4.4.0",
+) -> List[str]:
+    """Convert findings into IBM QRadar LEEF v2.0 events with secret scrubbing."""
+    lines: List[str] = []
+    for raw in findings or []:
+        f = _normalize_finding(raw)
+        sev_num = CEF_SEVERITY_MAP.get(f["severity"].strip().lower(), 1)
+        sig_id = _cef_escape_header(f["check_id"])
+        attrs = "\t".join([
+            f"sev={sev_num}",
+            f"cat={_scrub(f['category']).replace('\t', ' ')}",
+            f"dst={_scrub(f['affected_asset']).replace('\t', ' ')}",
+            f"status={_scrub(f['status']).replace('\t', ' ')}",
+            f"engagementId={_scrub(engagement_id).replace('\t', ' ')}",
+            f"msg={_scrub(f['title']).replace('\t', ' ')}",
+        ])
+        lines.append(f"LEEF:2.0|StaarkenInfoSec|TIRtcp|{product_version}|{sig_id}|^|{attrs}")
+    return lines
+
+
+def export_leef_file(
+    findings: List[Any],
+    out_path: Path,
+    engagement_id: str = "TIRNET-ENG",
+) -> Path:
+    lines = findings_to_leef_lines(findings, engagement_id=engagement_id)
+    p = Path(out_path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+    return p
+
+
+def findings_to_ocsf_events(
+    findings: List[Any],
+    engagement_id: str = "TIRNET-ENG",
+    client_id: str = "default",
+) -> List[Dict[str, Any]]:
+    """Convert findings into OCSF Detection Finding (class_uid=2004) structured JSON events."""
+    ocsf_sev_id = {"info": 1, "low": 2, "medium": 3, "high": 4, "critical": 5}
+    ts = datetime.now(timezone.utc).isoformat()
+    events: List[Dict[str, Any]] = []
+    for raw in findings or []:
+        f = _normalize_finding(raw)
+        sev_low = f["severity"].strip().lower()
+        events.append({
+            "class_uid": 2004,
+            "class_name": "Detection Finding",
+            "category_uid": 2,
+            "category_name": "Findings",
+            "time": ts,
+            "severity_id": ocsf_sev_id.get(sev_low, 1),
+            "severity": f["severity"],
+            "status": f["status"],
+            "metadata": {"product": {"name": "TIRtcp", "vendor_name": "StaarkenInfoSec", "version": "4.4.0"}},
+            "finding_info": {
+                "uid": f["check_id"],
+                "title": _scrub(f["title"]),
+                "desc": _scrub(f["summary"]),
+            },
+            "resources": [{"uid": _scrub(f["affected_asset"]), "type": f["category"]}],
+            "unmapped": {"engagement_id": engagement_id, "client_id": client_id},
+        })
+    return events
+
+
+def export_ocsf_file(
+    findings: List[Any],
+    out_path: Path,
+    engagement_id: str = "TIRNET-ENG",
+    client_id: str = "default",
+) -> Path:
+    events = findings_to_ocsf_events(findings, engagement_id=engagement_id, client_id=client_id)
+    p = Path(out_path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"events": events}, indent=2), encoding="utf-8")
+    return p
+

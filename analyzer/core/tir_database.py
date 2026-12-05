@@ -164,6 +164,84 @@ MIGRATIONS: List[tuple[int, str, str]] = [
         CREATE INDEX IF NOT EXISTS idx_rem_track_run ON remediation_tracking(run_id);
         """,
     ),
+    (
+        4,
+        "v440_enterprise_capabilities",
+        """
+        CREATE TABLE IF NOT EXISTS clients (
+            client_id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            industry TEXT NOT NULL DEFAULT '',
+            tier TEXT NOT NULL DEFAULT 'standard',
+            created_utc TEXT NOT NULL,
+            metadata_json TEXT NOT NULL DEFAULT '{}'
+        );
+        CREATE TABLE IF NOT EXISTS engagement_tenants (
+            engagement_id TEXT PRIMARY KEY,
+            client_id TEXT NOT NULL,
+            owner TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'ACTIVE',
+            created_utc TEXT NOT NULL,
+            FOREIGN KEY (client_id) REFERENCES clients(client_id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS asset_inventory (
+            asset_key TEXT PRIMARY KEY,
+            client_id TEXT NOT NULL DEFAULT 'default',
+            ip TEXT NOT NULL DEFAULT '',
+            hostname TEXT NOT NULL DEFAULT '',
+            os_guess TEXT NOT NULL DEFAULT '',
+            role TEXT NOT NULL DEFAULT '',
+            criticality TEXT NOT NULL DEFAULT '',
+            zone TEXT NOT NULL DEFAULT '',
+            open_ports_json TEXT NOT NULL DEFAULT '[]',
+            first_seen_utc TEXT NOT NULL,
+            last_seen_utc TEXT NOT NULL,
+            last_run_id INTEGER
+        );
+        CREATE TABLE IF NOT EXISTS assessment_workflows (
+            workflow_id TEXT PRIMARY KEY,
+            engagement_id TEXT NOT NULL,
+            client_id TEXT NOT NULL DEFAULT 'default',
+            state TEXT NOT NULL,
+            assigned_assessor TEXT NOT NULL DEFAULT '',
+            reviewer TEXT NOT NULL DEFAULT '',
+            updated_utc TEXT NOT NULL,
+            history_json TEXT NOT NULL DEFAULT '[]'
+        );
+        CREATE TABLE IF NOT EXISTS scheduled_assessments (
+            schedule_id TEXT PRIMARY KEY,
+            client_id TEXT NOT NULL DEFAULT 'default',
+            engagement_id TEXT NOT NULL,
+            profile_name TEXT NOT NULL DEFAULT 'unauth_quick',
+            target_specs_json TEXT NOT NULL DEFAULT '[]',
+            cadence TEXT NOT NULL DEFAULT 'weekly',
+            cron_or_time TEXT NOT NULL DEFAULT '02:00',
+            enabled INTEGER NOT NULL DEFAULT 1,
+            last_run_utc TEXT DEFAULT '',
+            next_run_utc TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS distributed_workers (
+            worker_id TEXT PRIMARY KEY,
+            hostname TEXT NOT NULL,
+            segment TEXT NOT NULL DEFAULT 'default',
+            status TEXT NOT NULL DEFAULT 'ONLINE',
+            registered_utc TEXT NOT NULL,
+            last_heartbeat_utc TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS distributed_tasks (
+            task_id TEXT PRIMARY KEY,
+            engagement_id TEXT NOT NULL,
+            worker_id TEXT NOT NULL,
+            shard_specs_json TEXT NOT NULL DEFAULT '[]',
+            state TEXT NOT NULL DEFAULT 'ASSIGNED',
+            findings_count INTEGER NOT NULL DEFAULT 0,
+            updated_utc TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_eng_tenant_client ON engagement_tenants(client_id);
+        CREATE INDEX IF NOT EXISTS idx_asset_inv_client ON asset_inventory(client_id);
+        CREATE INDEX IF NOT EXISTS idx_workflow_eng ON assessment_workflows(engagement_id);
+        """,
+    ),
 ]
 
 
@@ -316,22 +394,36 @@ def record_assessment_run(
         return run_id
 
 
-def get_historical_trend(db_path: Path, limit: int = 20) -> List[Dict[str, Any]]:
-    """Return chronological engagement posture trend rows."""
+def get_historical_trend(db_path: Path, limit: int = 20, client_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Return chronological engagement posture trend rows, optionally filtered by client_id."""
     if not Path(db_path).exists():
         return []
     init_and_migrate_db(db_path)
     with _connect(db_path) as conn:
-        rows = conn.execute(
-            """
-            SELECT run_id, engagement_id, timestamp_utc, assessment_mode, score, rating,
-                   total_fail, critical_count, high_count, medium_count, low_count, hosts_discovered
-            FROM engagements
-            ORDER BY run_id DESC
-            LIMIT ?
-            """,
-            (max(1, int(limit)),),
-        ).fetchall()
+        if client_id:
+            rows = conn.execute(
+                """
+                SELECT e.run_id, e.engagement_id, e.timestamp_utc, e.assessment_mode, e.score, e.rating,
+                       e.total_fail, e.critical_count, e.high_count, e.medium_count, e.low_count, e.hosts_discovered
+                FROM engagements e
+                INNER JOIN engagement_tenants t ON e.engagement_id = t.engagement_id
+                WHERE t.client_id = ?
+                ORDER BY e.run_id DESC
+                LIMIT ?
+                """,
+                (client_id, max(1, int(limit))),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT run_id, engagement_id, timestamp_utc, assessment_mode, score, rating,
+                       total_fail, critical_count, high_count, medium_count, low_count, hosts_discovered
+                FROM engagements
+                ORDER BY run_id DESC
+                LIMIT ?
+                """,
+                (max(1, int(limit)),),
+            ).fetchall()
     return [dict(r) for r in reversed(rows)]
 
 
@@ -825,4 +917,117 @@ def get_run_remediation_rows(db_path: Path, run_id: int) -> List[Dict[str, Any]]
             (run_id,),
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def backup_database(
+    db_path: Path,
+    backup_dir: Path,
+    hmac_key: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Create an online SQLite backup with integrity verification and SHA-256/HMAC manifest."""
+    import hashlib
+    import hmac
+
+    src = Path(db_path)
+    if not src.exists():
+        raise FileNotFoundError(f"Database file not found: {src}")
+
+    bdir = Path(backup_dir)
+    bdir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    dest = bdir / f"{src.stem}_backup_{stamp}.db"
+
+    with _connect(src) as src_conn:
+        chk = src_conn.execute("PRAGMA integrity_check;").fetchone()
+        if not chk or str(chk[0]).lower() != "ok":
+            raise ValueError(f"Source database failed PRAGMA integrity_check: {chk}")
+        dest_conn = sqlite3.connect(str(dest))
+        try:
+            src_conn.backup(dest_conn)
+            dest_chk = dest_conn.execute("PRAGMA integrity_check;").fetchone()
+            if not dest_chk or str(dest_chk[0]).lower() != "ok":
+                raise ValueError("Backup database failed integrity_check")
+        finally:
+            dest_conn.close()
+
+    raw = dest.read_bytes()
+    sha256 = hashlib.sha256(raw).hexdigest().lower()
+    manifest: Dict[str, Any] = {
+        "backup_file": dest.name,
+        "source_db": str(src),
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "size_bytes": len(raw),
+        "sha256": sha256,
+        "integrity_check": "ok",
+    }
+    if hmac_key is not None:
+        manifest["hmac_sha256"] = hmac.new(hmac_key.encode("utf-8"), raw, hashlib.sha256).hexdigest().lower()
+
+    man_path = dest.with_suffix(".manifest.json")
+    man_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return {"backup_path": str(dest), "manifest_path": str(man_path), **manifest}
+
+
+def restore_database(
+    backup_path: Path,
+    target_db_path: Path,
+    manifest_path: Optional[Path] = None,
+    expected_sha256: Optional[str] = None,
+    hmac_key: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Verify backup integrity/signature and safely restore to target_db_path."""
+    import hashlib
+    import hmac
+    import shutil
+
+    bkp = Path(backup_path)
+    if not bkp.exists():
+        raise FileNotFoundError(f"Backup file not found: {bkp}")
+
+    raw = bkp.read_bytes()
+    actual_sha = hashlib.sha256(raw).hexdigest().lower()
+
+    man_file = Path(manifest_path) if manifest_path else bkp.with_suffix(".manifest.json")
+    if man_file.exists():
+        man = json.loads(man_file.read_text(encoding="utf-8-sig", errors="replace"))
+        exp_sha = str(man.get("sha256") or "").lower()
+        if not exp_sha or not hmac.compare_digest(actual_sha, exp_sha):
+            raise ValueError("Backup SHA-256 verification failed against manifest")
+        if hmac_key is not None or man.get("hmac_sha256"):
+            if hmac_key is None:
+                raise ValueError("Backup manifest contains HMAC signature; hmac_key required for restore")
+            exp_hmac = str(man.get("hmac_sha256") or "").lower()
+            act_hmac = hmac.new(hmac_key.encode("utf-8"), raw, hashlib.sha256).hexdigest().lower()
+            if not exp_hmac or not hmac.compare_digest(act_hmac, exp_hmac):
+                raise ValueError("Backup HMAC signature verification failed")
+    elif expected_sha256:
+        if not hmac.compare_digest(actual_sha, expected_sha256.strip().lower()):
+            raise ValueError("Backup SHA-256 mismatch")
+
+    # Verify SQLite PRAGMA integrity_check before overwriting target
+    test_conn = sqlite3.connect(str(bkp))
+    try:
+        chk = test_conn.execute("PRAGMA integrity_check;").fetchone()
+        if not chk or str(chk[0]).lower() != "ok":
+            raise ValueError(f"Backup SQLite integrity_check failed: {chk}")
+    finally:
+        test_conn.close()
+
+    target = Path(target_db_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    pre_restore_bak = None
+    if target.exists():
+        pre_restore_bak = target.with_suffix(".pre_restore.bak")
+        shutil.copy2(target, pre_restore_bak)
+
+    shutil.copy2(bkp, target)
+    return {
+        "restored": True,
+        "backup_path": str(bkp),
+        "target_db_path": str(target),
+        "sha256": actual_sha,
+        "pre_restore_backup": str(pre_restore_bak) if pre_restore_bak else None,
+        "restored_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
 

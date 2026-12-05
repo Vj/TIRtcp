@@ -28,53 +28,72 @@ def _is_tier0_node(node_name: str) -> bool:
 def _build_combined_edges(
     acl_graph: Optional[Dict[str, Any]],
     findings: List[Finding],
-) -> List[Dict[str, str]]:
-    edges: List[Dict[str, str]] = []
+) -> List[Dict[str, Any]]:
+    edges: List[Dict[str, Any]] = []
     seen: Set[Tuple[str, str, str]] = set()
 
-    def _add(src: str, rel: str, dst: str) -> None:
+    def _add(src: str, rel: str, dst: str, confidence: str = "confirmed", evidence_ref: str = "") -> None:
         s, r, d = src.strip(), rel.strip(), dst.strip()
         if not s or not d or s == d:
             return
         key = (s, r, d)
         if key not in seen:
             seen.add(key)
-            edges.append({"source": s, "relation": r, "target": d})
+            edges.append({
+                "source": s,
+                "relation": r,
+                "target": d,
+                "confidence": confidence,
+                "evidence_ref": evidence_ref or rel,
+            })
 
     for e in (acl_graph or {}).get("edges") or []:
         if isinstance(e, dict):
-            _add(str(e.get("source", "")), str(e.get("relation", "Control")), str(e.get("target", "")))
+            edge_conf = str(e.get("confidence") or ("potential" if e.get("potential") else "confirmed")).lower()
+            _add(
+                str(e.get("source", "")),
+                str(e.get("relation", "Control")),
+                str(e.get("target", "")),
+                confidence=edge_conf,
+                evidence_ref=str(e.get("evidence_ref") or "ad_acl_graph"),
+            )
 
-    # Synthesize cross-module privilege paths from confirmed FAIL findings
+    # Synthesize cross-module privilege paths from FAIL findings with validation-derived confidence
     for f in findings or []:
         st = str(getattr(f.status, "value", f.status) or "").strip().lower()
         if st != "fail":
             continue
         ev = f.evidence if isinstance(f.evidence, dict) else {}
+        val_cls = str((ev.get("validation") or {}).get("classification") or "").lower()
+        conf_val = val_cls if val_cls in ("confirmed", "probable", "potential") else (
+            "confirmed" if str(getattr(f.confidence, "value", f.confidence)).lower() == "high" else "potential"
+        )
         cid = str(f.check_id)
+        ev_refs = [r.get("evidence_id") for r in (ev.get("evidence_refs") or []) if isinstance(r, dict) and r.get("evidence_id")]
+        ev_label = f"{cid} ({','.join(ev_refs[:2])})" if ev_refs else cid
 
         if cid == "TIRAD-ADCS-001":
             for tpl in ev.get("esc1_templates") or []:
                 tname = str(tpl.get("template") or "ADCS-Template")
                 for p in tpl.get("low_priv_enrollees") or ["Domain Users"]:
-                    _add(str(p), f"ADCS:ESC1({tname})", "Tier-0: Domain Admins")
+                    _add(str(p), f"ADCS:ESC1({tname})", "Tier-0: Domain Admins", confidence=conf_val, evidence_ref=ev_label)
         elif cid == "TIRAD-ADCS-003":
             for ace in ev.get("template_acls") or []:
-                _add(str(ace.get("principal", "Domain Users")), f"ADCS:ESC4({ace.get('right', 'Write')})", "Tier-0: Domain Admins")
+                _add(str(ace.get("principal", "Domain Users")), f"ADCS:ESC4({ace.get('right', 'Write')})", "Tier-0: Domain Admins", confidence=conf_val, evidence_ref=ev_label)
         elif cid == "TIRAD-ADCS-004":
             for issue in ev.get("ca_issues") or []:
-                _add("Low-Priv Domain Account", f"ADCS:CA({issue.get('ca', 'CA')})", "Tier-0: Domain Admins")
+                _add("Low-Priv Domain Account", f"ADCS:CA({issue.get('ca', 'CA')})", "Tier-0: Domain Admins", confidence=conf_val, evidence_ref=ev_label)
         elif cid == "TIRAD-KRB-001":
             for acc in ev.get("exposed_spn_accounts") or []:
                 if acc.get("privileged"):
                     acct_name = str(acc.get("account") or "svc_priv")
-                    _add("Authenticated Domain User", "KerberoastRisk(SPN)", acct_name)
-                    _add(acct_name, "PrivilegedAccount", "Tier-0: Domain Admins")
+                    _add("Authenticated Domain User", "KerberoastRisk(SPN)", acct_name, confidence=conf_val, evidence_ref=ev_label)
+                    _add(acct_name, "PrivilegedAccount", "Tier-0: Domain Admins", confidence=conf_val, evidence_ref=ev_label)
         elif cid == "TIRNET-NTLM-002":
             if ev.get("ldap_signing_or_cbt_gaps"):
-                _add("Internal LAN Position", "NTLMRelay(LDAP/SMB)", "Tier-0: Domain Controllers")
+                _add("Internal LAN Position", "NTLMRelay(LDAP/SMB)", "Tier-0: Domain Controllers", confidence=conf_val, evidence_ref=ev_label)
         elif cid == "TIRAD-GPO-002":
-            _add("Authenticated Domain User", "SYSVOL:GPP(cpassword)", "Tier-0: Local Administrators")
+            _add("Authenticated Domain User", "SYSVOL:GPP(cpassword)", "Tier-0: Local Administrators", confidence=conf_val, evidence_ref=ev_label)
 
     return edges
 
@@ -90,13 +109,15 @@ def analyze_attack_paths(
     identify chokepoint edges whose remediation breaks the most attack paths.
     """
     edges = _build_combined_edges(acl_graph, findings)
-    adj: Dict[str, List[Tuple[str, str]]] = defaultdict(list)
+    adj: Dict[str, List[Tuple[str, str, str, str]]] = defaultdict(list)
     all_nodes: Set[str] = set()
     for e in edges:
-        adj[e["source"]].append((e["relation"], e["target"]))
+        adj[e["source"]].append((e["relation"], e["target"], e["confidence"], e["evidence_ref"]))
         all_nodes.add(e["source"])
         all_nodes.add(e["target"])
 
+    conf_rank = {"potential": 0, "probable": 1, "confirmed": 2}
+    rank_label = {0: "potential", 1: "probable", 2: "confirmed"}
     start_nodes = sorted(n for n in all_nodes if not _is_tier0_node(n))
     paths: List[Dict[str, Any]] = []
     edge_hit_counter: Dict[Tuple[str, str, str], int] = defaultdict(int)
@@ -111,14 +132,16 @@ def analyze_attack_paths(
             curr, trail = queue.popleft()
             if len(trail) >= max_depth:
                 continue
-            for rel, nxt in adj.get(curr, []):
-                step = {"source": curr, "relation": rel, "target": nxt}
+            for rel, nxt, e_conf, e_ref in adj.get(curr, []):
+                step = {"source": curr, "relation": rel, "target": nxt, "confidence": e_conf, "evidence_ref": e_ref}
                 new_trail = trail + [step]
                 if _is_tier0_node(nxt):
+                    min_rank = min(conf_rank.get(h["confidence"], 0) for h in new_trail)
                     paths.append({
                         "entry_principal": start,
                         "tier0_target": nxt,
                         "hop_count": len(new_trail),
+                        "path_confidence": rank_label[min_rank],
                         "hops": new_trail,
                         "path_summary": " -> ".join([start] + [f"[{h['relation']}] {h['target']}" for h in new_trail]),
                     })
@@ -146,9 +169,12 @@ def analyze_attack_paths(
         "shortest_hop_count": min((p["hop_count"] for p in paths), default=0),
     }
 
+    confirmed_paths = sum(1 for p in paths if p.get("path_confidence") == "confirmed")
     return {
         "total_edges": len(edges),
         "tier0_path_count": len(paths),
+        "confirmed_tier0_path_count": confirmed_paths,
+        "potential_tier0_path_count": len(paths) - confirmed_paths,
         "blast_radius": blast_radius,
         "chokepoints": chokepoints,
         "paths": paths,

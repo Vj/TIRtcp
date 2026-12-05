@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from analyzer.core.distributed_coordinator import merge_worker_results
+from analyzer.core.enterprise_manager import assign_engagement_to_client, upsert_central_assets
+from analyzer.core.enterprise_workflow import create_or_get_workflow
 from analyzer.core.evidence_intelligence import EvidenceRepository
 from analyzer.core.false_positive_manager import apply_false_positive_governance, detect_and_mark_duplicates
 from analyzer.core.finding_validator import DEFAULT_MAX_EVIDENCE_AGE_DAYS, validate_findings
@@ -12,8 +15,16 @@ from analyzer.core.remediation_verifier import verify_remediation
 from analyzer.core.risk_scoring import DEFAULT_RISK_MODEL_PATH, score_findings_advanced
 from analyzer.core.schema import Finding
 from analyzer.core.workspace_seal import seal_output_directory
+from analyzer.modules.online_intel.threat_intel_feed import enrich_findings_with_threat_intel
 from analyzer.modules.tirad.attack_path_engine import export_attack_path_artifacts
-from analyzer.integrations.siem_exporter import dispatch_webhook_alert, export_cef_file, export_sarif_file
+from analyzer.integrations.siem_exporter import (
+    dispatch_webhook_alert,
+    export_cef_file,
+    export_leef_file,
+    export_ocsf_file,
+    export_sarif_file,
+)
+from analyzer.integrations.ticketing_connector import export_tickets_json
 from analyzer.core.tir_database import (
     compare_latest_runs,
     export_trend_dashboard_html,
@@ -46,6 +57,8 @@ def run_integrated_tirnet_tirad(
     domain: Optional[str] = None,
     tirad_offline_bundle: Optional[Path] = None,
     tirad_sysvol_dir: Optional[Path] = None,
+    entra_snapshot_json: Optional[Path] = None,
+    segmentation_json: Optional[Path] = None,
     compare_unauth_json: Optional[Path] = None,
     profile_name: Optional[str] = None,
     allowlist_cidrs: Optional[List[str]] = None,
@@ -67,6 +80,11 @@ def run_integrated_tirnet_tirad(
     risk_config_path: Optional[Path] = None,
     compensating_controls: Optional[List[str]] = None,
     strict_suppression: bool = False,
+    client_id: str = "default",
+    operator: str = "tirtcp",
+    threat_intel_json: Optional[Path] = None,
+    worker_result_paths: Optional[List[Path]] = None,
+    ticket_provider: Optional[str] = None,
     timeout: float = 2.0,
     max_workers: int = 16,
 ) -> Tuple[Dict[str, Any], List[Finding]]:
@@ -82,19 +100,20 @@ def run_integrated_tirnet_tirad(
     tirnet_summary: Dict[str, Any] = {}
     findings: List[Finding] = []
 
-    if dc_host or tirad_offline_bundle or tirad_sysvol_dir:
+    if dc_host or tirad_offline_bundle or tirad_sysvol_dir or entra_snapshot_json:
         tirad_summary, ad_findings = run_tirad_assessment(
             dc_host=dc_host,
             domain=domain,
             assessment_mode=eff_mode,
             offline_bundle_path=tirad_offline_bundle,
             sysvol_dir=tirad_sysvol_dir,
+            entra_snapshot_path=entra_snapshot_json,
             timeout=eff_timeout,
         )
         findings.extend(ad_findings)
 
     ckpt_path = (Path(out_dir) / "tirnet_tirad" / "tirnet_checkpoint.json") if resume_checkpoint else None
-    if target_specs or tirnet_snapshot_json:
+    if target_specs or tirnet_snapshot_json or segmentation_json:
         tirnet_summary, net_findings = run_tirnet_assessment(
             target_specs=target_specs or [],
             assessment_mode=eff_mode,
@@ -107,17 +126,27 @@ def run_integrated_tirnet_tirad(
             ports=eff_ports,
             enable_live_service_probes=eff_live_svc,
             checkpoint_path=ckpt_path,
+            segmentation_json_path=segmentation_json,
         )
         findings.extend(net_findings)
 
-    if not findings:
+    if not findings and not worker_result_paths:
         return {}, []
 
     tir_out = Path(out_dir) / "tirnet_tirad"
     tir_out.mkdir(parents=True, exist_ok=True)
     db_file = Path(history_db_path) if history_db_path else (tir_out / "tirtcp_history.db")
 
+    dist_summary: Optional[Dict[str, Any]] = None
+    if worker_result_paths:
+        dist_findings, dist_summary = merge_worker_results(worker_result_paths, db_path=db_file)
+        findings.extend(dist_findings)
+
+    if not findings:
+        return {}, []
+
     enrich_findings_with_compliance(findings)
+    findings, threat_intel_summary = enrich_findings_with_threat_intel(findings, feed_path=threat_intel_json)
     findings, dup_stats = detect_and_mark_duplicates(findings, deduplicate=True)
 
     prior_lifecycle = get_prior_finding_lifecycle(db_file) if db_file.exists() else {}
@@ -257,6 +286,9 @@ def run_integrated_tirnet_tirad(
         findings=findings,
         ai_triage=ai_triage_result,
     )
+    assign_engagement_to_client(db_file, engagement_id=engagement_id, client_id=client_id, owner=operator)
+    upsert_central_assets(db_file, tirnet_summary.get("assets") or [], client_id=client_id, run_id=run_id)
+    create_or_get_workflow(db_file, engagement_id=engagement_id, client_id=client_id, assigned_assessor=operator)
     record_v420_intelligence(
         db_path=db_file,
         run_id=run_id,
@@ -269,12 +301,29 @@ def run_integrated_tirnet_tirad(
     trend_html = export_trend_dashboard_html(db_file, tir_out / "tirnet_trend_dashboard.html")
     artifacts["history_db"] = str(db_file)
     artifacts["db_run_id"] = run_id
+    artifacts["client_id"] = client_id
+    artifacts["threat_intel_summary"] = threat_intel_summary
+    if dist_summary:
+        artifacts["distributed_summary"] = dist_summary
     artifacts["db_run_delta"] = compare_latest_runs(db_file, run_id)
     artifacts["trend_dashboard_html"] = str(trend_html)
     cef_p = export_cef_file(findings, tir_out / "tirnet_tirad_findings.cef", engagement_id=engagement_id)
     sarif_p = export_sarif_file(findings, tir_out / "tirnet_tirad_findings.sarif", engagement_id=engagement_id)
+    leef_p = export_leef_file(findings, tir_out / "tirnet_tirad_findings.leef", engagement_id=engagement_id)
+    ocsf_p = export_ocsf_file(findings, tir_out / "tirnet_tirad_findings.ocsf.json", engagement_id=engagement_id, client_id=client_id)
     artifacts["cef_report"] = str(cef_p)
     artifacts["sarif_report"] = str(sarif_p)
+    artifacts["leef_report"] = str(leef_p)
+    artifacts["ocsf_report"] = str(ocsf_p)
+    if ticket_provider:
+        tkt_p = export_tickets_json(
+            findings,
+            tir_out / f"tickets_{ticket_provider}.json",
+            provider=ticket_provider,
+            engagement_id=engagement_id,
+            client_id=client_id,
+        )
+        artifacts["tickets_export_json"] = str(tkt_p)
     if webhook_url:
         wh_ok, wh_msg, _ = dispatch_webhook_alert(
             webhook_url=webhook_url,

@@ -58,6 +58,7 @@ def seal_output_directory(
 def verify_sealed_directory(
     out_dir: Path,
     hmac_key: Optional[str] = None,
+    require_hmac: bool = False,
 ) -> Tuple[bool, Dict[str, Any]]:
     """Verify every artifact in a sealed engagement directory against SEAL_MANIFEST.json."""
     base = Path(out_dir)
@@ -65,7 +66,11 @@ def verify_sealed_directory(
     if not seal_path.exists():
         return False, {"error": f"{SEAL_FILENAME} not found in {base}"}
 
-    manifest = json.loads(seal_path.read_text(encoding="utf-8-sig", errors="replace"))
+    try:
+        manifest = json.loads(seal_path.read_text(encoding="utf-8-sig", errors="replace"))
+    except ValueError as exc:
+        return False, {"verified": False, "error": f"Malformed SEAL_MANIFEST.json: {exc}"}
+
     files_map = manifest.get("files") or {}
     eng_id = str(manifest.get("engagement_id") or "")
     sealed_utc = str(manifest.get("sealed_utc") or "")
@@ -75,15 +80,20 @@ def verify_sealed_directory(
     actual_msha = hashlib.sha256(canon).hexdigest().lower()
     manifest_hash_ok = bool(expected_msha) and hmac.compare_digest(actual_msha, expected_msha)
 
+    has_hmac_sig = bool(manifest.get("manifest_hmac_sha256"))
     hmac_ok = True
-    if hmac_key is not None:
-        exp_hmac = str(manifest.get("manifest_hmac_sha256") or "").lower()
-        act_hmac = hmac.new(hmac_key.encode("utf-8"), canon, hashlib.sha256).hexdigest().lower()
-        hmac_ok = bool(exp_hmac) and hmac.compare_digest(act_hmac, exp_hmac)
+    if hmac_key is not None or require_hmac or has_hmac_sig:
+        if hmac_key is None:
+            hmac_ok = False
+        else:
+            exp_hmac = str(manifest.get("manifest_hmac_sha256") or "").lower()
+            act_hmac = hmac.new(hmac_key.encode("utf-8"), canon, hashlib.sha256).hexdigest().lower()
+            hmac_ok = bool(exp_hmac) and hmac.compare_digest(act_hmac, exp_hmac)
 
     missing: List[str] = []
     modified: List[str] = []
     extra: List[str] = []
+    unsafe_paths: List[str] = []
 
     current_files = {
         p.relative_to(base).as_posix(): p
@@ -91,7 +101,11 @@ def verify_sealed_directory(
         if p.is_file() and p.relative_to(base).as_posix() != SEAL_FILENAME
     }
 
+    base_resolved = base.resolve()
     for rel, expected_sha in files_map.items():
+        if Path(rel).is_absolute() or ".." in Path(rel).parts or not (base_resolved / rel).resolve().is_relative_to(base_resolved):
+            unsafe_paths.append(rel)
+            continue
         if rel not in current_files:
             missing.append(rel)
             continue
@@ -102,7 +116,7 @@ def verify_sealed_directory(
     for rel in sorted(set(current_files.keys()) - set(files_map.keys())):
         extra.append(rel)
 
-    ok = manifest_hash_ok and hmac_ok and not missing and not modified and not extra
+    ok = manifest_hash_ok and hmac_ok and not missing and not modified and not extra and not unsafe_paths
     return ok, {
         "verified": ok,
         "manifest_hash_ok": manifest_hash_ok,
@@ -111,4 +125,5 @@ def verify_sealed_directory(
         "missing_files": missing,
         "modified_files": modified,
         "extra_files": extra,
+        "unsafe_paths": unsafe_paths,
     }

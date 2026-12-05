@@ -165,6 +165,7 @@ def discover_internal_assets(
                 "os_guess": rec.get("os_guess") or os_guess,
                 "role": rec.get("role") or role,
                 "criticality": rec.get("criticality") or crit,
+                "zone": str(rec.get("zone") or ""),
                 "discovered_utc": rec.get("discovered_utc") or datetime.now(timezone.utc).isoformat(),
             })
     else:

@@ -30,9 +30,39 @@ def evaluate_policy_gate(
     findings: List[Finding],
     tier0_path_count: int = 0,
     policy_file: Path = DEFAULT_POLICY_FILE,
+    enforce_fail_closed: bool = True,
 ) -> Dict[str, Any]:
-    """Evaluate TIRnet/TIRad results against a named policy-as-code release threshold."""
-    pol = load_policy_definition(policy_name, policy_file=policy_file)
+    """Evaluate TIRnet/TIRad results against a named policy-as-code release threshold (fail-closed)."""
+    try:
+        pol = load_policy_definition(policy_name, policy_file=policy_file)
+    except (FileNotFoundError, ValueError, yaml.YAMLError) as exc:
+        if not enforce_fail_closed:
+            raise
+        return {
+            "policy_name": policy_name,
+            "description": "Fail-closed policy evaluation error",
+            "evaluated_utc": datetime.now(timezone.utc).isoformat(),
+            "passed": False,
+            "exit_code": 2,
+            "fail_closed_triggered": True,
+            "metrics": {},
+            "thresholds": {},
+            "violations": [f"Fail-closed: {type(exc).__name__}: {exc}"],
+        }
+
+    if not isinstance(score_info, dict) or "score" not in score_info:
+        return {
+            "policy_name": policy_name,
+            "description": str(pol.get("description") or ""),
+            "evaluated_utc": datetime.now(timezone.utc).isoformat(),
+            "passed": False,
+            "exit_code": 2,
+            "fail_closed_triggered": True,
+            "metrics": {},
+            "thresholds": pol,
+            "violations": ["Fail-closed: score telemetry missing or malformed."],
+        }
+
     sev = score_info.get("fail_by_severity") or {}
     actual_score = int(score_info.get("score", 0))
     actual_crit = int(sev.get("critical", 0))
@@ -66,6 +96,18 @@ def evaluate_policy_gate(
     if tripped_blocked:
         violations.append(f"Zero-tolerance check(s) failed: {', '.join(tripped_blocked)}")
 
+    if pol.get("block_on_conflicted_or_stale"):
+        flagged = [
+            str(f.check_id)
+            for f in (findings or [])
+            if isinstance(f.evidence, dict) and (
+                (f.evidence.get("validation") or {}).get("conflict_detected")
+                or (f.evidence.get("validation") or {}).get("is_stale")
+            )
+        ]
+        if flagged:
+            violations.append(f"Fail-closed: conflicted or stale evidence detected on {', '.join(sorted(set(flagged))[:10])}")
+
     passed = len(violations) == 0
     return {
         "policy_name": policy_name,
@@ -73,6 +115,7 @@ def evaluate_policy_gate(
         "evaluated_utc": datetime.now(timezone.utc).isoformat(),
         "passed": passed,
         "exit_code": 0 if passed else 2,
+        "fail_closed_triggered": False,
         "metrics": {
             "score": actual_score,
             "critical_fail": actual_crit,

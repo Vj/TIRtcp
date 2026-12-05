@@ -1,0 +1,45 @@
+{
+  "feed_version": "2026.12.1",
+  "cves": {
+    "CVE-2020-1472": {
+      "in_cisa_kev": true,
+      "epss_score": 0.97,
+      "exploit_available": true,
+      "threat_actors": ["APT29", "Wizard Spider"],
+      "description": "Netlogon Elevation of Privilege (Zerologon)"
+    },
+    "CVE-2024-49019": {
+      "in_cisa_kev": true,
+      "epss_score": 0.72,
+      "exploit_available": true,
+      "threat_actors": ["Identity Escalation"],
+      "description": "ADCS ESC15 EKUwu Schema v1 SAN abuse"
+    }
+  },
+  "iocs": {
+    "198.51.100.66": {
+      "type": "ipv4",
+      "category": "c2_infrastructure",
+      "confidence": "high"
+    },
+    "evil-c2-beacon.example": {
+      "type": "domain",
+      "category": "malware_c2",
+      "confidence": "high"
+    }
+  },
+  "check_mappings": {
+    "TIRAD-ADCS-001": {
+      "mitre_attack": ["T1649 Steal or Forge Authentication Certificates"],
+      "ransomware_relevance": "high"
+    },
+    "TIRNET-SMB-002": {
+      "mitre_attack": ["T1210 Exploitation of Remote Services"],
+      "ransomware_relevance": "critical"
+    },
+    "TIRAD-ENTRA-003": {
+      "mitre_attack": ["T1078.004 Cloud Accounts", "T1110 Brute Force"],
+      "ransomware_relevance": "high"
+    }
+  }
+}

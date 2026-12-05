@@ -366,10 +366,28 @@ def parse_args(baseline_report: Optional[Path] = None) -> argparse.Namespace:
     parser.add_argument("--risk-config", type=Path, default=None, help="Optional YAML config overriding M24 advanced risk scoring weights")
     parser.add_argument("--compensating-controls", action="append", default=[], help="Compensating controls applied to environment (e.g., mfa_enforced, network_segmentation)")
     parser.add_argument("--strict-suppression", action="store_true", help="Enforce strict M23 assessor identity and justification on all suppression rules")
+    parser.add_argument("--entra-snapshot-json", type=Path, default=None, help="Optional Entra ID / Hybrid Identity JSON snapshot for M26 audit")
+    parser.add_argument("--segmentation-json", type=Path, default=None, help="Optional Network Segmentation zone/firewall JSON snapshot for M30 audit")
+    parser.add_argument("--client-id", type=str, default="default", help="Client/tenant identifier for multi-client engagement isolation (M34)")
+    parser.add_argument("--threat-intel-json", type=Path, default=None, help="Optional offline Threat Intelligence JSON feed for KEV/IOC enrichment (M40)")
+    parser.add_argument("--worker-result", action="append", default=[], help="Distributed worker JSON finding bundle(s) to aggregate (M39)")
+    parser.add_argument("--ticket-export", choices=["jira", "servicenow", "github"], default=None, help="Export qualifying Fail findings as Jira/ServiceNow/GitHub ticket JSON (M41)")
     parser.add_argument("--verify-seal", type=Path, default=None, help="Verify cryptographic SEAL_MANIFEST.json integrity in the given output directory and exit")
+    parser.add_argument("--backup-db", type=Path, default=None, help="Create an integrity-checked SQLite backup of the specified DB and exit (M43)")
+    parser.add_argument("--backup-dir", type=Path, default=Path("backups"), help="Destination directory for --backup-db (default: backups)")
+    parser.add_argument("--restore-db", type=Path, default=None, help="Restore an integrity-verified backup DB into --history-db and exit (M43)")
+    parser.add_argument("--self-security-check", action="store_true", help="Run TIRtcp self-security posture & AST audit and exit (M44)")
+    parser.add_argument("--platform-sbom", type=Path, default=None, help="Export TIRtcp CycloneDX 1.5 dependency SBOM JSON and exit (M44)")
     args = parser.parse_args()
-    if args.target is None and args.verify_seal is None:
-        parser.error("one of the arguments --target or --verify-seal is required")
+    standalone_mode = any([
+        args.verify_seal is not None,
+        args.backup_db is not None,
+        args.restore_db is not None,
+        bool(args.self_security_check),
+        args.platform_sbom is not None,
+    ])
+    if args.target is None and not standalone_mode:
+        parser.error("one of the arguments --target or a standalone maintenance flag (--verify-seal, --backup-db, --restore-db, --self-security-check, --platform-sbom) is required")
     return args
 
 
@@ -617,6 +635,11 @@ def _run_stages_parallel(
                 risk_config_path=getattr(args, "risk_config", None),
                 compensating_controls=getattr(args, "compensating_controls", None) or None,
                 strict_suppression=bool(getattr(args, "strict_suppression", False)),
+                client_id=str(getattr(args, "client_id", "default") or "default"),
+                operator=str(getattr(args, "operator", None) or "tirtcp"),
+                threat_intel_json=getattr(args, "threat_intel_json", None),
+                worker_result_paths=[Path(p) for p in (getattr(args, "worker_result", None) or [])],
+                ticket_provider=getattr(args, "ticket_export", None),
                 timeout=float(getattr(args, "tirnet_timeout", 2.0)),
                 max_workers=int(getattr(args, "tirnet_workers", 16)),
             )[1] if (
@@ -735,6 +758,35 @@ def main() -> int:
         ok, detail = verify_sealed_directory(args.verify_seal, hmac_key=getattr(args, "seal_key", None))
         print(json.dumps(detail, indent=2))
         return 0 if ok else 2
+
+    if getattr(args, "backup_db", None) is not None:
+        from analyzer.core.tir_database import backup_database
+
+        res = backup_database(args.backup_db, getattr(args, "backup_dir", Path("backups")), hmac_key=getattr(args, "seal_key", None))
+        print(json.dumps(res, indent=2))
+        return 0
+
+    if getattr(args, "restore_db", None) is not None:
+        from analyzer.core.tir_database import restore_database
+
+        target_db = getattr(args, "history_db", None) or Path("reports/tirnet_tirad/tirtcp_history.db")
+        res = restore_database(args.restore_db, target_db, hmac_key=getattr(args, "seal_key", None))
+        print(json.dumps(res, indent=2))
+        return 0
+
+    if getattr(args, "self_security_check", False):
+        from analyzer.core.product_security import run_self_security_assessment
+
+        res = run_self_security_assessment(Path("."))
+        print(json.dumps(res, indent=2))
+        return 0 if res.get("passed") else 2
+
+    if getattr(args, "platform_sbom", None) is not None:
+        from analyzer.core.product_security import export_platform_sbom
+
+        res = export_platform_sbom(args.platform_sbom, repo_root=Path("."))
+        print(json.dumps(res, indent=2))
+        return 0
 
     try:
         host_evidence = _validate_inputs(args)
@@ -1012,6 +1064,9 @@ def main() -> int:
         or getattr(args, "tirad_dc", None)
         or getattr(args, "tirad_offline_bundle", None)
         or getattr(args, "tirad_sysvol_dir", None)
+        or getattr(args, "entra_snapshot_json", None)
+        or getattr(args, "segmentation_json", None)
+        or getattr(args, "worker_result", None)
     )
     if has_tir_inputs:
         print("\n[Phase 5] TIRnet / TIRad Infrastructure & AD Assessment (M1-M25)")
@@ -1037,6 +1092,8 @@ def main() -> int:
                 domain=getattr(args, "tirad_domain", None),
                 tirad_offline_bundle=getattr(args, "tirad_offline_bundle", None),
                 tirad_sysvol_dir=getattr(args, "tirad_sysvol_dir", None),
+                entra_snapshot_json=getattr(args, "entra_snapshot_json", None),
+                segmentation_json=getattr(args, "segmentation_json", None),
                 compare_unauth_json=getattr(args, "compare_unauth_json", None),
                 profile_name=getattr(args, "tirnet_profile", None),
                 allowlist_cidrs=getattr(args, "tirnet_allowlist", None) or None,
@@ -1058,6 +1115,11 @@ def main() -> int:
                 risk_config_path=getattr(args, "risk_config", None),
                 compensating_controls=getattr(args, "compensating_controls", None) or None,
                 strict_suppression=bool(getattr(args, "strict_suppression", False)),
+                client_id=str(getattr(args, "client_id", "default") or "default"),
+                operator=str(getattr(args, "operator", None) or "tirtcp"),
+                threat_intel_json=getattr(args, "threat_intel_json", None),
+                worker_result_paths=[Path(p) for p in (getattr(args, "worker_result", None) or [])],
+                ticket_provider=getattr(args, "ticket_export", None),
                 timeout=float(getattr(args, "tirnet_timeout", 2.0)),
                 max_workers=int(getattr(args, "tirnet_workers", 16)),
             )
